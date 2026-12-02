@@ -293,6 +293,7 @@
     }
     if (root && root._tb) miniCards(body, root._tb);
     if (!dialog.open) dialog.showModal();
+    sizeMiniCards(body);                    // measured once the dialog is laid out
     if (window.WebApp) window.WebApp.wire();
     if (root && !id.startsWith("add:")) showArrows(root, id);
   }
@@ -310,6 +311,18 @@
       const svg = typeIcon(document.createDocumentFragment(), mini.dataset.type || (card && card.type));
       if (svg) mini.prepend(svg);
     });
+  }
+
+  // One size for every mini-card in the overlay (owner's request): as wide as the widest
+  // one's contents, at most the overlay's width; laid out in a grid of that width.
+  function sizeMiniCards(body) {
+    const box = body.querySelector(".tb-linked");
+    if (!box) return;
+    box.classList.add("measuring");
+    const widths = [...box.querySelectorAll(".tb-mini")].map(m => m.getBoundingClientRect().width);
+    box.classList.remove("measuring");
+    const widest = Math.min(Math.max(...widths, 0) + 2, box.clientWidth || Infinity);
+    box.style.setProperty("--mini-w", `${Math.ceil(widest)}px`);
   }
 
   function closeDialog(dialog) {

@@ -131,8 +131,9 @@ class Page(unittest.TestCase):
         # And back up: the bonus belongs to the salary, the salary to Alex, the house to
         # the household (the Scenario card).
         bonus = html.split('<template id="tb-detail-bonus">')[1].split("</template>")[0]
-        self.assertIn('Belongs to:</span>\n  <button type="button" class="tb-mini" data-open="pay"', bonus)
-        self.assertIn('Belongs to:</span>\n  <button type="button" class="tb-mini" data-open="alex"', detail)
+        up = '<div class="muted">Belongs to</div>\n  <div class="tb-minis"><button type="button" class="tb-mini" data-open="{}"'
+        self.assertIn(up.format("pay"), bonus)
+        self.assertIn(up.format("alex"), detail)
         house = html.split('<template id="tb-detail-h">')[1].split("</template>")[0]
         self.assertIn('data-open="scenario"', house)
         self.assertIn('<template id="form-income">', html)
@@ -155,7 +156,8 @@ class Page(unittest.TestCase):
         pay = html.split('<template id="tb-detail-pay">')[1].split("</template>")[0]
         ret = html.split('<template id="tb-detail-ret">')[1].split("</template>")[0]
         self.assertIn('data-open="ret"', pay)
-        self.assertIn('data-type="trigger">Ends at retirement &rarr; Retirement', pay)
+        self.assertIn('title="open Retirement" data-type="trigger"><span class="tb-mini-name">'
+                      'Ends at retirement → Retirement</span>', pay)
         self.assertIn('data-open="pay"', ret)
 
     def test_actions_from_the_page_come_back_to_it(self):

@@ -7,6 +7,10 @@
    reuse the card view's building blocks, so editing works as there. #}
 {% block title %}Builder (timeline){% endblock %}
 
+{% macro mini(id, name, type=none, opens=none) -%}
+<button type="button" class="tb-mini{% if type == 'trigger' %} trigger{% endif %}"{% if id %} data-open="{{ id }}" title="open {{ opens or name }}"{% else %} disabled{% endif %}{% if type %} data-type="{{ type }}"{% endif %}><span class="tb-mini-name">{{ name }}</span></button>
+{%- endmacro %}
+
 {% macro linked(card) -%}
 {% set kids = [] %}{% for k in card.children %}{% if k in tb_model.cards %}{% set _ = kids.append(tb_model.cards[k]) %}{% endif %}{% endfor %}
 {% set trig = tb_model.triggers|selectattr("target", "equalto", card.id)|list
@@ -18,12 +22,12 @@
 {% set up = tb_model.cards.get(card.parent) if card.parent else none %}
 {% if kids or trig or up %}
 <div class="tb-linked">
-  {% if up %}<p><span class="muted">Belongs to:</span>
-  <button type="button" class="tb-mini" data-open="{{ up.id }}" title="open {{ up.name }}">{{ up.name }}</button></p>{% endif %}
-  {% if kids %}<p><span class="muted">Linked:</span>
-  {% for k in kids %}<button type="button" class="tb-mini" data-open="{{ k.id }}" title="open {{ k.name }}">{{ k.name }}</button>{% endfor %}</p>{% endif %}
-  {% if trig %}<p><span class="muted">Triggers:</span>
-  {% for t in trig %}{% set other = t.event if t.target == card.id else t.target %}{% set o = tb_model.cards.get(other) %}<button type="button" class="tb-mini trigger"{% if o %} data-open="{{ other }}" title="open {{ o.name }}"{% else %} disabled{% endif %} data-type="trigger">{{ t.name }}{% if o %} &rarr; {{ o.name }}{% endif %}</button>{% endfor %}</p>{% endif %}
+  {% if up %}<div class="muted">Belongs to</div>
+  <div class="tb-minis">{{ mini(up.id, up.name) }}</div>{% endif %}
+  {% if kids %}<div class="muted">Linked</div>
+  <div class="tb-minis">{% for k in kids %}{{ mini(k.id, k.name) }}{% endfor %}</div>{% endif %}
+  {% if trig %}<div class="muted">Triggers</div>
+  <div class="tb-minis">{% for t in trig %}{% set other = t.event if t.target == card.id else t.target %}{% set o = tb_model.cards.get(other) %}{{ mini(other if o else none, t.name ~ (" → " ~ o.name if o else ""), "trigger", o.name if o else none) }}{% endfor %}</div>{% endif %}
 </div>
 {% endif %}
 {%- endmacro %}

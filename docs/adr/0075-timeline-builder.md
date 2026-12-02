@@ -162,6 +162,10 @@ Owner's requests after the first review:
   A "Belongs to" mini-card opens what the card belongs to (its host item, its person, or
   the Scenario card for the household), so the overlay can be walked down and back up
   (owner's follow-up); the model's cards carry `parent` for it.
+  The mini-cards are listed under "Belongs to", "Linked" and "Triggers" headings in a
+  grid; all of them in one overlay have the same size, the width of the widest one's
+  contents (at most the overlay's), with the name on the left and the figure on the right
+  (owner's follow-up).
 - **Each timeline has a tooltip** (owner's request): its item, type, dates and what it
   belongs to; for the main and person timelines, whose they are. A plain browser
   tooltip, without the icon (kept simple), on an invisible stroke as wide as a column
