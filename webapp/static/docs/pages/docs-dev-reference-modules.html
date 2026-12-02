@@ -33,7 +33,7 @@ state_machine/jurisdictions/&lt;code&gt;/  (country rules, plug-ins)</code></pre
 <tr><th>Module</th><th>Responsibility</th></tr>
 <tr><td><code>pages.py</code></td><td>Flask blueprint with the pages (builder, flat builder, run, holdings, ledger, break-even, vehicle cost, timeline, load, new, compare, docs); converts form text to JSON values.</td></tr>
 <tr><td><code>client.py</code></td><td>The only way to the engine: calls the API, converts numeric strings to <code>Decimal</code>.</td></tr>
-<tr><td><code>timeline_view.py</code>, <code>icons.py</code>, <code>templates/_timeline.html</code></td><td>The Timeline tab's layout and drawing on the server (ADR-0075): rows, columns, shapes, brackets, arrows; item-type icons as an SVG sprite.</td></tr>
+<tr><td><code>timeline_view.py</code>, <code>icons.py</code>, <code>templates/_timeline.html</code></td><td>The Timeline tab's layout and drawing on the server (ADR-0075): rows, columns, shapes, brackets, arrows; item-type icons (files in <code>static/icons/</code>) as an SVG sprite.</td></tr>
 <tr><td><code>static/tb_page.js</code></td><td>The Timeline tab's small script: overlay, hover highlights and arrows, the instant tooltip, redraw requests for expand/collapse.</td></tr>
 <tr><td><code>templates/</code></td><td>Jinja templates (<code>_items.html</code> shared by both builders).</td></tr>
 <tr><td><code>static/web.js</code></td><td>Keeps the scenario in sessionStorage, posts it, swaps in the returned page.</td></tr>

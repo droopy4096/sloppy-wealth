@@ -59,7 +59,8 @@ compact card, full details and editing in an overlay.
 11. **Built on the server** (ADR-0069). The API's view `POST /api/view/timeline-builder`
     (`timeline_builder.py`) gives the model: timelines, nodes, cards with estimates and
     totals, triggers. The web module lays it out and draws it (`web/timeline_view.py`,
-    `templates/_timeline.html`, icons in `web/icons.py`). The page carries the model;
+    `templates/_timeline.html`; the icons are the original SVG files in
+    `web/static/icons/`, mapped to item types in `web/icons.py`). The page carries the model;
     expanding or collapsing posts it back with the view state to `POST /timeline/draw`,
     which redraws without an engine run (a scenario fingerprint guards the posted model).
     `web/static/tb_page.js` only opens the overlay, shows highlights, arrows and the

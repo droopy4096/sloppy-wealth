@@ -372,6 +372,11 @@ class Layout(unittest.TestCase):
         self.assertEqual([depth[i] for i in ("house", "tax", "pay", "bonus", "ret")],
                          [0, 1, 0, 1, 0])
 
+    def test_every_icon_file_is_there(self):
+        from web import icons
+        for kind, name in icons.ICON.items():
+            self.assertTrue(icons.path(name).startswith("M"), kind)
+
     def test_figures(self):
         money, figure = timeline_view.money, timeline_view.figure
         self.assertEqual((money("6100.00"), money("-220.4"), money("0")), ("+6,100", "-220", "0"))
