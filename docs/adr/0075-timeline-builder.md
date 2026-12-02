@@ -75,6 +75,18 @@ The owner's request (2026-12-01):
    child has its own card. Cards open collapsed; which ones are expanded is remembered in
    the tab (sessionStorage), as in the card view.
 
+6. **One overlay for viewing, editing and adding (Q-52f, owner 2026-12-01).** A modal
+   dialog over the page:
+   - opened from a **card**: the item's full details (as an open card in the card view:
+     its fields, its own figure and total, its linked items), its on/off switch, Edit
+     (the details turn into the item's form, as the pencil in the card view), Delete
+     (with the same confirmation), and its "+ Add linked" buttons;
+   - opened from a timeline's **"(+)"**: the item types that timeline adds (decision 2),
+     then the chosen type's form with the owner or parent filled in.
+
+   Save updates the page and closes the dialog; Esc, ✕ or a click outside cancels; a
+   refused form stays open with what was typed and the reasons (ADR-0070 amendment).
+
 Further decisions are added as the rest of Q-52 is answered.
 
 ## Alternatives considered
