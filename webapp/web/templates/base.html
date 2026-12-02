@@ -108,33 +108,30 @@
     .tb-mark { stroke: #e4e4e4; }
     .tb-mark.band { stroke: #c9c9c9; stroke-dasharray: 4 3; }
     .tb-year { font-size: 11px; fill: #888; }
-    .tb-lane { stroke-width: 2.5; }
+    .tb-lane, .tb-family { stroke-width: 2.5; }
     /* As wide as a column (tb_layout.js colW), so the hover areas of neighbouring lines
        meet without gaps: no precise aim needed for a tooltip. */
-    .tb-family { stroke-width: 2.5; }
     .tb-hit { stroke: transparent; stroke-width: 20; fill: none; pointer-events: stroke; cursor: pointer; }
     .tb-tip { position: absolute; z-index: 5; pointer-events: none; display: flex; gap: .35rem;
               align-items: center; max-width: 28rem; padding: .25rem .5rem; font-size: 13px;
               background: #fff; border: 1px solid #999; border-radius: 4px;
               box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
     .tb-tip[hidden] { display: none; }
-    .tb-tip .tb-icon { margin-right: 0; flex: none; }
+    .tb-tip .tb-icon, .tb-mini .tb-icon { margin-right: 0; }
     .tb-lane.off, .tb-node.off { opacity: .35; }
     .tb-guide { stroke-opacity: .35; stroke-dasharray: 1 3; }
     .tb-guide.hot { stroke-opacity: 1; stroke-dasharray: none; stroke-width: 2.5; }
-    .tb-node { cursor: pointer; }
+    .tb-node { cursor: pointer; stroke-width: 2; }
     .tb-node.hot { stroke-width: 3.5; }
-    .tb-card.hot { box-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
-    .tb-node { stroke-width: 2; }
-    .tb-head { position: absolute; top: 2px; box-sizing: border-box; padding: 3px 7px;
+    .tb-head { position: absolute; top: 2px; box-sizing: border-box; padding: 3px 26px 3px 7px;
                border: 1.5px solid #555; border-radius: 5px; background: #f6f6f6;
                font-size: 15.1px; overflow: hidden; white-space: nowrap; cursor: pointer; }
     .tb-head .estimate { display: block; font-size: 13px; }
-    .tb-card { position: absolute; width: 650px; box-sizing: border-box; padding: 0 16px 0 14px;
+    .tb-card { position: absolute; box-sizing: border-box; padding: 0 16px 0 14px;
                border: 1.5px solid #ccc; border-left-width: 5px; border-radius: 5px;
                background: #fff; font-size: 15.1px; white-space: nowrap; overflow: hidden;
                text-overflow: ellipsis; cursor: pointer; }
-    .tb-card:hover, .tb-head:hover { box-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
+    .tb-card:hover, .tb-head:hover, .tb-card.hot { box-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
     .tb-card.off { color: #999; }
     .tb-card > span { margin-right: .65rem; }
     .tb-card b { margin-right: .65rem; font-weight: 600; }
@@ -146,7 +143,6 @@
     .tb-tick:hover { background: #e6f4ea; outline: 1px solid #8ccf9f; }
     .tb-tick.off { color: #999; }
     .tb-mini.off { color: #999; }
-    .tb-card.off .tb-tick { color: #999; }
     .tb-toggle { display: inline-block; width: .8rem; color: #555; cursor: pointer; }
     .tb-head .tb-toggle { margin-right: .2rem; }
     .tb-dates { font-size: 14px; }
@@ -158,7 +154,6 @@
     .tb-dialog-body summary { list-style: none; cursor: default; outline: none; }
     .tb-dialog-body summary::-webkit-details-marker { display: none; }
     button.icon.tb-close { background: #f1f1f1; color: #444; border: 1px solid #bbb; }
-    .tb-head { padding-right: 26px; }
     .tb-head .tb-plus { position: absolute; right: 3px; top: 3px; font-weight: bold; line-height: 1; }
     .tb-plus-node { cursor: pointer; }
     .tb-plus-node circle { fill: #e8f0fe; stroke: #7aa5e8; }
@@ -178,9 +173,9 @@
     .tb-mini-name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
     .tb-mini .estimate { margin-left: .6rem; }
     .tb-mini:hover { box-shadow: 0 1px 5px rgba(0, 0, 0, .25); }
-    .tb-mini .tb-icon { margin-right: 0; flex: none; }
     .tb-mini[disabled] { cursor: default; color: #777; }
     .tb-trigger { fill: none; stroke: #d4a000; stroke-width: 2; stroke-dasharray: 5 3; }
+    .tb-arrowhead { fill: #d4a000; }
     .tb-trigger.off { opacity: .4; }
   </style>
 </head>

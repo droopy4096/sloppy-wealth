@@ -121,7 +121,7 @@ test("hideOff: a switched-off item keeps its card but has no line, node or colum
   assert.ok(shown.lanes.some(l => l.id === "car"));
   assert.ok(!hid.lanes.some(l => l.id === "car"));
   assert.ok(!hid.points.some(p => p.id === "car"));
-  assert.strictEqual(hid.cards.find(c => c.id === "car").hidden, true);
+  assert.ok(hid.cards.some(c => c.id === "car"));
   // Its column is free: main's group is no wider than without the car.
   const width = out => out.heads.find(h => h.id === "main").w;
   assert.ok(width(hid) <= width(shown));
@@ -141,4 +141,10 @@ test("a line runs on past one-offs drawn on it after its last month", () => {
   assert.ok(car.y2 >= fee.y + fee.h, `${car.y2} < ${fee.y + fee.h}`);
   // Collapsed, the one-offs are hidden and the line merges where its end month begins.
   assert.strictEqual(layout(m, {}).lanes.find(l => l.id === "car").y2, layout(m, {}).yMonth(Y(2034) + 1));
+});
+
+test("cards carry their depth under the main or a person's timeline", () => {
+  const out = layout(model(), { house: true, pay: true });
+  const depth = id => out.cards.find(c => c.id === id).depth;
+  assert.deepStrictEqual(["house", "tax", "pay", "bonus", "ret"].map(depth), [0, 1, 0, 1, 0]);
 });

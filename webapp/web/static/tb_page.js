@@ -7,10 +7,16 @@
   const GUTTER = 64;                         // the year labels, left of the timelines
   const OPEN = "wealthPlanner.tbOpen";       // which cards are expanded (decision 5)
   const SHOW_OFF = "wealthPlanner.tbShowOff"; // draw switched-off items' timelines too
+  const DIALOG = "wealthPlanner.tbDialog";   // the overlay shown (decision 6)
+  const REOPEN = "wealthPlanner.tbReopen";   // the overlay to show again after a switch
 
-  function showOff() {
-    try { return sessionStorage.getItem(SHOW_OFF) === "1"; } catch (e) { return false; }
-  }
+  // sessionStorage that never throws (it can be unavailable, e.g. in private mode).
+  const store = {
+    get: key => { try { return sessionStorage.getItem(key); } catch (e) { return null; } },
+    set: (key, value) => { try { sessionStorage.setItem(key, value); } catch (e) { /* */ } },
+    remove: key => { try { sessionStorage.removeItem(key); } catch (e) { /* */ } },
+  };
+  const showOff = () => store.get(SHOW_OFF) === "1";
   // Each item timeline gets its own colour (owner's request: no repeats side by side), in
   // the model's tree order so it stays the same when cards are expanded or collapsed;
   // the main and person timelines are dark grey. A one-off takes its timeline's colour.
@@ -37,10 +43,9 @@
     return id => colour.get(id) || TOP_COLOR;
   }
   const SVG = "http://www.w3.org/2000/svg";
-  const TRIGGER = "#d4a000";
 
   function readOpen() {
-    try { return JSON.parse(sessionStorage.getItem(OPEN) || "{}"); } catch (e) { return {}; }
+    try { return JSON.parse(store.get(OPEN) || "{}"); } catch (e) { return {}; }
   }
 
   function el(tag, attrs, parent, ns) {
@@ -73,7 +78,7 @@
   }
 
   // The item type's icon (tb_icons.js, coloured by what the item does), titled with the type.
-  // Timeline cards and headers use a larger icon (19px, owner's request) than the overlay.
+  // Timeline cards and headers use a larger icon (CARD_ICON) than the overlay.
   function typeIcon(parent, type, size) {
     if (!window.TBIcons) return null;
     const svg = window.TBIcons.icon(type, size || 16);
@@ -84,12 +89,11 @@
     return svg;
   }
 
-  function laneTip(model, lane) {
-    const t = model.timelines.find(x => x.id === lane.id) || {};
+  function laneTip(model, timelines, t) {
     const card = model.cards[t.card] || {};
     if (t.kind === "main") return `${card.name}: the household's timeline (shared items)`;
     if (t.kind === "person") return `${card.name}'s timeline (their own items)`;
-    const parent = model.cards[(model.timelines.find(x => x.id === t.parent) || {}).card || t.parent];
+    const parent = model.cards[(timelines.get(t.parent) || {}).card || t.parent];
     return `${card.name} (${card.type}) · ${card.dates}` +
            (parent ? ` · belongs to ${parent.name}` : "") + (card.off ? " · switched off" : "");
   }
@@ -136,13 +140,7 @@
     root.textContent = "";
     root.style.position = "relative";
     root.style.height = L.height + "px";
-    // A child card is indented by its depth under the main or person timeline (owner's
-    // request), its right edge staying in line with the others.
-    const indent = id => {
-      let n = 0;
-      for (let p = (model.cards[id] || {}).parent; p && model.cards[p] && !model.cards[p].head; p = model.cards[p].parent) n++;
-      return n * INDENT;
-    };
+    const timelines = new Map(model.timelines.map(t => [t.id, t]));
     const brackets = groupBrackets(model, L);
     const bracketW = 16 + brackets.columns * BRACKET_GAP;
     root.style.minWidth = (L.width + GUTTER + bracketW) + "px";
@@ -150,12 +148,14 @@
     const g = svgEl("g", { transform: `translate(${GUTTER},0)` }, svg);
     const right = L.cardsX - 8;
     const colorOf = colours(model);
-    root._tb = { L, g, model, colorOf };
+    root._tb = { L, g, model, colorOf, timelines,
+                 lanes: new Map(L.lanes.filter(l => !l.top).map(l => [l.id, l])),
+                 points: new Map(L.points.map(p => [p.id, p])) };
     const defs = svgEl("defs", {}, svg);
     const marker = svgEl("marker", { id: "tb-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5,
                                      markerWidth: 7, markerHeight: 7,
                                      orient: "auto-start-reverse" }, defs);
-    svgEl("path", { d: "M0,0 L10,5 L0,10 z", fill: TRIGGER }, marker);
+    svgEl("path", { d: "M0,0 L10,5 L0,10 z", class: "tb-arrowhead" }, marker);
 
     // Year marks and the "before" band.
     for (const r of L.rows) {
@@ -174,9 +174,9 @@
       const attrs = { class: "tb-lane" + (lane.off ? " off" : ""), stroke: colorOf(lane.id), fill: "none" };
       // The tooltip is the page's own (shown at once, with the icon), not a <title>,
       // whose delay the browser sets (owner's request).
-      const tip = { class: "tb-hit", "data-tip": laneTip(model, lane),
-                    "data-id": (model.timelines.find(t => t.id === lane.id) || {}).card || lane.id,
-                    "data-type": (model.cards[(model.timelines.find(t => t.id === lane.id) || {}).card] || {}).type || "" };
+      const t = timelines.get(lane.id) || {};
+      const tip = { class: "tb-hit", "data-tip": laneTip(model, timelines, t),
+                    "data-id": t.card || lane.id, "data-type": (model.cards[t.card] || {}).type || "" };
       if (lane.top) {
         svgEl("line", Object.assign({ x1: lane.x, x2: lane.x, y1: lane.y1, y2: lane.y2 }, attrs), g);
         svgEl("line", Object.assign({ x1: lane.x, x2: lane.x, y1: lane.y1, y2: lane.y2 }, tip), g);
@@ -188,14 +188,13 @@
       svgEl("path", Object.assign({ d }, attrs), g);
       svgEl("path", Object.assign({ d }, tip), g);
       if (lane.open)
-        svgEl("path", { d: `M${lane.x - 4},${lane.y2 - 6} L${lane.x},${lane.y2} L${lane.x + 4},${lane.y2 - 6}`,
-                        class: "tb-lane" + (lane.off ? " off" : ""), stroke: colorOf(lane.id), fill: "none" }, g);
+        svgEl("path", Object.assign({ d: `M${lane.x - 4},${lane.y2 - 6} L${lane.x},${lane.y2} L${lane.x + 4},${lane.y2 - 6}` }, attrs), g);
     }
     // Nodes, and a faint guide to their card.
     for (const p of L.points) {
       const card = model.cards[p.id] || {};
       // The connector to the card, highlighted while the card is hovered.
-      svgEl("line", { x1: p.x + 6, x2: L.cardsX + indent(p.id), y1: p.y, y2: p.y, class: "tb-guide",
+      svgEl("line", { x1: p.x + 6, x2: L.cardsX + p.depth * INDENT, y1: p.y, y2: p.y, class: "tb-guide",
                       "data-id": p.id, stroke: colorOf(p.id) }, g);
       const attrs = { class: "tb-node" + (card.off ? " off" : ""), "data-id": p.id,
                       stroke: colorOf(p.id) };
@@ -209,10 +208,9 @@
       const card = model.cards[h.card];
       const head = el("div", { class: "tb-head", "data-id": h.card, title: card.name,
                                style: `left:${GUTTER + h.x}px;width:${h.w}px;height:${L.headH - 8}px` }, root);
-      const opened = h.id in open ? !!open[h.id] : true;
-      el("span", { class: "tb-toggle", text: card.children.length ? (opened ? "▾" : "▸") : "",
+      el("span", { class: "tb-toggle", text: card.children.length ? (h.open ? "▾" : "▸") : "",
                    "data-toggle": card.children.length ? h.id : "",
-                   title: opened ? "collapse: hide everything on this timeline" : "expand" }, head);
+                   title: h.open ? "collapse: hide everything on this timeline" : "expand" }, head);
       typeIcon(head, card.type, CARD_ICON);
       el("b", { text: card.name }, head);
       if ((card.adds || []).length)
@@ -223,10 +221,10 @@
       el("span", { class: "estimate", text: card.total !== null ? `Σ ${money(card.total)}/mo` : f.text,
                    title: "everything on this timeline, per month (estimate)" }, head);
     }
-    // Cards (decision 4): as wide as the page leaves room for, 430-650px.
+    // Cards (decision 4): as wide as the page leaves room for, L.cardMin to L.cardW.
     const room = (root.parentElement ? root.parentElement.clientWidth : 0) - GUTTER - L.cardsX
                  - bracketW - 4;
-    const cardWidth = Math.max(430, Math.min(650, room || 650));
+    const cardWidth = Math.max(L.cardMin, Math.min(L.cardW, room || L.cardW));
     // Brackets (groupBrackets): each in its own column right of the cards.
     const edge = L.cardsX + cardWidth;
     for (const b of brackets.list) {
@@ -241,9 +239,11 @@
     }
     for (const c of L.cards) {
       const card = model.cards[c.id];
+      // A child card is indented by its depth (owner's request), its right edge in line.
+      const indent = c.depth * INDENT;
       const box = el("div", { class: "tb-card" + (card.off ? " off" : ""), "data-id": c.id,
-                              style: `left:${GUTTER + c.x + indent(c.id)}px;top:${c.y + 4}px;height:${c.h - 8}px;` +
-                                     `line-height:${c.h - 12}px;width:${cardWidth - indent(c.id)}px;` +
+                              style: `left:${GUTTER + c.x + indent}px;top:${c.y + 4}px;height:${c.h - 8}px;` +
+                                     `line-height:${c.h - 12}px;width:${cardWidth - indent}px;` +
                                      `border-color:${colorOf(c.id)}` }, root);
       tick(box, c.id, card.off, card.name);
       el("span", { class: "tb-toggle", text: c.hasChildren ? (c.open ? "▾" : "▸") : "",
@@ -270,14 +270,8 @@
     const state = readOpen();
     const top = model.timelines.some(t => t.id === id && t.kind !== "item");
     state[id] = !(id in state ? !!state[id] : top);
-    try { sessionStorage.setItem(OPEN, JSON.stringify(state)); } catch (e) { /* private mode */ }
+    store.set(OPEN, JSON.stringify(state));
   }
-
-  // The overlay (decision 6): a card's full contents (its <template>, rendered by the
-  // server with the card view's building blocks) in a modal dialog. Saving a form
-  // replaces the page (and the dialog with it); a refused form comes back with the
-  // dialog reopened, so web.js can put back what was typed (ADR-0070 amendment).
-  const DIALOG = "wealthPlanner.tbDialog";
 
   // Decision 7: "⚡" on a date a trigger sets; the trigger's arrow only while one of
   // its two cards is hovered or open in the overlay.
@@ -296,18 +290,16 @@
     // An end is where the branch merges back into its parent's line (owner's request),
     // or the bottom of a branch still running at the horizon end; a start is its node.
     const at = (item, end) => {
-      if (end) {
-        const lane = tb.L.lanes.find(l => l.id === item && !l.top);
-        if (lane) return { x: lane.merge ? lane.px : lane.x, y: lane.y2 };
-      }
-      const p = tb.L.points.find(p => p.id === item);
+      const lane = end && tb.lanes.get(item);
+      if (lane) return { x: lane.merge ? lane.px : lane.x, y: lane.y2 };
+      const p = tb.points.get(item);
       return p ? { x: p.x, y: p.y } : null;
     };
     for (const t of tb.model.triggers) {
       if (t.event !== id && t.target !== id) continue;
       // From the event's end when the trigger fires on it (e.g. "when the loan ends").
-      const event = tb.model.timelines.find(l => l.id === t.event && l.kind === "item");
-      const from = at(t.event, !!event && t.from === event.last + 1);
+      const event = tb.timelines.get(t.event);
+      const from = at(t.event, !!event && event.kind === "item" && t.from === event.last + 1);
       const to = at(t.target, t.end);
       if (!from || !to) continue;                      // one end is hidden (collapsed)
       // The curve leaves the event's node to the left (owner's request) and comes into its
@@ -337,6 +329,10 @@
     root.querySelectorAll(".tb-arrows").forEach(a => a.remove());
   }
 
+  // The overlay (decision 6): a card's full contents (its <template>, rendered by the
+  // server with the card view's building blocks) in a modal dialog. Saving a form
+  // replaces the page (and the dialog with it); a refused form comes back with the
+  // dialog reopened, so web.js can put back what was typed (ADR-0070 amendment).
   function openDialog(main, id) {
     const dialog = main.querySelector("#tb-dialog");
     // "add:<id>": what that timeline's "(+)" adds; else the card's details.
@@ -347,13 +343,12 @@
     const body = dialog.querySelector(".tb-dialog-body");
     body.textContent = "";
     body.appendChild(template.content.cloneNode(true));
-    try { sessionStorage.setItem(DIALOG, id); } catch (e) { /* private mode */ }
-    // The overlay's border has its card's colour (owner's request); a header's is grey.
+    store.set(DIALOG, id);
+    // The overlay's border has its card's colour (owner's request); a header's is grey
+    // (an item's timeline has its id; the Scenario and person cards get the grey).
     const root = main.querySelector("#tb-root");
     const card = id.startsWith("add:") ? id.slice(4) : id;
-    const timeline = root && root._tb && root._tb.model.timelines.find(t => t.card === card);
-    dialog.style.borderColor = root && root._tb
-      ? root._tb.colorOf(timeline ? timeline.id : card) : "";
+    dialog.style.borderColor = root && root._tb ? root._tb.colorOf(card) : "";
     const title = body.querySelector("summary > b, .tb-add h3");
     const info = root && root._tb && root._tb.model.cards[card];
     if (title && info) {
@@ -380,12 +375,9 @@
   }
 
   // Switch an item on or off; ``reopen``: the overlay to show again on the new page.
-  const REOPEN = "wealthPlanner.tbReopen";
   function switchItem(id, reopen) {
     if (!window.WebApp || !window.WebApp.post) return;
-    try {
-      if (reopen) sessionStorage.setItem(REOPEN, reopen); else sessionStorage.removeItem(REOPEN);
-    } catch (e) { /* private mode */ }
+    if (reopen) store.set(REOPEN, reopen); else store.remove(REOPEN);
     window.WebApp.post(`/items/${encodeURIComponent(id)}/toggle`, "toggle");
   }
 
@@ -434,14 +426,13 @@
       dialog.querySelector(".tb-dialog-body").textContent = "";
       const root = main.querySelector("#tb-root");
       if (root) clearArrows(root);
-      try { sessionStorage.removeItem(DIALOG); } catch (e) { /* private mode */ }
+      store.remove(DIALOG);
     });
     dialog.addEventListener("click", event => {
       if (event.target === dialog) { closeDialog(dialog); return; }   // the backdrop
       if (event.target.closest(".tb-close")) { closeDialog(dialog); return; }
-      const current = (() => { try { return sessionStorage.getItem(DIALOG); } catch (e) { return null; } })();
       const sw = event.target.closest("[data-switch]");
-      if (sw) { event.preventDefault(); switchItem(sw.dataset.switch, current); return; }
+      if (sw) { event.preventDefault(); switchItem(sw.dataset.switch, store.get(DIALOG)); return; }
       const mini = event.target.closest(".tb-mini[data-open]");
       if (mini) { openDialog(main, mini.dataset.open); return; }   // replaces this one
       // The title line is not a switch here: the card stays open.
@@ -451,7 +442,7 @@
     // The card's own switch in the overlay: the overlay stays open on the new page.
     dialog.addEventListener("change", event => {
       if (!event.target.matches("input.check")) return;
-      try { sessionStorage.setItem(REOPEN, sessionStorage.getItem(DIALOG) || ""); } catch (e) { /* */ }
+      store.set(REOPEN, store.get(DIALOG) || "");
     });
   }
 
@@ -466,7 +457,7 @@
     if (toggleOff) {
       toggleOff.checked = showOff();
       toggleOff.addEventListener("change", () => {
-        try { sessionStorage.setItem(SHOW_OFF, toggleOff.checked ? "1" : "0"); } catch (e) { /* */ }
+        store.set(SHOW_OFF, toggleOff.checked ? "1" : "0");
         draw(root, model);
       });
     }
@@ -525,14 +516,12 @@
         clearArrows(root);
       }
     });
-    let last = null;
-    try { last = sessionStorage.getItem(DIALOG); } catch (e) { /* private mode */ }
-    let reopen = null;
-    try { reopen = sessionStorage.getItem(REOPEN); sessionStorage.removeItem(REOPEN); } catch (e) { /* */ }
+    const last = store.get(DIALOG), reopen = store.get(REOPEN);
+    store.remove(REOPEN);
     if (last && main.hasAttribute("data-refused")) openDialog(main, last);
     else if (reopen) openDialog(main, reopen);         // after a switch from the overlay
-    else try { sessionStorage.removeItem(DIALOG); } catch (e) { /* private mode */ }
+    else store.remove(DIALOG);
   }
 
-  window.TimelineBuilder = { mount, draw, OPEN };
+  window.TimelineBuilder = { mount };
 })();

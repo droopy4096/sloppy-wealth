@@ -146,9 +146,11 @@ def builder_page(scenario, messages=(), view=None, refused=False):
     sent, with what was typed in it."""
     view = view or current_view()
     template = VIEWS[view]
-    extra = _timeline_model(scenario) if view == "timeline" else {}
-    if extra.get("tb_error"):
-        messages = list(messages) + [extra["tb_error"]]
+    extra = {}
+    if view == "timeline":
+        extra, error = _timeline_model(scenario)
+        if error:
+            messages = list(messages) + [error]
     answer = client.call("/view/builder", {"scenario": scenario})
     if not answer.get("ok"):
         return page(template, scenario, list(messages) + answer["messages"], refused=refused,
@@ -158,17 +160,18 @@ def builder_page(scenario, messages=(), view=None, refused=False):
 
 
 def _timeline_model(scenario):
-    """The timeline builder's model (ADR-0075), as JSON for the page's script."""
+    """(template context, error): the timeline builder's model (ADR-0075) as JSON for the
+    page's script, and its card totals as Decimal for the templates."""
     answer = client.call("/view/timeline-builder", {"scenario": scenario}, convert=False)
     if not answer.get("ok"):
-        return {"tb_model": None, "tb_error": answer["messages"][0]}
+        return {"tb_model": None}, answer["messages"][0]
     model = {k: v for k, v in answer.items() if k not in ("ok", "messages", "schemaVersion")}
 
     def tb_total(card_id):
         """A card's total (the item and everything under it) as a Decimal, or None."""
         value = model["cards"].get(card_id, {}).get("total")
         return Decimal(value) if value is not None else None
-    return {"tb_model": model, "tb_error": None, "tb_total": tb_total}
+    return {"tb_model": model, "tb_total": tb_total}, None
 
 
 def _builder_context(scenario, view):

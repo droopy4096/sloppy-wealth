@@ -33,7 +33,8 @@ account, retirement, contribution room) belongs to its person when the scenario 
 persons; everything else belongs to the main timeline. Items that last are timelines;
 one-off items, and items with no date in the horizon, are nodes (``month`` None: shown
 in the "before" band with their own dates on the card). Triggers are not cards: they
-show as "⚡" on the dates they set and as an arrow on focus.
+show as "⚡" on the dates they set and as an arrow while one of their two cards is
+hovered or open in the overlay.
 """
 from decimal import Decimal
 
@@ -119,11 +120,8 @@ def model(scenario):
 
     def total(iid):
         if iid not in totals:
-            own = estimates.get(iid, {}).get("monthly")
-            parts = [own] if own is not None and iid not in off else []
-            parts += [total(c) for c in children.get(iid, []) if c not in off]
-            parts = [p for p in parts if p is not None]
-            totals[iid] = sum(parts, Decimal(0)) if parts else None
+            own = estimates.get(iid, {}).get("monthly") if iid not in off else None
+            totals[iid] = _sum([own] + [total(c) for c in children.get(iid, []) if c not in off])
         return totals[iid]
 
     set_by = picture["set_by"]

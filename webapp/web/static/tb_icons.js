@@ -67,5 +67,5 @@
     return svg;
   }
 
-  root.TBIcons = { icon, colourOf, PATHS };
+  root.TBIcons = { icon };
 })(typeof window !== "undefined" ? window : globalThis);

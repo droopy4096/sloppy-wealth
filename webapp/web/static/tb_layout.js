@@ -16,8 +16,9 @@
 (function (root) {
   "use strict";
 
+  // cardW / cardMin: the widest and narrowest a card is drawn (tb_page.js fits it between).
   const DEFAULTS = { rowH: 50, markH: 22, headH: 58, colW: 20, groupMin: 156, gap: 24,
-                     cardW: 650, bottomPad: 24 };
+                     cardW: 650, cardMin: 430, bottomPad: 24 };
 
   function label(month) {
     return `${Math.floor(month / 12)}-${String((month % 12) + 1).padStart(2, "0")}`;
@@ -61,6 +62,12 @@
       let t = id;
       while (parentOf(t)) t = parentOf(t);
       return t;
+    };
+    // How many items a card sits under (0 right under the main or a person's timeline).
+    const depth = id => {
+      let n = -1;
+      for (let p = id; parentOf(p); p = parentOf(p)) n++;
+      return Math.max(n, 0);
     };
 
     const entries = [];
@@ -110,7 +117,6 @@
     const bottom = y;
     push({ kind: "end", h: C.markH, month: model.end + 1, label: `${label(model.end)} (end)` });
 
-    const rowOf = new Map(rows.filter(r => r.kind === "entry").map(r => [r.id, r]));
     const center = r => r.y + r.h / 2;
     // The y where a month begins: the first dated row at or after it.
     const yMonth = month => {
@@ -152,7 +158,7 @@
     let x = 0;
     for (const t of tops) {
       const width = Math.max(busy.get(t.id).length * C.colW, C.groupMin);
-      heads.push({ id: t.id, card: t.card, x, w: width });
+      heads.push({ id: t.id, card: t.card, x, w: width, open: isOpen(t.id) });
       x += width + C.gap;
     }
     const groupX = new Map(heads.map(h => [h.id, h.x]));
@@ -165,33 +171,27 @@
     for (const r of rows) {
       if (r.kind !== "entry") continue;
       const e = r.entry;
-      if (hidden(e.id)) {
-        cards.push({ id: e.id, x: cardsX, y: r.y, h: r.h, nodeX: null, hidden: true,
-                     hasChildren: !!((model.cards[e.id] || {}).children || []).length,
-                     open: isOpen(e.id) });
-        continue;
-      }
-      const parent = lineOf(e.id) || topOf(e.id);
-      let px = xOf(parent);
+      cards.push({ id: e.id, x: cardsX, y: r.y, h: r.h, depth: depth(e.id),
+                   hasChildren: !!((model.cards[e.id] || {}).children || []).length,
+                   open: isOpen(e.id) });
+      if (hidden(e.id)) continue;                 // its card only
+      let px = xOf(lineOf(e.id) || topOf(e.id));
       if (e.kind === "line") {
         const t = lines.get(e.id);
         const [y1, y2] = ends.get(e.id);
         const lx = xOf(e.id);
         lanes.push({ id: e.id, x: lx, px, y1, y2, top: false, off: !!t.off,
-                     merge: t.last < model.end, open: t.last >= model.end,
-                     before: !!e.before });
+                     merge: t.last < model.end, open: t.last >= model.end });
         px = lx;
       }
-      points.push({ id: e.id, x: px, y: center(r), kind: e.kind });
-      cards.push({ id: e.id, x: cardsX, y: r.y, h: r.h, nodeX: px,
-                   hasChildren: !!((model.cards[e.id] || {}).children || []).length,
-                   open: isOpen(e.id) });
+      points.push({ id: e.id, x: px, y: center(r), kind: e.kind, depth: depth(e.id) });
     }
+    // yMonth is returned for the tests (where a month begins).
     return { width: cardsX + C.cardW, height: y + C.bottomPad, headH: C.headH, rows, lanes,
-             points, cards, heads, cardsX, yMonth, label };
+             points, cards, heads, cardsX, cardW: C.cardW, cardMin: C.cardMin, yMonth };
   }
 
-  const api = { layout, label, DEFAULTS };
+  const api = { layout };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.TBLayout = api;
 })(typeof window !== "undefined" ? window : globalThis);
