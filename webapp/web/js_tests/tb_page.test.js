@@ -2,7 +2,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert");
-const { figure, withTriggers, money } = require("../static/tb_page.js");
+const { figure, money } = require("../static/tb_page.js");
 
 const card = (estimate, extra) => Object.assign({ children: [], total: null, estimate }, extra);
 
@@ -21,11 +21,4 @@ test("figure: Σ the total while collapsed, else the own estimate", () => {
                      "from 2032-09: +1,600/mo");
   // "from" / "until" notes repeat the dates on the card: left out.
   assert.strictEqual(figure(card({ monthly: null, oneOff: null, note: "until 2024-05" }), false).text, "");
-});
-
-test("withTriggers: ⚡ on the dates a trigger sets", () => {
-  const dates = "2026-08 → 2032-08";
-  assert.strictEqual(withTriggers({ dates, ends_by: "Ends at retirement" }), "2026-08 → ⚡2032-08");
-  assert.strictEqual(withTriggers({ dates, starts_by: "At retirement" }), "⚡2026-08 → 2032-08");
-  assert.strictEqual(withTriggers({ dates: "2032-09", starts_by: "x" }), "⚡2032-09");
 });

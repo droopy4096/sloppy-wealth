@@ -10,19 +10,22 @@ triggers resolved) and the cards with their estimates (ADR-0070, ``cards.cards``
       "base": "YYYY-MM" (the month the estimates are for),
       "timelines": [{                      # main, then persons, then items that last
           "id": "main" | person id | item id, "kind": "main" | "person" | "item",
-          "name", "type", "parent": timeline or item id | None, "off": bool,
+          "parent": timeline or item id | None, "off": bool,
           "first", "last": month index (an item's; None for main and persons),
           "before": bool,                  # starts before the horizon (decision 8)
-          "card": card id}],
-      "nodes": [{"id", "parent": timeline or item id, "month": month index | None,
-                 "before": bool}],         # one-off items (decision 3)
+          "card": card id}],               # its id, or "scenario" for main
+      "nodes": [{"id", "parent": timeline or item id,
+                 "month": month index | None}],   # one-off items (decision 3); None:
+                                                  # no date in the horizon ("before" band)
       "cards": {id: card},
-      "triggers": [{"id", "name", "off", "event", "target", "end": bool,
-                    "from": month | None, "to": month | None}]}   # decision 7
+      "triggers": [{"id", "name", "off", "event", "target",
+                    "end": bool,           # it sets the target's end (else its start)
+                    "onEnd": bool}]}       # it fires on the event's end (decision 7)
     card = {"id", "name", "type", "off", "head": bool,
             "estimate": the card view's estimate of the item alone,
             "total": Decimal | None,       # the item and everything under it, per month
-            "dates": str, "fact": str,
+            "dates": str,                  # with "⚡" on a date a trigger sets
+            "fact": str,                   # the Scenario and person cards' facts
             "starts_by", "ends_by": trigger name | None,
             "parent": card id of what it belongs to | None,   # "scenario" for main
             "children": [ids, in order of start], "adds": [item types its "(+)" adds]}
@@ -40,11 +43,10 @@ from decimal import Decimal
 
 import schema
 import timeline
-from state_machine import jurisdictions
 from state_machine.cards import LINK, cards as card_layout
 from state_machine.dates import month_index, month_label
 from state_machine.engine import upgrade
-from state_machine.persons import owner_of, person_items
+from state_machine.persons import owned_types, owner_of, person_items
 from state_machine.triggers import START_FIELD
 from state_machine.views import off_items
 
@@ -52,7 +54,9 @@ MAIN = "main"
 SCENARIO = "scenario"            # the main timeline's header card (the card view's id)
 # What the main timeline and a person's timeline add (decision 2: as the card view's
 # Household section and person section with their head cards).
-MAIN_ADDS = ["person", "property", "vehicle", "expense", "cashBalance"]
+# The rest come from the schema's head adds (persons, cash balances, retirement and each
+# jurisdiction's own, e.g. contribution room).
+HOUSEHOLD_ADDS = ["property", "vehicle", "expense"]
 PERSON_ADDS = ["income", "pension", "account"]
 
 
@@ -72,7 +76,7 @@ def model(scenario):
     items = [i for i in raw["items"] if isinstance(i, dict) and i.get("id")]
     by_id = {i["id"]: i for i in items}
     persons = [p["id"] for p in person_items(raw) if p.get("id")]
-    own_types = set(jurisdictions.own_item_types())
+    own_types = set(owned_types())            # a person's own: income, account, ...
     rules = schema.merged(raw.get("jurisdiction"))
     head_adds = rules["head_adds"]
     heads = {s["head"]["id"]: s["head"] for s in view["sections"]}
@@ -85,8 +89,7 @@ def model(scenario):
         host = item.get(LINK.get(item["type"], ""))
         if host in drawn and host != item["id"]:          # a host that is drawn itself
             return host
-        if persons and (item["type"] in ("income", "pension", "account", "retirement")
-                        or item["type"] in own_types):
+        if persons and item["type"] in own_types:
             owner = owner_of(item, raw)
             return owner if owner in persons else persons[0]
         return MAIN
@@ -138,14 +141,15 @@ def model(scenario):
                 "off": iid in off, "head": False,
                 "estimate": estimates.get(iid, blank),
                 "total": total(iid) if kids else estimates.get(iid, blank).get("monthly"),
-                "dates": _dates(item, lanes.get(iid), dots.get(iid), h0, h1, first_month),
-                "fact": "", "starts_by": set_by.get(f"{iid}:start"),
+                "dates": _dates(item, lanes.get(iid), dots.get(iid), h0, h1, first_month,
+                                set_by.get(f"{iid}:start"), set_by.get(f"{iid}:end")),
+                "starts_by": set_by.get(f"{iid}:start"),
                 "ends_by": set_by.get(f"{iid}:end"), "children": kids,
                 "parent": SCENARIO if parents[iid] == MAIN else parents[iid],
                 "adds": list(schema.CARD_ADDS.get(item["type"], []))}
 
     cards = {iid: card(iid, by_id[iid]) for iid in parents}
-    main_adds = list(MAIN_ADDS)
+    main_adds = list(head_adds.get("scenario", [])) + HOUSEHOLD_ADDS
     if not persons:                 # one implicit person: their items go on main
         main_adds += PERSON_ADDS + list(head_adds.get("person", []))
     scenario_head = heads.get(SCENARIO, {})
@@ -156,8 +160,7 @@ def model(scenario):
         "dates": "", "fact": scenario_head.get("fact", ""), "starts_by": None,
         "ends_by": None, "children": children.get(MAIN, []), "adds": main_adds,
         "parent": None}
-    timelines = [{"id": MAIN, "kind": "main", "name": cards[SCENARIO]["name"],
-                  "type": "scenario", "parent": None, "off": False, "first": None,
+    timelines = [{"id": MAIN, "kind": "main", "parent": None, "off": False, "first": None,
                   "last": None, "before": False, "card": SCENARIO}]
     for pid in persons:
         person = by_id[pid]
@@ -167,8 +170,7 @@ def model(scenario):
             "dates": "", "fact": heads.get(pid, {}).get("fact", ""), "starts_by": None,
             "ends_by": None, "children": children.get(pid, []), "parent": None,
             "adds": list(head_adds.get("person", [])) + PERSON_ADDS}
-        timelines.append({"id": pid, "kind": "person", "name": cards[pid]["name"],
-                          "type": "person", "parent": None, "off": pid in off,
+        timelines.append({"id": pid, "kind": "person", "parent": None, "off": pid in off,
                           "first": None, "last": None, "before": False, "card": pid})
 
     nodes = []
@@ -178,22 +180,19 @@ def model(scenario):
             item = by_id[iid]
             lane = lanes.get(iid)
             if lane:
-                timelines.append({"id": iid, "kind": "item", "name": cards[iid]["name"],
-                                  "type": item["type"], "parent": pid, "off": iid in off,
+                timelines.append({"id": iid, "kind": "item", "parent": pid, "off": iid in off,
                                   "first": lane["first"], "last": lane["last"],
                                   "before": before(item), "card": iid})
             else:
                 dot = dots.get(iid)
-                nodes.append({"id": iid, "parent": pid,
-                              "month": dot["month"] if dot else None,
-                              "before": dot is None})
+                nodes.append({"id": iid, "parent": pid, "month": dot["month"] if dot else None})
             visit(iid)
     for root in [MAIN] + persons:
         visit(root)
 
     return {"start": h0, "end": h1, "base": view["base"], "timelines": timelines,
             "nodes": nodes, "cards": cards,
-            "triggers": _triggers(items, lanes, dots, picture, off)}
+            "triggers": _triggers(items, lanes, dots, off)}
 
 
 def _sum(values):
@@ -201,30 +200,24 @@ def _sum(values):
     return sum(values, Decimal(0)) if values else None
 
 
-def _dates(item, lane, dot, h0, h1, first_month):
-    """A card's dates: "2025-03 → 2037-01", "since 2015-06 → …", or one month."""
+def _dates(item, lane, dot, h0, h1, first_month, starts_by=None, ends_by=None):
+    """A card's dates: "2025-03 → 2037-01", "since 2015-06 → …", or one month; "⚡" on
+    a date a trigger sets (decision 7)."""
+    bolt = lambda text, by: f"⚡{text}" if by else text
     if lane:
         first = month_label(lane["first"])
         start = f"since {first}" if lane["first"] < h0 else first
         end = "…" if lane["last"] >= h1 else month_label(lane["last"])
-        return f"{start} → {end}"
+        return f"{bolt(start, starts_by)} → {bolt(end, ends_by)}"
     if dot:
-        return month_label(dot["month"])
+        return bolt(month_label(dot["month"]), starts_by)
     at = first_month(item)
-    return month_label(at) if at is not None else "no date in the horizon"
+    return bolt(month_label(at), starts_by) if at is not None else "no date in the horizon"
 
 
-def _triggers(items, lanes, dots, picture, off):
-    """Every trigger between two drawn items: the month of its event (``from``) and of
-    the start or end it sets (``to``)."""
-    def point(iid, end):
-        if iid in dots:
-            return dots[iid]["month"]
-        lane = lanes.get(iid)
-        if lane is None:
-            return None
-        return lane["last"] + 1 if end else lane["first"]
-
+def _triggers(items, lanes, dots, off):
+    """Every trigger between two drawn items: which end of its event it fires on, and
+    whether it sets its target's start or end (the page draws the arrow between them)."""
     found = []
     for t in items:
         if t["type"] != "trigger":
@@ -234,10 +227,8 @@ def _triggers(items, lanes, dots, picture, off):
             continue
         if target not in lanes and target not in dots:
             continue
-        on_end = (t.get("on") or "start") == "end"
-        sets_end = t.get("action") == "end"
         found.append({"id": t["id"], "name": t.get("name") or t["id"],
                       "off": t["id"] in off or t.get("enabled") is False,
-                      "event": event, "target": target, "end": sets_end,
-                      "from": point(event, on_end), "to": point(target, sets_end)})
+                      "event": event, "target": target, "end": t.get("action") == "end",
+                      "onEnd": (t.get("on") or "start") == "end" and event in lanes})
     return found

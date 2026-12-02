@@ -16,9 +16,8 @@
 (function (root) {
   "use strict";
 
-  // cardW / cardMin: the widest and narrowest a card is drawn (tb_page.js fits it between).
   const DEFAULTS = { rowH: 50, markH: 22, headH: 58, colW: 20, groupMin: 156, gap: 24,
-                     cardW: 650, cardMin: 430, bottomPad: 24 };
+                     bottomPad: 24 };
 
   function label(month) {
     return `${Math.floor(month / 12)}-${String((month % 12) + 1).padStart(2, "0")}`;
@@ -76,7 +75,8 @@
         entries.push({ id: t.id, kind: "line", month: t.first, before: t.before });
     }
     for (const n of model.nodes) {
-      if (shown(n.id)) entries.push({ id: n.id, kind: "node", month: n.month, before: n.before });
+      // No date in the horizon: the "before" band.
+      if (shown(n.id)) entries.push({ id: n.id, kind: "node", month: n.month, before: n.month === null });
     }
     const key = e => seq.has(e.id) ? seq.get(e.id) : 1e9;
     const early = entries.filter(e => e.before).sort((a, b) => key(a) - key(b));
@@ -186,9 +186,10 @@
       }
       points.push({ id: e.id, x: px, y: center(r), kind: e.kind, depth: depth(e.id) });
     }
-    // yMonth is returned for the tests (where a month begins).
-    return { width: cardsX + C.cardW, height: y + C.bottomPad, headH: C.headH, rows, lanes,
-             points, cards, heads, cardsX, cardW: C.cardW, cardMin: C.cardMin, yMonth };
+    // yMonth is returned for the tests (where a month begins). The cards' width is the
+    // page's to choose (tb_page.js), right of cardsX.
+    return { height: y + C.bottomPad, headH: C.headH, rows, lanes, points, cards, heads,
+             cardsX, yMonth };
   }
 
   const api = { layout };

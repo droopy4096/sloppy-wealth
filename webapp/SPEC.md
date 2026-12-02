@@ -529,7 +529,8 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
   {scenario}` (the model, ADR-0066); `POST /api/view/timeline-builder {scenario}` (the
   timeline builder's model, ADR-0075: main, person and item timelines with their parents
   and months, one-off nodes, cards with estimates, totals of everything under them and
-  what their "(+)" adds, trigger end points; amounts as decimal strings); `POST
+  what their "(+)" adds, "⚡" on dates set by triggers, triggers with their two ends;
+  amounts as decimal strings); `POST
   /api/compare {a, b}` (rows of both, same horizon).
 - Limits: a body over 1 MB is refused (413); a scenario with more than 1,000 items or a
   horizon over 100 years is refused with a message (400). Responses are gzip-compressed

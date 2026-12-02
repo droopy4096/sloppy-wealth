@@ -26,7 +26,7 @@ function model() {
       { id: "bonus", kind: "item", parent: "pay", first: Y(2028), last: Y(2035) - 1,
         before: false, card: "bonus" },
     ],
-    nodes: [{ id: "ret", parent: "alex", month: Y(2035), before: false }],
+    nodes: [{ id: "ret", parent: "alex", month: Y(2035) }],
     cards: { scenario: card(["house", "car"]), alex: card(["pay", "ret"]),
              house: card(["tax"]), tax: card(), car: card(), pay: card(["bonus"]),
              bonus: card(), ret: card() },
@@ -105,7 +105,7 @@ test("in one month, an event comes before what it starts", () => {
 
 test("a one-off on a line that starts the same month comes after the line", () => {
   const m = model();
-  m.nodes.push({ id: "closing", parent: "car", month: Y(2030), before: false });
+  m.nodes.push({ id: "closing", parent: "car", month: Y(2030) });
   m.cards.closing = card();
   m.cards.car.children.push("closing");
   const order = entries(layout(m, { car: true }));
@@ -130,8 +130,8 @@ test("hideOff: a switched-off item keeps its card but has no line, node or colum
 test("a line runs on past one-offs drawn on it after its last month", () => {
   const m = model();
   // The car's sale and a selling cost, the month after its last month.
-  m.nodes.push({ id: "sold", parent: "car", month: Y(2034) + 1, before: false },
-               { id: "fee", parent: "car", month: Y(2034) + 1, before: false });
+  m.nodes.push({ id: "sold", parent: "car", month: Y(2034) + 1 },
+               { id: "fee", parent: "car", month: Y(2034) + 1 });
   m.cards.sold = card(); m.cards.fee = card();
   m.cards.car.children.push("sold", "fee");
   const out = layout(m, { car: true });

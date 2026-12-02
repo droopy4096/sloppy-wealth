@@ -46,8 +46,7 @@ class Model(unittest.TestCase):
         self.assertEqual(lines["h"]["parent"], "main")
         self.assertEqual(lines["ptax"]["parent"], "h")
         # Decision 3: a one-off is a node on its parent (retirement on its person).
-        self.assertEqual(m["nodes"], [{"id": "ret", "parent": "alex", "month": 2035 * 12,
-                                       "before": False}])
+        self.assertEqual(m["nodes"], [{"id": "ret", "parent": "alex", "month": 2035 * 12}])
         # Decision 8: bought before the horizon -> the "before" band, real date shown.
         self.assertTrue(lines["h"]["before"])
         self.assertFalse(lines["pay"]["before"])
@@ -85,8 +84,8 @@ class Model(unittest.TestCase):
         self.assertEqual(m["cards"]["pay"]["ends_by"], "Ends at retirement")
         self.assertEqual(m["triggers"], [{"id": "t", "name": "Ends at retirement",
                                           "off": False, "event": "ret", "target": "pay",
-                                          "end": True, "from": 2035 * 12, "to": 2035 * 12}])
-        self.assertEqual(m["cards"]["pay"]["dates"], "2027-01 → 2034-12")
+                                          "end": True, "onEnd": False}])
+        self.assertEqual(m["cards"]["pay"]["dates"], "2027-01 → ⚡2034-12")
 
     def test_hosts_that_loop_or_are_not_drawn(self):
         # Two associated expenses naming each other (a file that was not validated): the
@@ -114,7 +113,7 @@ class Model(unittest.TestCase):
                 "saleDate": "2050-01-01"}
         m = timeline_builder.model(scenario(HOUSE, late))
         node = next(n for n in m["nodes"] if n["id"] == "late")
-        self.assertEqual((node["month"], node["before"]), (None, True))
+        self.assertIsNone(node["month"])                     # the "before" band
         self.assertEqual(m["cards"]["late"]["dates"], "2050-01")
 
     def test_samples_and_api(self):

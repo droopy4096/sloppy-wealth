@@ -7,16 +7,11 @@
   const GUTTER = 64;                         // the year labels, left of the timelines
   const OPEN = "wealthPlanner.tbOpen";       // which cards are expanded (decision 5)
   const SHOW_OFF = "wealthPlanner.tbShowOff"; // draw switched-off items' timelines too
-  const DIALOG = "wealthPlanner.tbDialog";   // the overlay shown (decision 6)
-  const REOPEN = "wealthPlanner.tbReopen";   // the overlay to show again after a switch
-
-  // sessionStorage that never throws (it can be unavailable, e.g. in private mode).
-  const store = {
-    get: key => { try { return sessionStorage.getItem(key); } catch (e) { return null; } },
-    set: (key, value) => { try { sessionStorage.setItem(key, value); } catch (e) { /* */ } },
-    remove: key => { try { sessionStorage.removeItem(key); } catch (e) { /* */ } },
-  };
-  const showOff = () => store.get(SHOW_OFF) === "1";
+  const showOff = () => sessionStorage.getItem(SHOW_OFF) === "1";
+  // The overlay shown, and the one to show again when the page comes back from a
+  // command (a refused form, or a switch made in it). web.js replaces only <main>, so
+  // these survive the round trip.
+  let shownDialog = null, reopenDialog = null;
   // Each item timeline gets its own colour (owner's request: no repeats side by side), in
   // the model's tree order so it stays the same when cards are expanded or collapsed;
   // the main and person timelines are dark grey. A one-off takes its timeline's colour.
@@ -28,6 +23,7 @@
   const INDENT = 14;                         // px a child card is indented per level
   const BRACKET_GAP = 9;                     // px between bracket columns right of the cards
   const CARD_ICON = 23;                      // px; icons on cards and headers (owner's request)
+  const CARD_MIN = 430, CARD_MAX = 650;      // px; a card's width, as the page leaves room
 
   function colours(model) {
     const colour = new Map();
@@ -45,7 +41,7 @@
   const SVG = "http://www.w3.org/2000/svg";
 
   function readOpen() {
-    try { return JSON.parse(store.get(OPEN) || "{}"); } catch (e) { return {}; }
+    try { return JSON.parse(sessionStorage.getItem(OPEN) || "{}"); } catch (e) { return {}; }
   }
 
   function el(tag, attrs, parent, ns) {
@@ -143,8 +139,9 @@
     const timelines = new Map(model.timelines.map(t => [t.id, t]));
     const brackets = groupBrackets(model, L);
     const bracketW = 16 + brackets.columns * BRACKET_GAP;
-    root.style.minWidth = (L.width + GUTTER + bracketW) + "px";
-    const svg = svgEl("svg", { width: L.width + GUTTER + bracketW, height: L.height, class: "tb-graph" }, root);
+    const width = L.cardsX + CARD_MAX + GUTTER + bracketW;
+    root.style.minWidth = width + "px";
+    const svg = svgEl("svg", { width, height: L.height, class: "tb-graph" }, root);
     const g = svgEl("g", { transform: `translate(${GUTTER},0)` }, svg);
     const right = L.cardsX - 8;
     const colorOf = colours(model);
@@ -208,7 +205,8 @@
       const card = model.cards[h.card];
       const head = el("div", { class: "tb-head", "data-id": h.card, title: card.name, tabindex: 0,
                                style: `left:${GUTTER + h.x}px;width:${h.w}px;height:${L.headH - 8}px` }, root);
-      if (card.children.length) toggler(head, h.id, h.open, card.name, "everything on this timeline");
+      if (card.children.length) head.prepend(expander("tb-toggle", h.id, h.open, card.name,
+                                                      "everything on this timeline"));
       typeIcon(head, card.type, CARD_ICON);
       el("b", { text: card.name }, head);
       if ((card.adds || []).length)
@@ -219,10 +217,10 @@
       el("span", { class: "estimate", text: card.total !== null ? `Σ ${money(card.total)}/mo` : f.text,
                    title: "everything on this timeline, per month (estimate)" }, head);
     }
-    // Cards (decision 4): as wide as the page leaves room for, L.cardMin to L.cardW.
+    // Cards (decision 4): as wide as the page leaves room for, CARD_MIN to CARD_MAX.
     const room = (root.parentElement ? root.parentElement.clientWidth : 0) - GUTTER - L.cardsX
                  - bracketW - 4;
-    const cardWidth = Math.max(L.cardMin, Math.min(L.cardW, room || L.cardW));
+    const cardWidth = Math.max(CARD_MIN, Math.min(CARD_MAX, room || CARD_MAX));
     // Brackets (groupBrackets): each in its own column right of the cards.
     const edge = L.cardsX + cardWidth;
     for (const b of brackets.list) {
@@ -246,12 +244,16 @@
       tick(box, c.id, card.off, card.name);
       // The card's left edge, in its timeline's colour, is its expand / collapse handle
       // (owner's request: the ▸ next to the tick was too easy to miss-hit).
-      box.prepend(grip(c.id, c.hasChildren, c.open, card.name, colorOf(c.id)));
+      const grip = c.hasChildren
+        ? expander("tb-grip", c.id, c.open, card.name, "what belongs to it")
+        : el("span", { class: "tb-grip" }, null);
+      grip.style.background = colorOf(c.id);
+      box.prepend(grip);
       typeIcon(box, card.type, CARD_ICON);
       el("b", { text: card.name }, box);
       const f = figure(card, c.hasChildren && !c.open);
       el("span", { class: "estimate", text: f.text, title: f.tip || "estimate per month; the run gives the exact amounts" }, box);
-      const dates = withTriggers(card);
+      const dates = card.dates;                 // "⚡" on a date a trigger sets (server)
       el("span", { class: "muted tb-dates", text: dates }, box);
       const set = [card.starts_by && `starts: ⚡ ${card.starts_by}`,
                    card.ends_by && `ends: ⚡ ${card.ends_by}`].filter(Boolean).join("; ");
@@ -267,18 +269,11 @@
     const state = readOpen();
     const top = model.timelines.some(t => t.id === id && t.kind !== "item");
     state[id] = !(id in state ? !!state[id] : top);
-    store.set(OPEN, JSON.stringify(state));
+    sessionStorage.setItem(OPEN, JSON.stringify(state));
   }
 
-  // Decision 7: "⚡" on a date a trigger sets; the trigger's arrow only while one of
-  // its two cards is hovered or open in the overlay.
-  function withTriggers(card) {
-    const parts = card.dates.split(" → ");
-    if (card.starts_by && parts[0]) parts[0] = "⚡" + parts[0];
-    if (card.ends_by && parts.length > 1) parts[1] = "⚡" + parts[1];
-    return parts.join(" → ");
-  }
-
+  // Decision 7: a trigger's arrow only while one of its two cards is hovered, focused or
+  // open in the overlay.
   function showArrows(root, id) {
     const tb = root._tb;
     if (!tb) return;
@@ -295,8 +290,7 @@
     for (const t of tb.model.triggers) {
       if (t.event !== id && t.target !== id) continue;
       // From the event's end when the trigger fires on it (e.g. "when the loan ends").
-      const event = tb.timelines.get(t.event);
-      const from = at(t.event, !!event && event.kind === "item" && t.from === event.last + 1);
+      const from = at(t.event, t.onEnd);
       const to = at(t.target, t.end);
       if (!from || !to) continue;                      // one end is hidden (collapsed)
       // The curve leaves the event's node to the left (owner's request) and comes into its
@@ -340,7 +334,7 @@
     const body = dialog.querySelector(".tb-dialog-body");
     body.textContent = "";
     body.appendChild(template.content.cloneNode(true));
-    store.set(DIALOG, id);
+    shownDialog = id;
     // The overlay's border has its card's colour (owner's request); a header's is grey
     // (an item's timeline has its id; the Scenario and person cards get the grey).
     const root = main.querySelector("#tb-root");
@@ -350,7 +344,7 @@
     const info = root && root._tb && root._tb.model.cards[card];
     if (title && info) {
       const svg = typeIcon(document.createDocumentFragment(), info.type);
-      if (svg) title.before(svg);
+      if (svg) title.prepend(svg);
     }
     if (root && root._tb) miniCards(body, root._tb);
     if (!dialog.open) dialog.showModal();
@@ -371,30 +365,20 @@
     return t;
   }
 
-  // A card's left edge: a strip in its timeline's colour; for a card with children a
-  // button showing ▸ / ▾ that expands or collapses it (decision 5).
-  function grip(id, hasChildren, open, name, colour) {
-    if (!hasChildren) return el("span", { class: "tb-grip", style: `background:${colour}` }, null);
-    return el("button", { type: "button", class: "tb-grip", "data-toggle": id,
-                          style: `background:${colour}`, "aria-expanded": open ? "true" : "false",
-                          "aria-label": `${open ? "collapse" : "expand"} ${name}`,
-                          title: open ? "collapse: hide what belongs to it" : "expand: show what belongs to it",
-                          text: open ? "▾" : "▸" }, null);
-  }
-
-  // ▸ / ▾: expand or collapse ``what`` (decision 5).
-  function toggler(parent, id, open, name, what) {
-    return el("button", { type: "button", class: "tb-toggle", "data-toggle": id,
+  // ▸ / ▾: expand or collapse ``what`` (decision 5): a card's left edge (tb-grip, in its
+  // timeline's colour) or the toggle on a timeline's header (tb-toggle).
+  function expander(cls, id, open, name, what) {
+    return el("button", { type: "button", class: cls, "data-toggle": id,
                           "aria-expanded": open ? "true" : "false",
                           "aria-label": `${open ? "collapse" : "expand"} ${name}`,
                           title: `${open ? "collapse: hide" : "expand: show"} ${what}`,
-                          text: open ? "▾" : "▸" }, parent);
+                          text: open ? "▾" : "▸" }, null);
   }
 
   // Switch an item on or off; ``reopen``: the overlay to show again on the new page.
   function switchItem(id, reopen) {
     if (!window.WebApp || !window.WebApp.post) return;
-    if (reopen) store.set(REOPEN, reopen); else store.remove(REOPEN);
+    reopenDialog = reopen;
     window.WebApp.post(`/items/${encodeURIComponent(id)}/toggle`, "toggle");
   }
 
@@ -444,13 +428,13 @@
       dialog.querySelector(".tb-dialog-body").textContent = "";
       const root = main.querySelector("#tb-root");
       if (root) clearArrows(root);
-      store.remove(DIALOG);
+      shownDialog = null;
     });
     dialog.addEventListener("click", event => {
       if (event.target === dialog) { closeDialog(dialog); return; }   // the backdrop
       if (event.target.closest(".tb-close")) { closeDialog(dialog); return; }
       const sw = event.target.closest("[data-switch]");
-      if (sw) { event.preventDefault(); switchItem(sw.dataset.switch, store.get(DIALOG)); return; }
+      if (sw) { event.preventDefault(); switchItem(sw.dataset.switch, shownDialog); return; }
       const mini = event.target.closest(".tb-mini-open[data-open]");
       if (mini) { openDialog(main, mini.dataset.open); return; }   // replaces this one
       // The title line is not a switch here: the card stays open.
@@ -460,7 +444,7 @@
     // The card's own switch in the overlay: the overlay stays open on the new page.
     dialog.addEventListener("change", event => {
       if (!event.target.matches("input.check")) return;
-      store.set(REOPEN, store.get(DIALOG) || "");
+      reopenDialog = shownDialog;
     });
   }
 
@@ -473,7 +457,7 @@
     // loaded in the tab may reuse ids).
     const state = readOpen();
     const known = new Set(Object.keys(model.cards).concat(model.timelines.map(t => t.id)));
-    store.set(OPEN, JSON.stringify(Object.fromEntries(
+    sessionStorage.setItem(OPEN, JSON.stringify(Object.fromEntries(
       Object.entries(state).filter(([id]) => known.has(id)))));
     draw(root, model);
     current = { root, model };
@@ -482,7 +466,7 @@
     if (toggleOff) {
       toggleOff.checked = showOff();
       toggleOff.addEventListener("change", () => {
-        store.set(SHOW_OFF, toggleOff.checked ? "1" : "0");
+        sessionStorage.setItem(SHOW_OFF, toggleOff.checked ? "1" : "0");
         draw(root, model);
       });
     }
@@ -556,11 +540,9 @@
         clearArrows(root);
       }
     });
-    const last = store.get(DIALOG), reopen = store.get(REOPEN);
-    store.remove(REOPEN);
-    if (last && main.hasAttribute("data-refused")) openDialog(main, last);
-    else if (reopen) openDialog(main, reopen);         // after a switch from the overlay
-    else store.remove(DIALOG);
+    const again = main.hasAttribute("data-refused") ? shownDialog : reopenDialog;
+    shownDialog = reopenDialog = null;
+    if (again) openDialog(main, again);      // a refused form, or after a switch in it
   }
 
   // The page shown; drawn again when the window is resized (the cards fit its width).
@@ -576,5 +558,5 @@
     window.TimelineBuilder = { mount };
   }
   // The pure helpers, for the tests (node --test web/js_tests).
-  if (typeof module !== "undefined" && module.exports) module.exports = { figure, withTriggers, money };
+  if (typeof module !== "undefined" && module.exports) module.exports = { figure, money };
 })();

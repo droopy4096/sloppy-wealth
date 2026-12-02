@@ -272,3 +272,32 @@ Owner's report: the ▸/▾ toggle sat right next to the on/off tick and was eas
 instead of it. A card's left edge is now an 18px strip in its timeline's colour; on a
 card with children it is the expand / collapse button, showing ▸ / ▾. The separate
 toggle on the card is gone; timeline headers keep their ▸ / ▾.
+
+## Amendment (2026-12-02): minimalist review — findings and decisions (for the owner's review)
+A last adversarial review at the owner's request, by a "minimalist" reviewer: every line,
+field and element must earn its place; owner-requested features were not questioned,
+only how they are built. All changes below are in one commit, so they can be rolled
+back together. **Status of each decision: pending the owner's review.**
+
+| ID | Finding | Decision | Why |
+|---|---|---|---|
+| M-1 | The overlay shown and the one to reopen were kept in two sessionStorage keys behind a never-throwing wrapper, though web.js swaps only `<main>` and page variables survive | **Done**: two page variables; the wrapper is gone (the app needs sessionStorage anyway) | Less state, nothing lost: a refused form or a switch still brings the overlay back |
+| M-2 | "⚡" was put on the dates by splitting the server's formatted text on " → " in the browser | **Done**: the server writes "⚡" into `dates` (`_dates`); `withTriggers` and its test removed | One place, no dependence on the arrow text |
+| M-3 | Triggers carried `from` / `to` months; the page only needed "does it fire on the event's end" | **Done**: one boolean `onEnd` replaces both | Two fields and a helper less |
+| M-4 | The model repeated fields: timelines' `name` / `type`, nodes' `before` (= no month), item cards' empty `fact` | **Done**: removed (the band is "no month"; facts only on the Scenario and person cards). `card` on timelines, `head` and `off` kept: they are read | Smaller model, same picture |
+| M-5 | The page asks the API twice (card view and timeline view) and converts the totals back to Decimal for the template (`tb_total`, `client.call(convert=False)`) | **Not done** | Two calls are what ADR-0069 allows; folding the card view into the timeline view would widen its API answer; `tb_total` is five lines. Revisit if the page is slow |
+| M-6 | The "(+)" panel repeats the overlay's add buttons and the "who is the parent" choice was written twice | **Partly done**: one `card_adders` macro; the separate "(+)" panel stays | Decision 6 asks for a panel with only the adds |
+| M-7 | Mini-cards are written by the template and finished by the script | **Not done** | The overlay stays server HTML like the card view's; the script only decorates |
+| M-8 | Two near-identical expand buttons (the card's left edge, the header's ▸/▾) | **Done**: one `expander` helper | Same behaviour, one place |
+| M-9 | The cards' width limits lived in the layout's defaults and were passed through to the page | **Done**: `CARD_MIN` / `CARD_MAX` in tb_page.js; the layout returns only geometry (`yMonth` stays, for the tests) | The layout knows rows and columns, the page knows cards |
+| M-10 | The card width follows the window, which needs a resize handler | **Not done** | The owner asked for cards that narrow when the page leaves less room |
+| M-11 | A person's own item types and the main timeline's adds were hard-coded beside the schema | **Done**: `persons.owned_types()` and the schema's head adds (so a jurisdiction's own types follow) | One source of truth |
+| M-12 | Contribution room and limit icons had identical path data | **Done**: an alias. The icon's `<title>` stays: it is the hover hint for sighted users, `aria-label` serves screen readers | |
+| M-13 | Repeated CSS (`#999` for off things in three rules), a history comment | **Done**: merged; comment dropped | |
+| M-14 | The API's catch of endless recursion is a stopgap | **Done**: commented as such, pointing at issue #18 | Remove it when validation rejects loops of hosts |
+| K-1 | Overlapping brackets' column assignment | Kept | The owner's report needs it; no simpler correct version |
+| K-2 | Two SVG elements per timeline (line + wide hover stroke) | Kept | One element cannot be both thin and easy to hover |
+| K-3 | The timeline scripts and CSS load on every page | Kept | web.js swaps only `<main>`, so scripts inside a page would not run |
+
+Also fixed while checking: the icon in the "(+)" panel's title sat on its own line; it now
+sits in the title.

@@ -53,23 +53,23 @@
   <p class="own">{{ details(item) }}</p>
   {% endif %}
   {{ linked(card) }}
-  {% if card.type == "scenario" %}
-  {{ adders(card.adds, {}) }}
-  {% elif card.type == "person" %}
-  {{ adders(card.adds, {"owner": card.id}) }}
-  {% else %}
-  {{ adders(card.adds, {"card": card.id, "type": card.type}) }}
-  {% endif %}
+  {{ card_adders(card) }}
 </details>
 {%- endmacro %}
 
-{% macro add_panel(card) -%}
+{# A card's "+ Add" buttons; what they fill in: nothing (the household), the person as
+   owner, or the card as the new item's link. ``label``: the line's lead; ``none_note``:
+   said when nothing can be added yet. #}
+{% macro card_adders(card, label="+ Add", none_note="") -%}
 {% set ctx = {} if card.type == "scenario" else ({"owner": card.id} if card.type == "person" else {"card": card.id, "type": card.type}) %}
+{% if addable(card.adds, ctx) %}{{ adders(card.adds, ctx, label) }}{% elif none_note %}<p class="muted">{{ none_note }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro add_panel(card) -%}
 <div class="tb-add">
   <span class="card-icons"><button type="button" class="icon tb-close" title="close" aria-label="close">&#10005;</button></span>
   <h3>Add to {{ card.name }}</h3>
-  {% if addable(card.adds, ctx) %}{{ adders(card.adds, ctx, "Choose what to add:") }}
-  {% else %}<p class="muted">Nothing can be added here yet.</p>{% endif %}
+  {{ card_adders(card, "Choose what to add:", "Nothing can be added here yet.") }}
 </div>
 {%- endmacro %}
 
