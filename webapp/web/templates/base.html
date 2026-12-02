@@ -120,8 +120,11 @@
     .tb-headcell { position: relative; height: 100%; }
     .tb-c { position: relative; height: 100%; display: flex; align-items: center;
             container-type: inline-size; min-width: 0; }
-    .tb-guide-in { position: absolute; left: 0; top: 50%; border-top: 1.5px dotted; opacity: .35; }
-    .tb-guide-in.hot { opacity: 1; border-top-style: solid; }
+    /* The connector's piece across a child card's indent: drawn like the one in the
+       graph (thin dots, solid 2.5px while hovered), so the two meet. */
+    .tb-guide-in { position: absolute; left: 0; top: 50%; height: 0; border-top: 1px dotted;
+                   opacity: .35; }
+    .tb-guide-in.hot { opacity: 1; border-top: 2.5px solid; margin-top: -1px; }
     .tb-arrows { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
     .tb-mark { stroke: #e4e4e4; }
     .tb-mark.band { stroke: #c9c9c9; stroke-dasharray: 4 3; }
