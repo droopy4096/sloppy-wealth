@@ -97,6 +97,10 @@
       const card = model.cards[h.card];
       const head = el("div", { class: "tb-head", "data-id": h.card, title: card.name,
                                style: `left:${GUTTER + h.x}px;width:${h.w}px;height:${L.headH - 8}px` }, root);
+      const opened = h.id in open ? !!open[h.id] : true;
+      el("span", { class: "tb-toggle", text: card.children.length ? (opened ? "▾" : "▸") : "",
+                   "data-toggle": card.children.length ? h.id : "",
+                   title: opened ? "collapse: hide everything on this timeline" : "expand" }, head);
       el("b", { text: card.name }, head);
       const f = figure(card, false);
       el("span", { class: "estimate", text: card.total !== null ? `Σ ${money(card.total)}/mo` : f.text,
@@ -110,7 +114,9 @@
       el("span", { class: "tb-tick", text: card.off ? "☐" : "✓",
                    title: card.off ? "switched off" : "on" }, box);
       el("span", { class: "tb-toggle", text: c.hasChildren ? (c.open ? "▾" : "▸") : "",
-                   "data-toggle": c.hasChildren ? c.id : "" }, box);
+                   "data-toggle": c.hasChildren ? c.id : "",
+                   title: c.hasChildren ? (c.open ? "collapse: hide what belongs to it"
+                                                  : "expand: show what belongs to it") : "" }, box);
       el("b", { text: card.name }, box);
       const f = figure(card, c.hasChildren && !c.open);
       el("span", { class: "estimate", text: f.text, title: f.tip || "estimate per month; the run gives the exact amounts" }, box);
@@ -119,11 +125,29 @@
     }
   }
 
+  // Expanding or collapsing is instant: the state changes and the page is drawn again
+  // (decision 9); it is kept for the tab (decision 5). Main and person timelines are
+  // expanded unless collapsed; item cards are collapsed unless expanded.
+  function toggle(id, model) {
+    const state = readOpen();
+    const top = model.timelines.some(t => t.id === id && t.kind !== "item");
+    state[id] = !(id in state ? !!state[id] : top);
+    try { sessionStorage.setItem(OPEN, JSON.stringify(state)); } catch (e) { /* private mode */ }
+  }
+
   function mount(main) {
     const data = main && main.querySelector("#tb-model");
     const root = main && main.querySelector("#tb-root");
     if (!data || !root) return;
-    draw(root, JSON.parse(data.textContent));
+    const model = JSON.parse(data.textContent);
+    draw(root, model);
+    root.addEventListener("click", event => {
+      const t = event.target.closest("[data-toggle]");
+      if (!t || !t.dataset.toggle) return;
+      event.stopPropagation();
+      toggle(t.dataset.toggle, model);
+      draw(root, model);
+    });
   }
 
   window.TimelineBuilder = { mount, draw, OPEN };
