@@ -584,7 +584,9 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    buttons; a timeline's "(+)" opens the types it adds. The overlay lists what the card
    belongs to, its linked items and its triggers as mini-cards that open their own card.
    The ✓ / ☐ on a card or a mini-card switches that item (ADR-0064) at once; after a
-   switch made in the overlay the same overlay is shown again. Actions return to this view.
+   switch made in the overlay the same overlay is shown again. A switched-off item keeps
+   its card but has no line, node or column unless "Show switched-off items on the
+   timelines" is ticked (kept in sessionStorage). Actions return to this view.
 2. `/run`: plays the current scenario, showing a table with one row per month and the
    columns Month | Cash | Assets | Debts | Net worth. Negative values in red.
    `/run/break-even?property=<id>` (ADR-0073; `POST /api/view/break-even {scenario,

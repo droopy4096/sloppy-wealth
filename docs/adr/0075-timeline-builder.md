@@ -170,6 +170,11 @@ Owner's requests after the first review:
   mini-card in the overlay switches that item on or off (ADR-0064) without opening it; a
   trigger's mini-card switches the trigger. After a switch made in the overlay (also its
   own checkbox), the page comes back with the same overlay open.
+- **Switched-off items leave the timelines** (owner's decision 2026-12-01): a switched-off
+  item, and everything under it, keeps its card (with its tick, to switch it back on) but
+  gets no line, node, connector, "(+)" or column. A "Show switched-off items on the
+  timelines" checkbox at the top draws them again, greyed; the choice is kept in the tab
+  (`wealthPlanner.tbShowOff`). Default: hidden.
 - **Each timeline has a tooltip** (owner's request): its item, type, dates and what it
   belongs to; for the main and person timelines, whose they are. A plain browser
   tooltip, without the icon (kept simple), on an invisible stroke as wide as a column

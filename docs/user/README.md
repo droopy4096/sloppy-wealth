@@ -68,7 +68,8 @@ about unsaved changes.
     belongs to, what belongs to it and its triggers are small cards there: click one to
     go to it. **Esc** closes it.
   - **✓ / ☐** on a card, or on a small card in that window, switches the item on or off
-    straight away.
+    straight away. A switched-off item keeps its card but its line is not drawn; tick
+    **Show switched-off items on the timelines** at the top to see those lines, greyed.
 
 ## Calculators
 The purple chart icon opens a calculator for that item:

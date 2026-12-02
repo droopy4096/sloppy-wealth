@@ -25,6 +25,9 @@
 
   function layout(model, expanded, options) {
     const C = Object.assign({}, DEFAULTS, options || {});
+    // options.hideOff: switched-off items keep their card (and its row) but get no
+    // line, node or column (owner's request; a page toggle shows them again).
+    const hidden = id => !!C.hideOff && !!(model.cards[id] || {}).off;
     const open = expanded || {};
     const lines = new Map(model.timelines.map(t => [t.id, t]));
     const nodes = new Map(model.nodes.map(n => [n.id, n]));
@@ -122,6 +125,7 @@
     const ordered = rows.filter(r => r.kind === "entry" && r.entry.kind === "line");
     for (const t of tops) { slots.set(t.id, 0); busy.set(t.id, [[[-Infinity, Infinity]]]); }
     for (const r of ordered) {
+      if (hidden(r.id)) continue;
       const t = lines.get(r.id);
       const group = topOf(t.id);
       const parent = lineOf(t.id) || group;
@@ -151,6 +155,12 @@
     for (const r of rows) {
       if (r.kind !== "entry") continue;
       const e = r.entry;
+      if (hidden(e.id)) {
+        cards.push({ id: e.id, x: cardsX, y: r.y, h: r.h, nodeX: null, hidden: true,
+                     hasChildren: !!((model.cards[e.id] || {}).children || []).length,
+                     open: isOpen(e.id) });
+        continue;
+      }
       const parent = lineOf(e.id) || topOf(e.id);
       let px = xOf(parent);
       if (e.kind === "line") {

@@ -6,6 +6,11 @@
   "use strict";
   const GUTTER = 64;                         // the year labels, left of the timelines
   const OPEN = "wealthPlanner.tbOpen";       // which cards are expanded (decision 5)
+  const SHOW_OFF = "wealthPlanner.tbShowOff"; // draw switched-off items' timelines too
+
+  function showOff() {
+    try { return sessionStorage.getItem(SHOW_OFF) === "1"; } catch (e) { return false; }
+  }
   // Each item timeline gets its own colour (owner's request: no repeats side by side), in
   // the model's tree order so it stays the same when cards are expanded or collapsed;
   // the main and person timelines are dark grey. A one-off takes its timeline's colour.
@@ -95,7 +100,8 @@
 
   function draw(root, model) {
     const open = readOpen();
-    const L = window.TBLayout.layout(model, open);
+    // Switched-off items keep their card; their line and node are drawn only on request.
+    const L = window.TBLayout.layout(model, open, { hideOff: !showOff() });
     root.textContent = "";
     root.style.position = "relative";
     root.style.height = L.height + "px";
@@ -392,6 +398,14 @@
     const model = JSON.parse(data.textContent);
     draw(root, model);
     wireDialog(main);
+    const toggleOff = main.querySelector("#tb-show-off");
+    if (toggleOff) {
+      toggleOff.checked = showOff();
+      toggleOff.addEventListener("change", () => {
+        try { sessionStorage.setItem(SHOW_OFF, toggleOff.checked ? "1" : "0"); } catch (e) { /* */ }
+        draw(root, model);
+      });
+    }
     root.addEventListener("click", event => {
       const sw = event.target.closest("[data-switch]");
       if (sw) { event.stopPropagation(); switchItem(sw.dataset.switch, null); return; }

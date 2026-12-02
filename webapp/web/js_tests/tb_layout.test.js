@@ -111,3 +111,18 @@ test("a one-off on a line that starts the same month comes after the line", () =
   const order = entries(layout(m, { car: true }));
   assert.ok(order.indexOf("car") < order.indexOf("closing"), order.join(","));
 });
+
+test("hideOff: a switched-off item keeps its card but has no line, node or column", () => {
+  const m = model();
+  m.cards.car.off = true;
+  const shown = layout(m, {});
+  const hid = layout(m, {}, { hideOff: true });
+  assert.deepStrictEqual(entries(hid), entries(shown));            // same rows and cards
+  assert.ok(shown.lanes.some(l => l.id === "car"));
+  assert.ok(!hid.lanes.some(l => l.id === "car"));
+  assert.ok(!hid.points.some(p => p.id === "car"));
+  assert.strictEqual(hid.cards.find(c => c.id === "car").hidden, true);
+  // Its column is free: main's group is no wider than without the car.
+  const width = out => out.heads.find(h => h.id === "main").w;
+  assert.ok(width(hid) <= width(shown));
+});
