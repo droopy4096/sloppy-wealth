@@ -584,6 +584,11 @@
      "slug": "docs-adr-0074-vehicle-cost-of-ownership",
      "title": "ADR-0074: Vehicle cost of ownership per month",
      "path": "docs/adr/0074-vehicle-cost-of-ownership.md"
+    },
+    {
+     "slug": "docs-adr-0075-timeline-builder",
+     "title": "ADR-0075: A builder on the timeline",
+     "path": "docs/adr/0075-timeline-builder.md"
     }
    ]
   },

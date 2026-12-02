@@ -1,0 +1,38 @@
+# ADR-0075: A builder on the timeline
+
+- **Status:** Proposed (owner request 2026-12-01, Q-52; design in progress)
+- **Date:** 2026-12-01
+- **Relates to:** ADR-0066 (timeline view), ADR-0070 (builder cards), ADR-0069 (pages as
+  an API client), ADR-0061 (persons), ADR-0067 / ADR-0068 (associated items)
+
+## Context
+The scenario can be built as cards (ADR-0070) or as a flat list, and viewed read-only as
+a timeline (ADR-0066). The owner asked for a third builder that is the timeline itself:
+the scenario is built by adding items onto timelines, and each item shows as a node on
+its timeline with a compact card.
+
+The owner's request (2026-12-01):
+- When the horizon is set, the **main timeline** appears on the left, with marks every
+  5 years.
+- Adding a person adds that **person's timeline** beside the main one (and the same for
+  a second person).
+- Each timeline has a **"(+)"** button to add items to it, for example:
+  - on a person's timeline: a retirement (a node on that person's timeline, at its date
+    on the main timeline's scale) or an income;
+  - on the main timeline: an asset, e.g. a house, which starts its own timeline;
+  - on an income's timeline: an associated expense or associated income.
+- **Each item is a node** on the graph and has **its own card**, as in the card view.
+  Cards are not nested; a card can be collapsed or expanded to hide or show its
+  associated items.
+- Cards show the same estimates as the card view (ADR-0070 decision 6), but are
+  **compact**, since many cards and lines share the screen. The full contents of a card,
+  and editing it, open in an **overlay pop-up** within the page.
+
+## Decision
+To be completed as the questions in Q-52 are answered.
+
+## Alternatives considered
+To be completed.
+
+## Consequences
+To be completed.

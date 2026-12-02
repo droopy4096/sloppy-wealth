@@ -1,0 +1,12 @@
+<h1 id="adr-0075-a-builder-on-the-timeline">ADR-0075: A builder on the timeline</h1>
+<ul><li><strong>Status:</strong> Proposed (owner request 2026-12-01, Q-52; design in progress)</li><li><strong>Date:</strong> 2026-12-01</li><li><strong>Relates to:</strong> ADR-0066 (timeline view), ADR-0070 (builder cards), ADR-0069 (pages as an API client), ADR-0061 (persons), ADR-0067 / ADR-0068 (associated items)</li></ul>
+<h2 id="context">Context</h2>
+<p>The scenario can be built as cards (ADR-0070) or as a flat list, and viewed read-only as a timeline (ADR-0066). The owner asked for a third builder that is the timeline itself: the scenario is built by adding items onto timelines, and each item shows as a node on its timeline with a compact card.</p>
+<p>The owner's request (2026-12-01):</p>
+<ul><li>When the horizon is set, the <strong>main timeline</strong> appears on the left, with marks every 5 years.</li><li>Adding a person adds that <strong>person's timeline</strong> beside the main one (and the same for a second person).</li><li>Each timeline has a <strong>"(+)"</strong> button to add items to it, for example:<ul><li>on a person's timeline: a retirement (a node on that person's timeline, at its date on the main timeline's scale) or an income;</li><li>on the main timeline: an asset, e.g. a house, which starts its own timeline;</li><li>on an income's timeline: an associated expense or associated income.</li></ul></li><li><strong>Each item is a node</strong> on the graph and has <strong>its own card</strong>, as in the card view. Cards are not nested; a card can be collapsed or expanded to hide or show its associated items.</li><li>Cards show the same estimates as the card view (ADR-0070 decision 6), but are <strong>compact</strong>, since many cards and lines share the screen. The full contents of a card, and editing it, open in an <strong>overlay pop-up</strong> within the page.</li></ul>
+<h2 id="decision">Decision</h2>
+<p>To be completed as the questions in Q-52 are answered.</p>
+<h2 id="alternatives-considered">Alternatives considered</h2>
+<p>To be completed.</p>
+<h2 id="consequences">Consequences</h2>
+<p>To be completed.</p>
