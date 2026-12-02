@@ -120,7 +120,7 @@ if __name__ == &quot;__main__&quot;:
 <p>An item with an <code>endDate</code> also goes into <code>RECURRING</code>. An item with no dates at all (like <code>person</code>) goes into <code>SKIPPED</code> in <code>timeline.py</code> instead. If you forget, <code>test_ui_emitters.EveryItemTypeIsWired</code> fails and names the type.</p>
 <h2 id="test-it">Test it</h2>
 <p>Run the three gates:</p>
-<pre><code>.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_docs
+<pre><code>.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_timeline_builder test_docs
 .venv/bin/python -m unittest discover -s state_machine/tests -t .
 .venv/bin/python state_machine/tools/update_golden.py --check</code></pre>
 <p>The golden check must print <code>0 changed/new</code> for every set. A new item type is not in any existing scenario, so no existing result changes. If one does, you changed behaviour by accident.</p>

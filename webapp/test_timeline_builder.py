@@ -1,0 +1,104 @@
+"""The timeline builder's model (ADR-0075), as the API serves it.
+
+    cd webapp && .venv/bin/python -m unittest test_timeline_builder
+"""
+import json
+import pathlib
+import unittest
+
+import app
+import timeline_builder
+
+HERE = pathlib.Path(__file__).resolve().parent
+
+
+def scenario(*items, persons=True):
+    people = [{"type": "person", "id": "alex", "name": "Alex"},
+              {"type": "person", "id": "sam", "name": "Sam"}] if persons else []
+    return {"schemaVersion": 1, "name": "tb", "jurisdiction": "CA",
+            "horizon": {"start": "2027-01-01", "end": "2040-12-01"},
+            "openingCash": "1000", "effectiveTaxRate": "0.2", "items": people + list(items)}
+
+
+SALARY = {"type": "income", "id": "pay", "name": "Salary", "owner": "alex",
+          "startDate": "2027-01-01", "amount": "6000", "per": "month", "taxable": False}
+BONUS = {"type": "associatedIncome", "id": "bonus", "name": "Bonus", "parent": "pay",
+         "amount": "1200", "per": "year"}
+RETIRE = {"type": "retirement", "id": "ret", "name": "Retirement", "owner": "alex",
+          "retirementDate": "2035-01-01"}
+ENDS = {"type": "trigger", "id": "t", "name": "Ends at retirement", "event": "ret",
+        "target": "pay", "action": "end"}
+HOUSE = {"type": "property", "id": "h", "name": "House", "purchaseDate": "2020-05-01",
+         "price": "500000", "annualAppreciation": "0"}
+TAX = {"type": "associatedExpense", "id": "ptax", "name": "Property tax", "parent": "h",
+       "amount": "300", "per": "month"}
+
+
+class Model(unittest.TestCase):
+    def test_timelines_main_persons_and_branches(self):
+        m = timeline_builder.model(scenario(SALARY, BONUS, RETIRE, HOUSE, TAX))
+        lines = {t["id"]: t for t in m["timelines"]}
+        self.assertEqual([t["kind"] for t in m["timelines"][:3]], ["main", "person", "person"])
+        # Decision 2: a salary branches off its person; an associated item off its parent.
+        self.assertEqual(lines["pay"]["parent"], "alex")
+        self.assertEqual(lines["bonus"]["parent"], "pay")
+        self.assertEqual(lines["h"]["parent"], "main")
+        self.assertEqual(lines["ptax"]["parent"], "h")
+        # Decision 3: a one-off is a node on its parent (retirement on its person).
+        self.assertEqual(m["nodes"], [{"id": "ret", "parent": "alex", "month": 2035 * 12,
+                                       "before": False}])
+        # Decision 8: bought before the horizon -> the "before" band, real date shown.
+        self.assertTrue(lines["h"]["before"])
+        self.assertFalse(lines["pay"]["before"])
+        self.assertEqual(m["cards"]["h"]["dates"], "since 2020-05 → …")
+
+    def test_cards_totals_and_adds(self):
+        m = timeline_builder.model(scenario(SALARY, BONUS, HOUSE, TAX))
+        cards = m["cards"]
+        # Decision 5: a card's total is the item and everything under it.
+        self.assertEqual(cards["pay"]["estimate"]["monthly"], 6000)
+        self.assertEqual(cards["pay"]["total"], 6100)
+        self.assertEqual(cards["h"]["total"], -300)
+        self.assertEqual(cards["alex"]["total"], 6100)
+        self.assertEqual(cards["scenario"]["total"], 5800)
+        self.assertEqual(cards["pay"]["children"], ["bonus"])
+        # Decision 2: what each "(+)" adds, as the card view.
+        self.assertIn("property", cards["scenario"]["adds"])
+        self.assertNotIn("income", cards["scenario"]["adds"])
+        self.assertIn("income", cards["alex"]["adds"])
+        self.assertIn("retirement", cards["alex"]["adds"])
+        self.assertIn("associatedIncome", cards["pay"]["adds"])
+        self.assertIn("mortgage", cards["h"]["adds"])
+
+    def test_without_persons_main_adds_their_items(self):
+        m = timeline_builder.model(scenario(dict(SALARY, owner=None), persons=False))
+        self.assertEqual([t["kind"] for t in m["timelines"]], ["main", "item"])
+        self.assertEqual(m["timelines"][1]["parent"], "main")
+        self.assertIn("income", m["cards"]["scenario"]["adds"])
+
+    def test_triggers(self):
+        m = timeline_builder.model(scenario(SALARY, RETIRE, ENDS))
+        # Decision 7: the date set by a trigger, and the arrow's two ends.
+        self.assertEqual(m["cards"]["pay"]["ends_by"], "Ends at retirement")
+        self.assertEqual(m["triggers"], [{"id": "t", "name": "Ends at retirement",
+                                          "off": False, "event": "ret", "target": "pay",
+                                          "end": True, "from": 2035 * 12, "to": 2035 * 12}])
+        self.assertEqual(m["cards"]["pay"]["dates"], "2027-01 → 2034-12")
+
+    def test_samples_and_api(self):
+        client = app.app.test_client()
+        for path in sorted((HERE / "samples").glob("*.json")):
+            s = json.loads(path.read_text())
+            r = client.post("/api/view/timeline-builder", json={"scenario": s})
+            data = r.get_json()
+            self.assertTrue(data["ok"], (path.name, data["messages"]))
+            ids = {t["id"] for t in data["timelines"]} | {n["id"] for n in data["nodes"]}
+            # Every item but persons and triggers is drawn (older forms upgraded may add
+            # items, e.g. a selling cost), and everything drawn has a card.
+            drawn = {i["id"] for i in s["items"] if i["type"] not in ("person", "trigger")}
+            self.assertLessEqual(drawn, ids, path.name)
+            self.assertLessEqual(ids - {"main"}, set(data["cards"]), path.name)
+
+
+if __name__ == "__main__":
+    unittest.main()

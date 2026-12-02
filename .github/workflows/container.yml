@@ -32,7 +32,7 @@ jobs:
           python-version: "3.x"
       - run: pip install -r requirements.txt
       - name: Web and API tests
-        run: python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_docs
+        run: python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_timeline_builder test_docs
       - name: Engine tests
         run: python -m unittest discover -s state_machine/tests -t .
       - name: Golden check

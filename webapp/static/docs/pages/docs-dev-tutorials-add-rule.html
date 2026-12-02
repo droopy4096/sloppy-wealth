@@ -107,7 +107,7 @@ US: 2 scenarios, 1 changed/new, 0 removed</code></pre>
 <pre><code>.venv/bin/python state_machine/tools/update_golden.py --jurisdiction US</code></pre>
 <p>Commit <code>tests/golden/us/golden.json</code> with the change and say why in the message.</p>
 <h2 id="test-it">Test it</h2>
-<pre><code>.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_docs
+<pre><code>.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_timeline_builder test_docs
 .venv/bin/python -m unittest discover -s state_machine/tests -t .
 .venv/bin/python state_machine/tools/update_golden.py --check     # 0 changed/new everywhere</code></pre>
 <p>Also update the "Not modelled yet" list in the <code>us/__init__.py</code> docstring, <code>webapp/SPEC.md</code> and <code>docs/IMPLEMENTATION_STATUS.md</code>.</p>

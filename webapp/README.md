@@ -105,7 +105,7 @@ vehicle (optional yearly maintenance increase), income, expense, account (RRSP, 
 
 From `webapp/`:
 
-    .venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_docs
+    .venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_timeline_builder test_docs
     .venv/bin/python -m unittest discover -s state_machine/tests -t .   # engine, incl. golden
 
 `test_engine` (the iteration-1 suite, now on iteration 2), `test_keep_payment`,

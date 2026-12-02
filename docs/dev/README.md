@@ -16,7 +16,7 @@ From `webapp/`:
 ```
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # once
 .venv/bin/python app.py                                              # http://127.0.0.1:5000
-.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_docs
+.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_timeline_builder test_docs
 .venv/bin/python -m unittest discover -s state_machine/tests -t .    # engine + golden suite
 .venv/bin/python state_machine/tools/update_golden.py --check        # golden results unchanged?
 ```

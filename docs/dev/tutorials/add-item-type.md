@@ -192,7 +192,7 @@ An item with an `endDate` also goes into `RECURRING`. An item with no dates at a
 Run the three gates:
 
 ```
-.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_docs
+.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_timeline_builder test_docs
 .venv/bin/python -m unittest discover -s state_machine/tests -t .
 .venv/bin/python state_machine/tools/update_golden.py --check
 ```
