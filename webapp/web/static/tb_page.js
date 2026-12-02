@@ -47,6 +47,11 @@
     const at = (item, end) => {
       const el = root.querySelector(end ? `[data-end-of="${CSS.escape(item)}"]` : `[data-node="${CSS.escape(item)}"]`);
       if (!el || el.closest("[hidden]")) return null;
+      if (el.hasAttribute("cx")) {      // a circle: its own centre (an end's has no size,
+        const svg = el.ownerSVGElement.getBoundingClientRect();   // and some browsers
+        return [svg.left + Number(el.getAttribute("cx")) - box.left,   // then give the
+                svg.top + Number(el.getAttribute("cy")) - box.top];    // drawing's corner)
+      }
       const r = el.getBoundingClientRect();
       return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top];
     };
