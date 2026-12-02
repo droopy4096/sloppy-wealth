@@ -94,6 +94,16 @@ The owner's request (2026-12-01):
    hovered or open in the overlay, so a retirement that ends many items does not draw a
    bundle of arrows.
 
+8. **A "before" band, and persons and settings as headers (Q-52h, owner 2026-12-01).**
+   A band at the top of the axis, "before <horizon start>", holds the nodes and cards of
+   items that start before the horizon or are already there at its start (an account
+   with an opening balance, a house bought earlier); the card shows the real date (e.g.
+   "since 2015") and the branch runs down from the band. The timelines' headers are cards
+   too: the main timeline's header is the Scenario card (horizon, opening cash,
+   inflation, tax rates) and a person's header is their person card; clicking one opens
+   its overlay. A branch still running at the horizon end leaves through the bottom
+   with "→".
+
 Further decisions are added as the rest of Q-52 is answered.
 
 ## Alternatives considered
