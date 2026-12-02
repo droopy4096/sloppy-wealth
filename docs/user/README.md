@@ -63,7 +63,7 @@ about unsaved changes.
     account or their retirement; on the household's, a person, a house, a vehicle or an
     expense; on an item's branch, what belongs to it (a mortgage on a house, a bonus on
     an income).
-  - **Click a card** (or a timeline's name at the top) for everything about it in a
+  - **Click a card**, a line, or a timeline's name at the top for everything about it in a
     window over the page: its details, edit, delete, switch it off, or add to it. What it
     belongs to, what belongs to it and its triggers are small cards there: click one to
     go to it. **Esc** closes it.

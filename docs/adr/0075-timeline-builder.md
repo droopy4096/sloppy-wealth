@@ -187,7 +187,9 @@ Owner's requests after the first review:
   browser tooltip; replaced by the page's own (owner's follow-up: the browser's delay
   cannot be shortened), shown at once next to the pointer with the item's icon, on an
   invisible stroke as wide as a column
-  (20px; owner's follow-up), so neighbouring lines' hover areas meet without gaps.
+  (20px; owner's follow-up), so neighbouring lines' hover areas meet without gaps. Clicking
+  a timeline (the same area) opens its card in the overlay: an item's branch its item,
+  a person's line the person card, the main line the Scenario card (owner's follow-up).
 - **Fix: order within a month** (owner's report: items starting at retirement looked as
   if they came before it). Within one month, one-off events come first, then the starts
   of lines, then one-offs on a line that starts that month (e.g. a cost at a purchase);

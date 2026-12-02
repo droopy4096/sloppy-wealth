@@ -135,6 +135,7 @@
       // The tooltip is the page's own (shown at once, with the icon), not a <title>,
       // whose delay the browser sets (owner's request).
       const tip = { class: "tb-hit", "data-tip": laneTip(model, lane),
+                    "data-id": (model.timelines.find(t => t.id === lane.id) || {}).card || lane.id,
                     "data-type": (model.cards[(model.timelines.find(t => t.id === lane.id) || {}).card] || {}).type || "" };
       if (lane.top) {
         svgEl("line", Object.assign({ x1: lane.x, x2: lane.x, y1: lane.y1, y2: lane.y2 }, attrs), g);
@@ -428,7 +429,8 @@
       }
       const add = event.target.closest("[data-add]");
       if (add) { event.stopPropagation(); openDialog(main, "add:" + add.dataset.add); return; }
-      const card = event.target.closest(".tb-card, .tb-head, .tb-node");
+      // A card, a header, a node, or a timeline itself (owner's request) opens the card.
+      const card = event.target.closest(".tb-card, .tb-head, .tb-node, .tb-hit");
       if (card) openDialog(main, card.dataset.id);
     });
     // Hovering a card or its node highlights both and the connector between them.
