@@ -1,0 +1,100 @@
+{# The Timeline tab's drawing (ADR-0075, built on the server since 2026-12-02): the
+   picture from web/timeline_view.py as SVG (time marks, timelines, nodes, connectors,
+   trigger arrows) and HTML (headers, one-line cards, brackets). tb_page.js only shows
+   and hides things (hover, arrows, tooltip) and asks for a new drawing when a card is
+   expanded or collapsed. Import "with context". #}
+
+{# The item-type icons, once per page; used with <use> (web/icons.py). #}
+{% macro sprite(types) -%}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+{% for type, path, colour in icon_sprite(types) %}<symbol id="tb-ic-{{ type }}" viewBox="0 0 24 24"><path fill="{{ colour }}" d="{{ path }}"/></symbol>
+{% endfor %}</defs></svg>
+{%- endmacro %}
+
+{% macro icon(type, size=16) -%}
+<svg class="tb-icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" role="img" aria-label="{{ type }}"><title>{{ type }}</title><use href="#tb-ic-{{ type }}"/></svg>
+{%- endmacro %}
+
+{# The on/off tick of a card or mini-card (owner's request): a form, so switching needs
+   no script; the item and what belongs to it follow (ADR-0064). #}
+{% macro tick(id, off, name) -%}
+<form class="inline keep-scroll tb-switch" method="post" action="{{ url_for('web.toggle_item', item_id=id) }}"><button type="submit" class="tb-tick{% if off %} off{% endif %}" aria-pressed="{{ 'false' if off else 'true' }}" aria-label="switch {{ name }}" title="{% if off %}switched off: click to switch {{ name }} on{% else %}on: click to switch {{ name }} off (what belongs to it follows){% endif %}">{{ "☐" if off else "✓" }}</button></form>
+{%- endmacro %}
+
+{# ▸ / ▾: expand or collapse ``what`` (decision 5). #}
+{% macro expander(cls, id, open, name, what, colour=none) -%}
+<button type="button" class="{{ cls }}" data-toggle="{{ id }}" aria-expanded="{{ 'true' if open else 'false' }}" aria-label="{{ 'collapse' if open else 'expand' }} {{ name }}" title="{{ 'collapse: hide' if open else 'expand: show' }} {{ what }}"{% if colour %} style="background:{{ colour }}"{% endif %}>{{ "▾" if open else "▸" }}</button>
+{%- endmacro %}
+
+{% macro drawing(pic) -%}
+{% set g = pic.gutter %}
+<div id="tb-root" data-view="{{ pic.view|tojson|forceescape }}" style="height:{{ pic.height }}px;min-width:{{ g + pic.cards_x + pic.card_min + pic.bracket_w }}px">
+<svg class="tb-graph" width="{{ g + pic.cards_x + 120 }}" height="{{ pic.height }}">
+  <defs><marker id="tb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="tb-arrowhead"/></marker></defs>
+  <g transform="translate({{ g }},0)">
+  {# Year marks and the "before" band. #}
+  {% for r in pic.marks %}
+  <line x1="0" x2="{{ pic.cards_x - 8 }}" y1="{{ r.y + r.h / 2 }}" y2="{{ r.y + r.h / 2 }}" class="tb-mark{% if r.kind == 'band' %} band{% endif %}"/>
+  <text x="-6" y="{{ r.y + r.h / 2 + 4 }}" text-anchor="end" class="tb-year">{{ r.text }}<title>{{ r.label }}</title></text>
+  {% endfor %}
+  {# Timelines: top-level straight down, branches curve off their parent and back; each
+     with a wide invisible stroke that carries its tooltip and opens its card. #}
+  {% for lane in pic.lanes %}
+  {% set cls = "tb-lane" ~ (" off" if lane.off else "") %}
+  {% set hit %}class="tb-hit" data-tip="{{ lane.tip }}" data-id="{{ lane.card }}" data-type="{{ lane.type }}"{% endset %}
+  {% if lane.top %}
+  <line x1="{{ lane.x }}" x2="{{ lane.x }}" y1="{{ lane.y1 }}" y2="{{ lane.y2 }}" class="{{ cls }}" stroke="{{ lane.colour }}"/>
+  <line x1="{{ lane.x }}" x2="{{ lane.x }}" y1="{{ lane.y1 }}" y2="{{ lane.y2 }}" {{ hit }}/>
+  {% else %}
+  <path d="{{ lane.d }}" class="{{ cls }}" stroke="{{ lane.colour }}" fill="none"/>
+  <path d="{{ lane.d }}" {{ hit }}/>
+  {% if lane.open %}<path d="M{{ lane.x - 4 }},{{ lane.y2 - 6 }} L{{ lane.x }},{{ lane.y2 }} L{{ lane.x + 4 }},{{ lane.y2 - 6 }}" class="{{ cls }}" stroke="{{ lane.colour }}" fill="none"/>{% endif %}
+  {% endif %}
+  {% endfor %}
+  {# Nodes: a dot where an item that lasts starts, a diamond for a one-off; the faint
+     connector to its card; "(+)" just under a timeline's start (decision 2). #}
+  {% for p in pic.points %}
+  <line x1="{{ p.x + 6 }}" x2="{{ p.guide_x }}" y1="{{ p.y }}" y2="{{ p.y }}" class="tb-guide" data-id="{{ p.id }}" stroke="{{ p.colour }}"/>
+  {% if p.kind == "line" %}
+  <circle cx="{{ p.x }}" cy="{{ p.y }}" r="5" class="tb-node{% if p.off %} off{% endif %}" data-id="{{ p.id }}" stroke="{{ p.colour }}" fill="{{ p.colour }}"/>
+  {% if p.adds %}<g class="tb-plus-node" data-add="{{ p.id }}" role="button" tabindex="0" aria-label="add to {{ p.name }}"><title>add to {{ p.name }}</title><circle cx="{{ p.x }}" cy="{{ p.y + 15 }}" r="5.5"/><path d="M{{ p.x - 3 }},{{ p.y + 15 }} H{{ p.x + 3 }} M{{ p.x }},{{ p.y + 12 }} V{{ p.y + 18 }}"/></g>{% endif %}
+  {% else %}
+  <path d="M{{ p.x }},{{ p.y - 6 }} L{{ p.x + 6 }},{{ p.y }} L{{ p.x }},{{ p.y + 6 }} L{{ p.x - 6 }},{{ p.y }} Z" class="tb-node{% if p.off %} off{% endif %}" data-id="{{ p.id }}" stroke="{{ p.colour }}" fill="#fff"/>
+  {% endif %}
+  {% endfor %}
+  {# Trigger arrows (decision 7): shown while one of their two cards is hovered, focused
+     or open in the overlay. #}
+  {% for a in pic.arrows %}
+  <path d="{{ a.d }}" class="tb-trigger{% if a.off %} off{% endif %}" data-ends="{{ a.ends }}" marker-end="url(#tb-arrow)"><title>⚡ {{ a.name }}</title></path>
+  {% endfor %}
+  </g>
+</svg>
+{# Headers: the Scenario card and each person card (decision 8). #}
+{% for h in pic.heads %}
+<div class="tb-head" data-id="{{ h.card.id }}" title="{{ h.card.name }}" tabindex="0" style="left:{{ g + h.x }}px;width:{{ h.w }}px">
+  {% if h.card.children %}{{ expander("tb-toggle", h.id, h.open, h.card.name, "everything on this timeline") }}{% endif %}
+  {{ icon(h.card.type, 23) }}<b>{{ h.card.name }}</b>
+  {% if h.card.adds %}<button type="button" class="icon add tb-plus" data-add="{{ h.card.id }}" title="add to {{ h.card.name }}" aria-label="add to {{ h.card.name }}">+</button>{% endif %}
+  <span class="estimate" title="everything on this timeline, per month (estimate)">{{ h.figure }}</span>
+</div>
+{% endfor %}
+{# Cards (decision 4) in a column as wide as the page leaves room for; a child card is
+   indented by its depth, its right edge in line; brackets right of the column join an
+   expanded card to its children. #}
+<div class="tb-cards" style="left:{{ g + pic.cards_x }}px;width:clamp({{ pic.card_min }}px, calc(100% - {{ g + pic.cards_x + pic.bracket_w + 4 }}px), {{ pic.card_max }}px)">
+  {% for b in pic.brackets %}
+  <div class="tb-bracket" style="left:calc(100% + {{ b.x }}px);top:{{ b.top }}px;height:{{ b.bottom - b.top }}px;border-color:{{ b.colour }}"></div>
+  {% for y in [b.top] + b.ties %}<div class="tb-tie" style="width:{{ b.x }}px;top:{{ y }}px;border-color:{{ b.colour }}"></div>{% endfor %}
+  {% for y in b.ties %}<div class="tb-tie-dot" style="top:{{ y - 3 }}px;background:{{ b.colour }}"></div>{% endfor %}
+  {% endfor %}
+  {% for c in pic.cards %}
+  <div class="tb-card{% if c.card.off %} off{% endif %}" data-id="{{ c.id }}" tabindex="0" title="{{ c.title }}" style="left:{{ c.indent }}px;top:{{ c.y + 4 }}px;height:{{ c.h - 8 }}px;line-height:{{ c.h - 12 }}px;border-color:{{ c.colour }}">
+    {% if c.has_children %}{{ expander("tb-grip", c.id, c.open, c.card.name, "what belongs to it", c.colour) }}{% else %}<span class="tb-grip" style="background:{{ c.colour }}"></span>{% endif %}
+    {{ tick(c.id, c.card.off, c.card.name) }}{{ icon(c.card.type, 23) }}<b>{{ c.card.name }}</b>
+    <span class="estimate" title="{{ c.figure_tip }}">{{ c.figure }}</span>
+    <span class="muted tb-dates">{{ c.card.dates }}</span>
+  </div>
+  {% endfor %}
+</div>
+</div>
+{%- endmacro %}

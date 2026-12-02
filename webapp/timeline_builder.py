@@ -1,6 +1,6 @@
-"""The model of the builder on the timeline (ADR-0075), served by ``POST
-/api/view/timeline-builder`` and laid out and drawn in the browser
-(``web/static/tb_layout.js``, ``tb_page.js``).
+"""The model of the Timeline tab (ADR-0075), served by ``POST /api/view/timeline-builder``
+and laid out and drawn by the web module (``web/timeline_view.py``,
+``templates/_timeline.html``).
 
 It joins the timeline model (ADR-0066, ``timeline.layout``: the dates the engine uses,
 triggers resolved) and the cards with their estimates (ADR-0070, ``cards.cards``):

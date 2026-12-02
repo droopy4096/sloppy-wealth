@@ -16,6 +16,7 @@ No engine imports: everything comes from ``client`` (the API).
 """
 from collections import defaultdict
 import functools
+import hashlib
 import json
 import os
 from decimal import Decimal
@@ -24,7 +25,7 @@ from pathlib import Path
 from flask import Blueprint, abort, render_template, request
 from markupsafe import Markup
 
-from . import client
+from . import client, icons, timeline_view
 
 web = Blueprint("web", __name__, template_folder="templates", static_folder="static",
                 static_url_path="/web/static")
@@ -160,18 +161,39 @@ def builder_page(scenario, messages=(), view=None, refused=False):
 
 
 def _timeline_model(scenario):
-    """(template context, error): the timeline builder's model (ADR-0075) as JSON for the
-    page's script, and its card totals as Decimal for the templates."""
+    """(template context, error): the Timeline tab's model (ADR-0075) as JSON for the
+    page (it is posted back to redraw it), laid out for the view state the browser sent
+    (``view``: expanded cards, switched-off lines shown), with the helpers the templates
+    use."""
     answer = client.call("/view/timeline-builder", {"scenario": scenario}, convert=False)
     if not answer.get("ok"):
         return {"tb_model": None}, answer["messages"][0]
     model = {k: v for k, v in answer.items() if k not in ("ok", "messages", "schemaVersion")}
+    model["fingerprint"] = _fingerprint(scenario)
 
     def tb_total(card_id):
         """A card's total (the item and everything under it) as a Decimal, or None."""
         value = model["cards"].get(card_id, {}).get("total")
         return Decimal(value) if value is not None else None
-    return {"tb_model": model, "tb_total": tb_total}, None
+    return dict(_timeline_picture(model), tb_model=model, tb_total=tb_total), None
+
+
+def _timeline_picture(model):
+    """The drawing's context: the picture for the posted view state, and the helpers."""
+    try:
+        view = json.loads(request.form.get("view") or "{}")
+    except ValueError:
+        view = {}
+    if not isinstance(view, dict):
+        view = {}
+    return {"pic": timeline_view.picture(model, view), "icon_sprite": icons.sprite,
+            "tb_figure": lambda card, collapsed: timeline_view.figure(card, collapsed)[0]}
+
+
+def _fingerprint(scenario):
+    """Identifies a scenario's content, so a model posted back with it can be trusted."""
+    text = json.dumps(scenario, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def _builder_context(scenario, view):
@@ -253,6 +275,25 @@ def timeline_page():
         return shell()
     scenario, messages = posted_scenario()
     return builder_page(scenario, messages, view="timeline")
+
+
+@web.post("/timeline/draw")
+def timeline_draw():
+    """The Timeline tab's drawing alone, after a card is expanded or collapsed or the
+    switched-off lines are shown or hidden (ADR-0075 amendment 2026-12-02): the browser
+    posts back the model the page carries, so no engine run is needed; a model that does
+    not match the scenario (it changed meanwhile) is fetched again."""
+    scenario, _ = posted_scenario()
+    try:
+        model = json.loads(request.form.get("model") or "null")
+    except ValueError:
+        model = None
+    if not isinstance(model, dict) or model.get("fingerprint") != _fingerprint(scenario):
+        context, error = _timeline_model(scenario)
+        if error:
+            return error, 422
+        model = context["tb_model"]
+    return render_template("_timeline_draw.html", **_timeline_picture(model))
 
 
 @web.route("/flat", methods=["GET", "POST"])

@@ -27,6 +27,9 @@
   async function show(url, form, action, again) {
     const body = form || new FormData();
     body.set("scenario", stored());
+    // The Timeline tab's view state (expanded cards, switched-off lines shown), so the
+    // server draws it as it was (ADR-0075).
+    body.set("view", sessionStorage.getItem("wealthPlanner.tbView") || "");
     let html;
     try {
       // Actions render the builder view they were sent from (ADR-0070 amendment).
@@ -283,9 +286,8 @@
   });
 
   // For page scripts that insert forms (the timeline builder's overlay, ADR-0075).
-  // post(url, action): send the stored scenario to a command and show the page that
-  // comes back, as a form would (e.g. the timeline builder's on/off ticks).
-  window.WebApp = { wire, post: (url, action) => show(url, new FormData(), action) };
+  // For the Timeline tab's script (ADR-0075): wire inserted forms; the stored scenario.
+  window.WebApp = { wire, scenario: stored };
 
   window.addEventListener("popstate", () => go(location.href, false));
 

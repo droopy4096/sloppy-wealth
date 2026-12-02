@@ -46,7 +46,8 @@ found by `compiler.discover()`).
 |---|---|
 | `pages.py` | Flask blueprint with the pages (builder, flat builder, run, holdings, ledger, break-even, vehicle cost, timeline, load, new, compare, docs); converts form text to JSON values. |
 | `client.py` | The only way to the engine: calls the API, converts numeric strings to `Decimal`. |
-| `static/tb_layout.js`, `static/tb_page.js`, `static/tb_icons.js` | The Timeline tab in the browser (ADR-0075): layout (pure, tested with `node --test web/js_tests`), drawing and overlay, item-type icons. |
+| `timeline_view.py`, `icons.py`, `templates/_timeline.html` | The Timeline tab's layout and drawing on the server (ADR-0075): rows, columns, shapes, brackets, arrows; item-type icons as an SVG sprite. |
+| `static/tb_page.js` | The Timeline tab's small script: overlay, hover highlights and arrows, the instant tooltip, redraw requests for expand/collapse. |
 | `templates/` | Jinja templates (`_items.html` shared by both builders). |
 | `static/web.js` | Keeps the scenario in sessionStorage, posts it, swaps in the returned page. |
 

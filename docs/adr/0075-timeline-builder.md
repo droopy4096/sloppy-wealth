@@ -104,7 +104,8 @@ The owner's request (2026-12-01):
    its overlay. A branch still running at the horizon end leaves through the bottom
    with "→".
 
-9. **The browser lays out and draws (Q-52i, owner 2026-12-01).** The API serves the
+9. **The browser lays out and draws (Q-52i, owner 2026-12-01; reversed 2026-12-02: drawn
+   on the server, see the amendment at the end).** The API serves the
    model as JSON (a builder view joining the timeline model, ADR-0066, and the cards
    with their estimates, ADR-0070: branches with their parents and dates, nodes, cards,
    totals, what each "(+)" adds). A new script in the page lays it out (columns, elastic
@@ -301,3 +302,35 @@ back together. **Status of each decision: pending the owner's review.**
 
 Also fixed while checking: the icon in the "(+)" panel's title sat on its own line; it now
 sits in the title.
+
+## Amendment (2026-12-02): drawn on the server (decision 9 reversed)
+The owner asked to follow the app's earlier approach (ADR-0069: pages built by the
+server) and keep as little JavaScript as reasonable; this replaces decision 9 ("the
+browser lays out and draws"). One commit, so it can be rolled back if the owner's review
+finds it unacceptable.
+- **Measured first** (owner's scenario, 89 items): building the Timeline page takes about
+  760 ms on the server, 520 ms of it one engine run inside the timeline model (to find
+  where mortgages are paid off); the sample scenario about 70 ms. A full rebuild on every
+  expand or collapse would lag.
+- **Owner's choice (option 1 of three):** the page keeps the model; expanding or
+  collapsing a card (or showing switched-off lines) posts the model back with the view
+  state to `POST /timeline/draw`, which only lays out and draws: about 11 ms, no engine
+  run. A fingerprint of the scenario guards the posted model; a stale one is rebuilt.
+  Options not taken: estimating mortgage ends without the engine (faster pages, less
+  exact); keeping expand/collapse in the browser (more script).
+- **What moved to the server:** the layout (`web/timeline_view.py`, a port of the former
+  `tb_layout.js`, its tests ported to Python), the SVG and HTML drawing
+  (`templates/_timeline.html`: timelines, nodes, connectors, headers, cards, brackets,
+  trigger arrows), the icons (`web/icons.py`, drawn once as an SVG sprite and used with
+  `<use>`), the overlay's mini-cards (icon, figure, colour, on/off tick), the ticks (plain
+  forms), "⚡" and the figures. The cards' width now follows the page by CSS (`clamp`), so
+  the resize handler is gone; the brackets sit beside the card column in HTML.
+- **What stays in the browser** (`web/static/tb_page.js`, about 150 lines, from about 830):
+  the overlay (open, close, reopen after a switch or a refused form), hover and focus
+  highlights and showing the pre-drawn trigger arrows, the instant tooltip, sizing the
+  mini-cards to the widest, and the redraw request. `tb_layout.js`, `tb_icons.js` and
+  the JavaScript tests are removed, and so is the `node --test` gate (README, CI).
+- **Costs:** an expand or collapse is a round trip (about 11 ms on the server, plus the
+  network) instead of instant; the page is larger (the overlay's mini-cards are built in
+  full: about 660 KB for the 89-item scenario, from about 390 KB).
+

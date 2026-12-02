@@ -9,8 +9,15 @@ import unittest
 
 import app
 import timeline_builder
+from web import timeline_view
 
 HERE = pathlib.Path(__file__).resolve().parent
+
+
+def template(html, tid):
+    """The contents of the page's <template id="tid" ...>, or None."""
+    found = re.search(rf'<template id="{tid}"[^>]*>(.*?)</template>', html, re.S)
+    return found.group(1) if found else None
 
 
 def scenario(*items, persons=True):
@@ -140,7 +147,8 @@ class Page(unittest.TestCase):
         model = json.loads(html.split('id="tb-model">')[1].split("</script>")[0])
         self.assertEqual(model["cards"]["pay"]["total"], "6100.00")     # amounts as strings
         self.assertIn('href="/timeline"', html)
-        self.assertIn("tb_layout.js", html)
+        self.assertIn('id="tb-root"', html)                       # drawn by the server
+        self.assertIn('<use href="#tb-ic-income"/>', html)
 
     def test_overlay_contents(self):
         client = app.app.test_client()
@@ -148,8 +156,8 @@ class Page(unittest.TestCase):
         html = client.post("/timeline", data={"scenario": json.dumps(s)}).data.decode()
         self.assertIn('<dialog id="tb-dialog">', html)
         for cid in ("scenario", "alex", "sam", "pay", "bonus", "h", "ptax"):
-            self.assertIn(f'<template id="tb-detail-{cid}">', html)
-        detail = html.split('<template id="tb-detail-pay">')[1].split("</template>")[0]
+            self.assertIsNotNone(template(html, f"tb-detail-{cid}"))
+        detail = template(html, "tb-detail-pay")
         # Decision 6: details, switch, edit, delete and what it adds, as in the card view.
         self.assertIn('data-edit="pay"', detail)
         self.assertIn("/items/pay/delete", detail)
@@ -159,24 +167,24 @@ class Page(unittest.TestCase):
         self.assertIn('class="tb-mini-open" data-open="bonus"', detail)
         # And back up: the bonus belongs to the salary, the salary to Alex, the house to
         # the household (the Scenario card).
-        bonus = html.split('<template id="tb-detail-bonus">')[1].split("</template>")[0]
-        up = ('<div class="muted">Belongs to</div><div class="tb-minis"><div class="tb-mini">'
-              '<button type="button" class="tb-mini-open" data-open="{}"')
-        tight = lambda html: re.sub(r">\s+<", "><", html)
-        self.assertIn(up.format("pay"), tight(bonus))
-        self.assertIn(up.format("alex"), tight(detail))
-        house = html.split('<template id="tb-detail-h">')[1].split("</template>")[0]
+        bonus = template(html, "tb-detail-bonus")
+        # The "Belongs to" mini-card opens the parent (a button beside its tick).
+        up = lambda html: re.search(r'Belongs to</div>\s*<div class="tb-minis">(.*?)</div>\s*</div>',
+                                    html, re.S).group(1)
+        self.assertIn('class="tb-mini-open" data-open="pay"', up(bonus))
+        self.assertIn('class="tb-mini-open" data-open="alex"', up(detail))
+        house = template(html, "tb-detail-h")
         self.assertIn('data-open="scenario"', house)
         self.assertIn('<template id="form-income">', html)
         # Decision 6: a timeline's "(+)" lists what it adds, with the owner or parent set.
-        add = html.split('<template id="tb-add-alex">')[1].split("</template>")[0]
+        add = template(html, "tb-add-alex")
         self.assertIn("Add to Alex", add)
         self.assertIn('data-kind="income"', add)
         self.assertIn("&#34;owner&#34;: &#34;alex&#34;", add)
-        add = html.split('<template id="tb-add-pay">')[1].split("</template>")[0]
+        add = template(html, "tb-add-pay")
         self.assertIn("&#34;parent&#34;: &#34;pay&#34;", add)
-        self.assertNotIn('<template id="tb-add-bonus">', html)        # adds nothing
-        head = html.split('<template id="tb-detail-scenario">')[1].split("</template>")[0]
+        self.assertIsNone(template(html, "tb-add-bonus"))           # adds nothing
+        head = template(html, "tb-detail-scenario")
         self.assertIn('id="settings"', head)
         self.assertIn('data-kind="property"', head)
 
@@ -184,14 +192,36 @@ class Page(unittest.TestCase):
         client = app.app.test_client()
         s = scenario(SALARY, RETIRE, ENDS)
         html = client.post("/timeline", data={"scenario": json.dumps(s)}).data.decode()
-        pay = html.split('<template id="tb-detail-pay">')[1].split("</template>")[0]
-        ret = html.split('<template id="tb-detail-ret">')[1].split("</template>")[0]
+        pay = template(html, "tb-detail-pay")
+        ret = template(html, "tb-detail-ret")
         self.assertIn('data-open="ret"', pay)
         # The trigger's mini-card opens the other end and switches the trigger itself.
-        self.assertIn('<div class="tb-mini trigger" data-type="trigger" data-item="t"><button '
-                      'type="button" class="tb-mini-open" data-open="ret" title="open Retirement">'
-                      '<span class="tb-mini-name">Ends at retirement → Retirement</span>', pay)
+        mini = re.search(r'<div class="tb-mini trigger".*?</span>', pay, re.S).group(0)
+        self.assertIn('action="/items/t/toggle"', mini)               # it switches the trigger
+        self.assertIn('data-open="ret" title="open Retirement"', mini)
+        self.assertIn('<span class="tb-mini-name">Ends at retirement → Retirement</span>', mini)
         self.assertIn('data-open="pay"', ret)
+
+    def test_redraw_for_expand_and_collapse(self):
+        # The page carries the model; posting it back with the view state draws again
+        # without the API (ADR-0075 amendment 2026-12-02); a stale model is rebuilt.
+        client = app.app.test_client()
+        s = scenario(SALARY, BONUS, HOUSE, TAX)
+        html = client.post("/timeline", data={"scenario": json.dumps(s)}).data.decode()
+        model = html.split('id="tb-model">')[1].split("</script>")[0]
+        cards = lambda page: re.findall(r'class="tb-card[^"]*" data-id="([^"]+)"', page)
+        self.assertNotIn("bonus", cards(html))                       # collapsed at first
+        view = json.dumps({"open": {"pay": True}})
+        draw = client.post("/timeline/draw", data={"scenario": json.dumps(s), "model": model,
+                                                   "view": view}).data.decode()
+        self.assertTrue(draw.lstrip().startswith('<div id="tb-root"'))          # the drawing alone
+        self.assertIn("bonus", cards(draw))                          # expanded
+        stale = json.loads(model.replace("\\u003c", "<"))
+        stale["fingerprint"] = "other"
+        stale["cards"]["pay"]["name"] = "Stale name"
+        draw = client.post("/timeline/draw", data={"scenario": json.dumps(s), "view": view,
+                                                   "model": json.dumps(stale)}).data.decode()
+        self.assertNotIn("Stale name", draw)                         # rebuilt from the scenario
 
     def test_page_when_the_model_fails(self):
         client = app.app.test_client()
@@ -206,6 +236,151 @@ class Page(unittest.TestCase):
         r = client.post("/items/pay/toggle", data={"scenario": json.dumps(scenario(SALARY))},
                         headers={"X-Builder-View": "timeline"})
         self.assertIn('id="tb-model"', r.data.decode())
+
+
+# ---------------------------------------------------------------- the server-side layout
+Y = lambda year: year * 12
+card = lambda children=(): {"children": list(children)}
+
+
+def small_model():
+    """Main and Alex; Alex has a salary (with a bonus) and a retirement; main has a house
+    bought before the horizon, a car, and the house a property tax."""
+    line = lambda i, parent, first, last, before=False: {
+        "id": i, "kind": "item", "parent": parent, "first": first, "last": last,
+        "before": before, "card": i, "off": False}
+    return {
+        "start": Y(2027), "end": Y(2040) + 11,
+        "timelines": [
+            {"id": "main", "kind": "main", "parent": None, "card": "scenario", "off": False},
+            {"id": "alex", "kind": "person", "parent": None, "card": "alex", "off": False},
+            line("house", "main", Y(2020), Y(2040) + 11, True),
+            line("tax", "house", Y(2020), Y(2040) + 11, True),
+            line("car", "main", Y(2030), Y(2034)),
+            line("pay", "alex", Y(2027), Y(2035) - 1),
+            line("bonus", "pay", Y(2028), Y(2035) - 1)],
+        "nodes": [{"id": "ret", "parent": "alex", "month": Y(2035)}],
+        "cards": {"scenario": card(["house", "car"]), "alex": card(["pay", "ret"]),
+                  "house": card(["tax"]), "tax": card(), "car": card(), "pay": card(["bonus"]),
+                  "bonus": card(), "ret": card()},
+        "triggers": []}
+
+
+def layout(model, open_state=None, hide_off=False):
+    return timeline_view.layout(model, open_state or {}, hide_off)
+
+
+entries = lambda out: [r["id"] for r in out["rows"] if r["kind"] == "entry"]
+
+
+class Layout(unittest.TestCase):
+    """The Timeline tab's layout on the server (ADR-0075 amendment 2026-12-02)."""
+
+    def test_collapsed_cards_hide_their_children_heads_are_open(self):
+        self.assertEqual(entries(layout(small_model())), ["house", "pay", "car", "ret"])
+        self.assertEqual(entries(layout(small_model(), {"house": True, "pay": True})),
+                         ["house", "tax", "pay", "bonus", "car", "ret"])
+        self.assertEqual(entries(layout(small_model(), {"alex": False})), ["house", "car"])
+
+    def test_before_band_then_time_order_with_5_year_marks(self):
+        out = layout(small_model(), {"house": True, "pay": True})
+        self.assertEqual([r["id"] if r["kind"] == "entry" else r["label"] for r in out["rows"]],
+                         ["before 2027-01", "house", "tax", "2027", "pay", "bonus", "2030",
+                          "car", "2035", "ret", "2040", "2040-12 (end)"])
+        for a, b in zip(out["rows"], out["rows"][1:]):     # rows never overlap
+            self.assertEqual(b["y"], a["y"] + a["h"])
+
+    def test_branches_right_of_their_parent_without_overlapping(self):
+        out = layout(small_model(), {"house": True, "pay": True})
+        lane = {ln["id"]: ln for ln in out["lanes"]}
+        head = {h["id"]: h for h in out["heads"]}
+        self.assertGreater(lane["house"]["x"], lane["main"]["x"])
+        self.assertGreater(lane["tax"]["x"], lane["house"]["x"])
+        self.assertGreater(lane["bonus"]["x"], lane["pay"]["x"])
+        self.assertGreater(lane["pay"]["x"], lane["alex"]["x"])
+        self.assertNotEqual(lane["car"]["x"], lane["house"]["x"])    # overlaps it in time
+        self.assertLess(max(lane[i]["x"] for i in ("main", "house", "tax", "car")),
+                        head["alex"]["x"])                            # groups apart
+        self.assertGreater(out["cards_x"], max(ln["x"] for ln in out["lanes"]))
+
+    def test_a_branch_merges_back_where_its_end_month_begins(self):
+        out = layout(small_model())
+        lane = {ln["id"]: ln for ln in out["lanes"]}
+        self.assertTrue(lane["car"]["merge"])
+        self.assertEqual(lane["car"]["y2"], out["y_month"](Y(2034) + 1))
+        self.assertTrue(lane["house"]["open"] and not lane["house"]["merge"])
+
+    def test_a_node_sits_on_its_parents_line(self):
+        out = layout(small_model())
+        ret = next(p for p in out["points"] if p["id"] == "ret")
+        self.assertEqual(ret["x"], next(ln for ln in out["lanes"] if ln["id"] == "alex")["x"])
+        self.assertEqual(ret["kind"], "node")
+
+    def test_in_one_month_an_event_comes_before_what_it_starts(self):
+        m = small_model()
+        m["timelines"].append({"id": "pension", "kind": "item", "parent": "alex",
+                               "first": Y(2035), "last": Y(2040) + 11, "before": False,
+                               "card": "pension", "off": False})
+        m["cards"]["pension"] = card()
+        m["cards"]["alex"]["children"].insert(1, "pension")
+        out = layout(m)
+        order = entries(out)
+        self.assertLess(order.index("ret"), order.index("pension"))
+        ret = next(r for r in out["rows"] if r.get("id") == "ret")
+        pay = next(ln for ln in out["lanes"] if ln["id"] == "pay")
+        self.assertEqual(pay["y2"], out["y_month"](Y(2035)))
+        self.assertLessEqual(pay["y2"], ret["y"])
+
+    def test_a_one_off_on_a_line_starting_that_month_comes_after_it(self):
+        m = small_model()
+        m["nodes"].append({"id": "closing", "parent": "car", "month": Y(2030)})
+        m["cards"]["closing"] = card()
+        m["cards"]["car"]["children"].append("closing")
+        order = entries(layout(m, {"car": True}))
+        self.assertLess(order.index("car"), order.index("closing"))
+
+    def test_switched_off_items_keep_their_card_only(self):
+        m = small_model()
+        m["cards"]["car"]["off"] = True
+        shown, hid = layout(m), layout(m, hide_off=True)
+        self.assertEqual(entries(hid), entries(shown))
+        self.assertIn("car", [ln["id"] for ln in shown["lanes"]])
+        self.assertNotIn("car", [ln["id"] for ln in hid["lanes"]])
+        self.assertNotIn("car", [p["id"] for p in hid["points"]])
+        self.assertIn("car", [c["id"] for c in hid["cards"]])
+        width = lambda out: next(h for h in out["heads"] if h["id"] == "main")["w"]
+        self.assertLessEqual(width(hid), width(shown))
+
+    def test_a_line_runs_on_past_one_offs_after_its_last_month(self):
+        m = small_model()
+        m["nodes"] += [{"id": "sold", "parent": "car", "month": Y(2034) + 1},
+                       {"id": "fee", "parent": "car", "month": Y(2034) + 1}]
+        m["cards"].update(sold=card(), fee=card())
+        m["cards"]["car"]["children"] += ["sold", "fee"]
+        out = layout(m, {"car": True})
+        car = next(ln for ln in out["lanes"] if ln["id"] == "car")
+        fee = next(r for r in out["rows"] if r.get("id") == "fee")
+        self.assertTrue(car["merge"])
+        self.assertGreaterEqual(car["y2"], fee["y"] + fee["h"])
+        collapsed = layout(m)
+        self.assertEqual(next(ln for ln in collapsed["lanes"] if ln["id"] == "car")["y2"],
+                         collapsed["y_month"](Y(2034) + 1))
+
+    def test_cards_carry_their_depth(self):
+        out = layout(small_model(), {"house": True, "pay": True})
+        depth = {c["id"]: c["depth"] for c in out["cards"]}
+        self.assertEqual([depth[i] for i in ("house", "tax", "pay", "bonus", "ret")],
+                         [0, 1, 0, 1, 0])
+
+    def test_figures(self):
+        money, figure = timeline_view.money, timeline_view.figure
+        self.assertEqual((money("6100.00"), money("-220.4"), money("0")), ("+6,100", "-220", "0"))
+        house = {"children": ["mtg"], "total": "-3100", "estimate": {"monthly": "-400"}}
+        self.assertEqual(figure(house, True)[0], "Σ -3,100/mo")
+        self.assertEqual(figure(house, False)[0], "-400/mo")
+        later = {"children": [], "estimate": {"later": {"at": "2032-09", "monthly": "1600"}}}
+        self.assertEqual(figure(later, False)[0], "from 2032-09: +1,600/mo")
+        self.assertEqual(figure({"children": [], "estimate": {"note": "until 2024-05"}}, False)[0], "")
 
 
 if __name__ == "__main__":

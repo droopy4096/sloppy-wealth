@@ -106,15 +106,22 @@
     body:has(#tb-root) { max-width: none; }
     .tb-scroll { overflow-x: auto; }
     .tb-options { margin: .3rem 0 .6rem; font-size: 14px; }
+    #tb-root { position: relative; }
     .tb-graph { position: absolute; left: 0; top: 0; }
+    .tb-cards { position: absolute; top: 0; bottom: 0; }
+    .tb-bracket { position: absolute; border-left: 2.5px solid; }
+    .tb-tie { position: absolute; left: 100%; border-top: 2.5px solid; }
+    .tb-tie-dot { position: absolute; left: 100%; width: 6px; height: 6px; margin-left: -1px;
+                  border-radius: 50%; }
+    .tb-trigger:not(.show) { display: none; }
     .tb-mark { stroke: #e4e4e4; }
     .tb-mark.band { stroke: #c9c9c9; stroke-dasharray: 4 3; }
     .tb-year { font-size: 11px; fill: #888; }
-    .tb-lane, .tb-family { stroke-width: 2.5; }
-    /* As wide as a column (tb_layout.js colW), so the hover areas of neighbouring lines
+    .tb-lane { stroke-width: 2.5; }
+    /* As wide as a column (timeline_view.COL_W), so the hover areas of neighbouring lines
        meet without gaps: no precise aim needed for a tooltip. */
     .tb-hit { stroke: transparent; stroke-width: 20; fill: none; pointer-events: stroke; cursor: pointer; }
-    .tb-tip { position: absolute; z-index: 5; pointer-events: none; display: flex; gap: .35rem;
+    .tb-tip { position: fixed; z-index: 5; pointer-events: none; display: flex; gap: .35rem;
               align-items: center; max-width: 28rem; padding: .25rem .5rem; font-size: 13px;
               background: #fff; border: 1px solid #999; border-radius: 4px;
               box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
@@ -125,17 +132,18 @@
     .tb-guide.hot { stroke-opacity: 1; stroke-dasharray: none; stroke-width: 2.5; }
     .tb-node { cursor: pointer; stroke-width: 2; }
     .tb-node.hot { stroke-width: 3.5; }
-    .tb-head { position: absolute; top: 2px; box-sizing: border-box; padding: 3px 26px 3px 7px;
+    .tb-head { position: absolute; top: 2px; height: 50px; box-sizing: border-box; padding: 3px 26px 3px 7px;
                border: 1.5px solid #555; border-radius: 5px; background: #f6f6f6;
                font-size: 15.1px; overflow: hidden; white-space: nowrap; cursor: pointer; }
     .tb-head .estimate { display: block; font-size: 13px; }
-    .tb-card { position: absolute; box-sizing: border-box; padding: 0 16px 0 30px;
+    .tb-card { position: absolute; right: 0; box-sizing: border-box; padding: 0 16px 0 30px;
                border: 1.5px solid #ccc; border-radius: 5px;
                background: #fff; font-size: 15.1px; white-space: nowrap; overflow: hidden;
                text-overflow: ellipsis; cursor: pointer; }
     .tb-card:hover, .tb-head:hover, .tb-card.hot { box-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
     .tb-card > span { margin-right: .65rem; }
-    .tb-card > .tb-tick { margin-right: .8rem; }
+    .tb-card .tb-switch { margin-right: .8rem; }
+    .tb-mini .tb-switch { display: inline-flex; }
     .tb-card b { margin-right: .65rem; font-weight: 600; }
     .tb-card .tb-icon { margin-right: .9rem; vertical-align: -5px; }
     .tb-head .tb-icon { margin-right: .55rem; }
@@ -217,8 +225,6 @@
   {% if scenario is defined and scenario %}<script type="application/json" id="scenario-state">{{ scenario|state_json }}</script>{% endif %}
   </main>
   <footer><a href="https://github.com/droopy4096/sloppy-wealth" target="_blank" rel="noopener"><img width=32 height=32 src="{{ url_for('web.static', filename='github.svg') }}" alt="Source on GitHub"/></a></footer>
-  <script src="{{ url_for('web.static', filename='tb_layout.js') }}"></script>
-  <script src="{{ url_for('web.static', filename='tb_icons.js') }}"></script>
   <script src="{{ url_for('web.static', filename='tb_page.js') }}"></script>
   <script src="{{ url_for('web.static', filename='web.js') }}"></script>
 </body>

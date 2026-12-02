@@ -1,16 +1,25 @@
 {% extends "base.html" %}
 {% from "_items.html" import details, figure, adders, own_figure, settings_form,
    form_templates, card_title with context %}
-{# The builder on the timeline (ADR-0075): the API's model is drawn by tb_page.js
-   (positions from tb_layout.js): timelines on the left, one-line cards on the right.
-   Each card's full contents are a <template> that the overlay (decision 6) shows; they
-   reuse the card view's building blocks, so editing works as there. #}
+{% from "_timeline.html" import sprite, icon, tick, drawing with context %}
+{# The Timeline tab (ADR-0075; built on the server since 2026-12-02): the drawing comes
+   from web/timeline_view.py and _timeline.html. Each card's full contents are a
+   <template> that the overlay (decision 6) shows; they reuse the card view's building
+   blocks, so editing works as there. #}
 {% block title %}Timeline{% endblock %}
 
-{% macro mini(id, name, type=none, opens=none, item=none) -%}
-{# A box holding the button that opens the card; tb_page.js adds the on/off tick beside
-   it (not inside it: no button inside a button). #}
-<div class="tb-mini{% if type == 'trigger' %} trigger{% endif %}"{% if type %} data-type="{{ type }}"{% endif %}{% if item %} data-item="{{ item.id }}"{% if item.off %} data-off{% endif %}{% endif %}><button type="button" class="tb-mini-open"{% if id %} data-open="{{ id }}" title="open {{ opens or name }}"{% else %} disabled{% endif %}><span class="tb-mini-name">{{ name }}</span></button></div>
+{# A mini-card in the overlay: its on/off tick (a form) beside the button that opens its
+   card; its icon, name and figure; bordered in its timeline's colour. ``item``: the
+   trigger a trigger's mini-card switches. #}
+{% macro mini(id, name, type, opens=none, item=none) -%}
+{% set c = tb_model.cards.get(id) if id else none %}
+{% set off = item.off if item else (c.off if c else false) %}
+{% set switches = item.id if item else (id if c and not c.head else none) %}
+<div class="tb-mini{% if type == 'trigger' %} trigger{% endif %}{% if off %} off{% endif %}" style="border-color:{{ pic.colour.get(id, '#555') if id else '#555' }}">
+  {%- if switches %}{{ tick(switches, off, name) }}{% endif -%}
+  <button type="button" class="tb-mini-open"{% if id %} data-open="{{ id }}" title="open {{ opens or name }}"{% else %} disabled{% endif %}>{{ icon(type) }}<span class="tb-mini-name">{{ name }}</span>
+  {%- if c and type != "trigger" %}{% set f = tb_figure(c, true) %}{% if f %}<span class="estimate">{{ f }}</span>{% endif %}{% endif %}</button>
+</div>
 {%- endmacro %}
 
 {% macro linked(card) -%}
@@ -18,16 +27,15 @@
 {% set trig = tb_model.triggers|selectattr("target", "equalto", card.id)|list
               + tb_model.triggers|selectattr("event", "equalto", card.id)|list %}
 {# What the card belongs to, its linked items and its triggers as mini-cards (owner's
-   requests): tb_page.js adds each one's icon, colour and figure; a click opens that card
-   in the overlay instead of this one, so one can go down and back up. A trigger's
-   mini-card opens the item at its other end. #}
+   requests); a click opens that card in the overlay instead of this one, so one can go
+   down and back up. A trigger's mini-card opens the item at its other end. #}
 {% set up = tb_model.cards.get(card.parent) if card.parent else none %}
 {% if kids or trig or up %}
 <div class="tb-linked">
   {% if up %}<div class="muted">Belongs to</div>
-  <div class="tb-minis">{{ mini(up.id, up.name) }}</div>{% endif %}
+  <div class="tb-minis">{{ mini(up.id, up.name, up.type) }}</div>{% endif %}
   {% if kids %}<div class="muted">Linked</div>
-  <div class="tb-minis">{% for k in kids %}{{ mini(k.id, k.name) }}{% endfor %}</div>{% endif %}
+  <div class="tb-minis">{% for k in kids %}{{ mini(k.id, k.name, k.type) }}{% endfor %}</div>{% endif %}
   {% if trig %}<div class="muted">Triggers</div>
   <div class="tb-minis">{% for t in trig %}{% set other = t.event if t.target == card.id else t.target %}{% set o = tb_model.cards.get(other) %}{{ mini(other if o else none, t.name ~ (" → " ~ o.name if o else ""), "trigger", o.name if o else none, t) }}{% endfor %}</div>{% endif %}
 </div>
@@ -40,7 +48,7 @@
 <details class="card tb-detail{% if card.off %} off{% endif %}" open id="item-{{ card.id }}">
   <summary>
     {% set close %}<button type="button" class="icon tb-close" title="close" aria-label="close">&#10005;</button>{% endset %}
-    {{ card_title(item, card.name, ("settings" if card.type == "scenario" else card.type) ~ (" · " ~ card.dates if card.dates else ""), "", close) }}<br>
+    {{ card_title(item, card.name, ("settings" if card.type == "scenario" else card.type) ~ (" · " ~ card.dates if card.dates else ""), "", close, icon(card.type)) }}<br>
     {% set e = layout.estimates.get(card.id) %}
     {% set own = e and (e.monthly is not none or e.oneOff is not none or e.later or e.note) %}
     {% if card.children and total is not none %}{{ figure({"monthly": none, "oneOff": none, "note": none}, total) }} <span class="muted">with everything under it</span>{% if own %}; own: {% endif %}{% endif %}
@@ -68,7 +76,7 @@
 {% macro add_panel(card) -%}
 <div class="tb-add">
   <span class="card-icons"><button type="button" class="icon tb-close" title="close" aria-label="close">&#10005;</button></span>
-  <h3>Add to {{ card.name }}</h3>
+  <h3>{{ icon(card.type) }} Add to {{ card.name }}</h3>
   {{ card_adders(card, "Choose what to add:", "Nothing can be added here yet.") }}
 </div>
 {%- endmacro %}
@@ -81,14 +89,17 @@ it or add to it. Figures per month are estimates for {{ layout.base }} (greyed);
 gives the exact amounts.
 &middot; <a href="{{ url_for('web.builder') }}">cards</a> &middot; <a href="{{ url_for('web.flat') }}">flat list</a></p>
 {% if tb_model %}
-<p class="tb-options"><label title="switched-off items always keep their card; this also draws their timelines, greyed"><input type="checkbox" id="tb-show-off"> Show switched-off items on the timelines</label></p>
-<div class="tb-scroll"><div id="tb-root"></div></div>
+{{ sprite(tb_model.cards.values()|map(attribute="type")|list + ["trigger"]) }}
+<p class="tb-options"><label title="switched-off items always keep their card; this also draws their timelines, greyed"><input type="checkbox" id="tb-show-off"{% if pic.view.showOff %} checked{% endif %}> Show switched-off items on the timelines</label></p>
+<div class="tb-scroll">{{ drawing(pic) }}</div>
 <script type="application/json" id="tb-model">{{ tb_model|state_json }}</script>
 {% for card in tb_model.cards.values() %}
-<template id="tb-detail-{{ card.id }}">{{ detail(card) }}</template>
-{% if card.adds %}<template id="tb-add-{{ card.id }}">{{ add_panel(card) }}</template>{% endif %}
+{% set colour = pic.colour.get(card.id, "#555") %}
+<template id="tb-detail-{{ card.id }}" data-colour="{{ colour }}">{{ detail(card) }}</template>
+{% if card.adds %}<template id="tb-add-{{ card.id }}" data-colour="{{ colour }}">{{ add_panel(card) }}</template>{% endif %}
 {% endfor %}
 <dialog id="tb-dialog"><div class="tb-dialog-body"></div></dialog>
+<div id="tb-tip" class="tb-tip" role="tooltip" hidden><svg class="tb-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href=""/></svg><span></span></div>
 {% endif %}
 {{ form_templates() }}
 {% endblock %}
