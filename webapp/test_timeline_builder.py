@@ -8,6 +8,7 @@ import re
 import unittest
 
 import app
+from html import unescape as html_unescape
 import timeline_builder
 from web import timeline_view
 
@@ -186,6 +187,25 @@ class Page(unittest.TestCase):
         head = template(html, "tb-detail-scenario")
         self.assertIn('id="settings"', head)
         self.assertIn('data-kind="property"', head)
+
+    def test_a_lines_plus_is_a_point_that_fires_a_trigger(self):
+        # Decision 6: the "(+)" at a branch's start adds a trigger fired by its start, the
+        # one at its end a trigger fired by its end; the overlay's keeps it the target.
+        client = app.app.test_client()
+        job = dict(SALARY, endDate="2032-12-01")
+        html = client.post("/timeline", data={"scenario": json.dumps(scenario(job))}).data.decode()
+        fixed = lambda part: json.loads(html_unescape(re.search(
+            r'data-kind="trigger" data-fixed="([^"]*)"', part).group(1)))
+        self.assertEqual(fixed(template(html, "tb-add-pay")), {"event": "pay", "on": "start"})
+        end = template(html, "tb-end-pay")
+        self.assertEqual(fixed(end), {"event": "pay", "on": "end"})
+        self.assertEqual(re.findall(r'data-kind="(\w+)"', end), ["trigger"])
+        self.assertEqual(fixed(template(html, "tb-detail-pay")), {"target": "pay"})
+        self.assertIn('data-add="pay" data-at="end"', html)        # drawn where it ends
+        self.assertIn('data-add="pay" data-at="start"', html)
+        # A line that runs past the horizon has no end, so no end "(+)".
+        html = client.post("/timeline", data={"scenario": json.dumps(scenario(SALARY))}).data.decode()
+        self.assertNotIn('data-at="end"', html)
 
     def test_trigger_mini_cards_open_the_other_end(self):
         client = app.app.test_client()

@@ -26,6 +26,13 @@
 <button type="button" class="{{ cls }}" data-toggle="{{ id }}" aria-expanded="{{ 'true' if open else 'false' }}" aria-label="{{ 'collapse' if open else 'expand' }} {{ name }}" title="{{ 'collapse: hide' if open else 'expand: show' }} {{ what }}"{% if colour %} style="background:{{ colour }}"{% endif %}>{{ "▾" if open else "▸" }}</button>
 {%- endmacro %}
 
+{# A "(+)" on a line: at a branch's start (what the item adds; a trigger fired by its
+   start) or at its end (a trigger fired by its end), decision 6. #}
+{% macro plus(x, y, id, name, at) -%}
+{% set what = "add to " ~ name if at == "start" else "add a trigger at the end of " ~ name %}
+<g class="tb-plus-node" data-add="{{ id }}" data-at="{{ at }}" role="button" tabindex="0" aria-label="{{ what }}"><title>{{ what }}</title><circle cx="{{ x }}" cy="{{ y }}" r="6.6"/><path d="M{{ x - 3.6 }},{{ y }} H{{ x + 3.6 }} M{{ x }},{{ y - 3.6 }} V{{ y + 3.6 }}"/></g>
+{%- endmacro %}
+
 {% macro under(ids) -%}
 {{ " " }}data-under="{{ ids|join(' ') }}"{% if pic.hidden(ids) %} hidden{% endif %}
 {%- endmacro %}
@@ -47,14 +54,14 @@
   <span class="tb-year">{% if r.text %}{{ r.text }}{% endif %}</span>
   <svg class="tb-g" width="{{ pic.graph_w }}" height="{{ r.h }}">
     {% if r.kind in ("mark", "band", "after", "end") %}<line x1="0" x2="{{ pic.graph_w }}" y1="{{ r.h / 2 }}" y2="{{ r.h / 2 }}" class="tb-mark{% if r.kind in ('band', 'after') %} band{% endif %}"/>{% endif %}
-    {%- for s in r.segs %}<g class="p{% if s.off %} off-line{% endif %}" stroke="{{ s.colour }}" data-lane="{{ s.id }}" data-x="{{ s.x }}"{{ under(s.under) }}><path d="{{ s.d }}"/>{% if s.anchor %}<circle cx="{{ s.anchor[0] }}" cy="{{ s.anchor[1] }}" r="0" data-end-of="{{ s.id }}"/>{% endif %}</g>{% endfor %}
+    {%- for s in r.segs %}<g class="p{% if s.off %} off-line{% endif %}" stroke="{{ s.colour }}" data-lane="{{ s.id }}" data-x="{{ s.x }}"{{ under(s.under) }}><path d="{{ s.d }}"/>{% if s.anchor %}<circle cx="{{ s.anchor[0] }}" cy="{{ s.anchor[1] }}" r="0" data-end-of="{{ s.id }}"/>{% endif %}{% if s.plus %}{{ plus(s.plus.x, s.plus.y, s.id, s.plus.name, "end") }}{% endif %}</g>{% endfor %}
     {% if r.kind == "entry" and r.node %}{% set p = r.node %}
     <g class="{{ 'off-line' if r.off }}">
     <line x1="{{ p.x + 6 }}" x2="{{ pic.graph_w }}" y1="{{ r.h / 2 }}" y2="{{ r.h / 2 }}" class="tb-guide" data-id="{{ r.id }}" stroke="{{ r.colour }}"/>
     {% set cy = r.h / 2 %}
     {% if p.kind == "line" %}
     <circle cx="{{ p.x }}" cy="{{ cy }}" r="5" class="tb-node" data-id="{{ r.id }}" data-node="{{ r.id }}" stroke="{{ r.colour }}" fill="{{ r.colour }}"/>
-    {% if p.adds %}<g class="tb-plus-node" data-add="{{ r.id }}" role="button" tabindex="0" aria-label="add to {{ p.name }}"><title>add to {{ p.name }}</title><circle cx="{{ p.x }}" cy="{{ cy + 16 }}" r="6.6"/><path d="M{{ p.x - 3.6 }},{{ cy + 16 }} H{{ p.x + 3.6 }} M{{ p.x }},{{ cy + 12.4 }} V{{ cy + 19.6 }}"/></g>{% endif %}
+    {% if p.adds %}{{ plus(p.x, cy + 16, r.id, p.name, "start") }}{% endif %}
     {% else %}
     <path d="M{{ p.x }},{{ cy - 6 }} L{{ p.x + 6 }},{{ cy }} L{{ p.x }},{{ cy + 6 }} L{{ p.x - 6 }},{{ cy }} Z" class="tb-node" data-id="{{ r.id }}" data-node="{{ r.id }}" stroke="{{ r.colour }}" fill="#fff"/>
     {% endif %}

@@ -583,6 +583,9 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    A click on a card, node, line or header opens an overlay with the
    card view's details, switch, edit, delete and "+ Add", and mini-cards for what it
    belongs to, its linked items and its triggers; a timeline's "(+)" opens what it adds.
+   A branch's "(+)" at its start, and a second one where it ends, add a trigger whose
+   event is that start or end (`event` and `on` filled in); the overlay's "+ Add" trigger
+   has the card as its `target`.
    Ticks switch items at once; switched-off items keep their card but lose their line
    unless "Show switched-off items on the timelines" is ticked. Hover shows a card's
    connector, node and trigger arrows, and a line's tooltip. Actions return to this view.

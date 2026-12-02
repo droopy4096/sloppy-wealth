@@ -68,16 +68,27 @@
 {# A card's "+ Add" buttons; what they fill in: nothing (the household), the person as
    owner, or the card as the new item's link. ``label``: the line's lead; ``none_note``:
    said when nothing can be added yet. #}
-{% macro card_adders(card, label="+ Add", none_note="") -%}
-{% set ctx = {} if card.type == "scenario" else ({"owner": card.id} if card.type == "person" else {"card": card.id, "type": card.type}) %}
-{% if addable(card.adds, ctx) %}{{ adders(card.adds, ctx, label) }}{% elif none_note %}<p class="muted">{{ none_note }}</p>{% endif %}
+{# ``at``: the point on the card's line a "(+)" stands for ("start" / "end"): a trigger
+   added there is fired by it (decision 6); none in the overlay, where the card is the
+   trigger's target. ``kinds``: what to offer (default: what the card adds). #}
+{% macro card_adders(card, label="+ Add", none_note="", at=none, kinds=none) -%}
+{% set ctx = {} if card.type == "scenario" else ({"owner": card.id} if card.type == "person" else {"card": card.id, "type": card.type, "at": at}) %}
+{% set kinds = kinds or card.adds %}
+{% if addable(kinds, ctx) %}{{ adders(kinds, ctx, label) }}{% elif none_note %}<p class="muted">{{ none_note }}</p>{% endif %}
 {%- endmacro %}
 
-{% macro add_panel(card) -%}
+{% macro add_panel(card, at="start") -%}
 <div class="tb-add">
   <span class="card-icons"><button type="button" class="icon tb-close" title="close" aria-label="close">&#10005;</button></span>
+  {% if at == "end" %}
+  <h3>{{ icon(card.type) }} At the end of {{ card.name }}</h3>
+  {{ card_adders(card, "Add:", "Nothing can be added here yet.", "end", ["trigger"]) }}
+  <p class="muted">A trigger added here fires when {{ card.name }} ends: choose what starts or ends then.</p>
+  {% else %}
   <h3>{{ icon(card.type) }} Add to {{ card.name }}</h3>
-  {{ card_adders(card, "Choose what to add:", "Nothing can be added here yet.") }}
+  {{ card_adders(card, "Choose what to add:", "Nothing can be added here yet.", "start") }}
+  {% if "trigger" in card.adds and card.type not in ("scenario", "person") %}<p class="muted">A trigger added here fires when {{ card.name }} starts: choose what starts or ends then.</p>{% endif %}
+  {% endif %}
 </div>
 {%- endmacro %}
 
@@ -96,6 +107,7 @@ gives the exact amounts.
 {% set colour = pic.colour.get(card.id, "#555") %}
 <template id="tb-detail-{{ card.id }}" data-colour="{{ colour }}">{{ detail(card) }}</template>
 {% if card.adds %}<template id="tb-add-{{ card.id }}" data-colour="{{ colour }}">{{ add_panel(card) }}</template>{% endif %}
+{% if "trigger" in (card.adds or []) %}<template id="tb-end-{{ card.id }}" data-colour="{{ colour }}">{{ add_panel(card, "end") }}</template>{% endif %}
 {% endfor %}
 <dialog id="tb-dialog"><div class="tb-dialog-body"></div></dialog>
 <div id="tb-tip" class="tb-tip" role="tooltip" hidden><span class="tb-tip-dot"></span><svg class="tb-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href=""/></svg><span class="tb-tip-text"></span></div>

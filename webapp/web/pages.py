@@ -215,6 +215,8 @@ def _builder_context(scenario, view):
         """Fields filled in for a new item: the card it is added on (by its link field),
         or the section's person as owner."""
         if "card" in ctx:
+            if kind == "trigger" and ctx.get("at"):     # a point on the card's line fires it
+                return {"event": ctx["card"], "on": ctx["at"]}
             field = s["link_field"].get(kind)
             if field == "mortgage" and ctx["type"] != "mortgage":
                 return {}                       # on a property card: choose the mortgage

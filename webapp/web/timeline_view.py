@@ -272,6 +272,7 @@ def lane_tip(model, lines, t):
 
 
 MERGE_H = 12                    # a thin row where branches merge back into their parent
+END_PLUS_H = 20                 # added to it for the "(+)" at a branch's end (decision 6)
 
 
 def picture(model, view):
@@ -314,10 +315,14 @@ def picture(model, view):
         if ln["merge"]:
             at = next((i for i, r in enumerate(plain) if r["y"] >= ln["y2"]), len(plain))
             merges.setdefault(at, []).append(ln["id"])
+    # A branch's end has a "(+)" for a trigger fired by that end, if it can take one.
+    end_plus = lambda lid: "trigger" in (cards.get(lid, {}).get("adds") or [])
     rows = []
     for i, r in enumerate(plain + [None]):
         if i in merges:
-            rows.append({"kind": "merge", "h": MERGE_H, "merges": merges[i]})
+            tall = any(end_plus(lid) for lid in merges[i])
+            rows.append({"kind": "merge", "h": MERGE_H + (END_PLUS_H if tall else 0),
+                         "merges": merges[i]})
         if r is not None:
             rows.append(dict(r))
     end = next(r for r in L["rows"] if r["kind"] == "end")
@@ -363,11 +368,14 @@ def picture(model, view):
                 else:
                     segs.append(piece(lid, "pass", f"M{x},0 V{h}"))
             elif k == last and r["kind"] == "merge":
+                e = h - MERGE_H                             # room above for an end "(+)"
+                plus = dict(x=x, y=e // 2, name=cards[lid]["name"]) if e and end_plus(lid) else None
                 if on_end:
-                    segs.append(piece(lid, "merge", f"M{x},0 C{x},{h} {px},0 {px},{h}",
-                                      anchor=(px, h)))
+                    segs.append(piece(lid, "merge", f"M{x},0 V{e} C{x},{h} {px},{e} {px},{h}",
+                                      anchor=(px, h), plus=plus))
                 else:                                       # its parent's line has ended
-                    segs.append(piece(lid, "merge", f"M{x},0 V{c}", anchor=(x, c)))
+                    segs.append(piece(lid, "merge", f"M{x},0 V{e + MERGE_H // 2}",
+                                      anchor=(x, e + MERGE_H // 2), plus=plus))
         r["segs"] = segs
         if r["kind"] == "entry":
             iid, card = r["id"], cards[r["id"]]

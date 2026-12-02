@@ -75,11 +75,14 @@
   }
 
   // The overlay (decision 7): a card's full contents in a modal dialog, bordered in its
-  // timeline's colour; "add:<id>" is what that timeline's "(+)" adds.
+  // timeline's colour; "add:<id>" / "end:<id>" is what a "(+)" at that timeline's start
+  // (or header) / end adds (decision 6).
+  const panel = el => (el.dataset.at === "end" ? "end:" : "add:") + el.dataset.add;
   function openDialog(main, id) {
     const dialog = main.querySelector("#tb-dialog");
-    const template = main.querySelector(id.startsWith("add:")
-      ? `#tb-add-${CSS.escape(id.slice(4))}` : `#tb-detail-${CSS.escape(id)}`);
+    const adding = id.startsWith("add:") || id.startsWith("end:");
+    const template = main.querySelector(adding
+      ? `#tb-${id.slice(0, 3)}-${CSS.escape(id.slice(4))}` : `#tb-detail-${CSS.escape(id)}`);
     if (!dialog || !template) return;
     const body = dialog.querySelector(".tb-dialog-body");
     body.replaceChildren(template.content.cloneNode(true));
@@ -88,7 +91,7 @@
     if (!dialog.open) dialog.showModal();
     sizeMiniCards(body);                     // measured once the dialog is laid out
     window.WebApp.wire();
-    if (!id.startsWith("add:")) highlight(main.querySelector("#tb-root"), id);
+    if (!adding) highlight(main.querySelector("#tb-root"), id);
   }
 
   // One size for every mini-card: the widest one's contents.
@@ -144,7 +147,7 @@
         return;
       }
       const add = event.target.closest("[data-add]");
-      if (add) { openDialog(main, "add:" + add.dataset.add); return; }
+      if (add) { openDialog(main, panel(add)); return; }
       // A card, a header, a node, or a timeline itself opens the card.
       const card = event.target.closest(".tb-card, .tb-head, .tb-node");
       if (card) { openDialog(main, card.dataset.id); return; }
@@ -156,7 +159,7 @@
       const target = event.target.closest(".tb-card, .tb-head, .tb-plus-node");
       if ((event.key !== "Enter" && event.key !== " ") || !target || event.target !== target) return;
       event.preventDefault();
-      openDialog(main, target.dataset.add ? "add:" + target.dataset.add : target.dataset.id);
+      openDialog(main, target.dataset.add ? panel(target) : target.dataset.id);
     });
     // Hover or focus on a card or its node (decision 10).
     const thing = target => target.closest && target.closest(".tb-card, .tb-node");
