@@ -174,6 +174,12 @@ class Validation(unittest.TestCase):
         b = expense(id="b", name="B", parent="a", amount="1")
         self.check(a, r"parent links go round in a loop \((A → B → A|B → A → B)\)", b)
         self.check(expense(id="a", name="A", parent="a", amount="1"), r"loop \(A → A\)")
+        # Any length: A → B → C → A, and an item on a chain that leads into it.
+        c3 = [expense(id="a", name="A", parent="b", amount="1"),
+              expense(id="b", name="B", parent="c", amount="1"),
+              expense(id="c", name="C", parent="a", amount="1")]
+        self.check(expense(id="d", name="D", parent="a", amount="1"),
+                   r"loop \(A → B → C → A\)", *c3)
         # A cost on a loop: the loop is named, not the cost.
         self.check(cost(parent="a", amount="1"), r"loop \(A → B → A\)", a, b)
         # A chain without a loop is fine.
