@@ -132,18 +132,20 @@
     // invisible stroke so a thin line is easy to hover.
     for (const lane of L.lanes) {
       const attrs = { class: "tb-lane" + (lane.off ? " off" : ""), stroke: colorOf(lane.id), fill: "none" };
-      const tip = laneTip(model, lane);
+      // The tooltip is the page's own (shown at once, with the icon), not a <title>,
+      // whose delay the browser sets (owner's request).
+      const tip = { class: "tb-hit", "data-tip": laneTip(model, lane),
+                    "data-type": (model.cards[(model.timelines.find(t => t.id === lane.id) || {}).card] || {}).type || "" };
       if (lane.top) {
         svgEl("line", Object.assign({ x1: lane.x, x2: lane.x, y1: lane.y1, y2: lane.y2 }, attrs), g);
-        const hit = svgEl("line", { x1: lane.x, x2: lane.x, y1: lane.y1, y2: lane.y2, class: "tb-hit" }, g);
-        svgEl("title", { text: tip }, hit);
+        svgEl("line", Object.assign({ x1: lane.x, x2: lane.x, y1: lane.y1, y2: lane.y2 }, tip), g);
         continue;
       }
       let d = `M${lane.px},${lane.y1 - 12} C${lane.px},${lane.y1} ${lane.x},${lane.y1 - 12} ${lane.x},${lane.y1}`;
       d += ` L${lane.x},${lane.merge ? lane.y2 - 12 : lane.y2}`;
       if (lane.merge) d += ` C${lane.x},${lane.y2} ${lane.px},${lane.y2 - 12} ${lane.px},${lane.y2}`;
       svgEl("path", Object.assign({ d }, attrs), g);
-      svgEl("title", { text: tip }, svgEl("path", { d, class: "tb-hit" }, g));
+      svgEl("path", Object.assign({ d }, tip), g);
       if (lane.open)
         svgEl("path", { d: `M${lane.x - 4},${lane.y2 - 6} L${lane.x},${lane.y2} L${lane.x + 4},${lane.y2 - 6}`,
                         class: "tb-lane" + (lane.off ? " off" : ""), stroke: colorOf(lane.id), fill: "none" }, g);
@@ -431,6 +433,27 @@
     });
     // Hovering a card or its node highlights both and the connector between them.
     const hovered = target => target.closest && target.closest(".tb-card, .tb-node");
+    // The timelines' tooltip: right away, next to the pointer, with the item's icon.
+    root.addEventListener("mousemove", event => {
+      const hit = event.target.closest && event.target.closest(".tb-hit");
+      let box = root.querySelector(".tb-tip");
+      if (!hit) { if (box) box.hidden = true; return; }
+      if (!box) box = el("div", { class: "tb-tip", role: "tooltip" }, root);
+      if (box.dataset.for !== hit.dataset.tip) {
+        box.textContent = "";
+        typeIcon(box, hit.dataset.type);
+        el("span", { text: hit.dataset.tip }, box);
+        box.dataset.for = hit.dataset.tip;
+      }
+      const at = root.getBoundingClientRect();
+      box.style.left = `${event.clientX - at.left + 14}px`;
+      box.style.top = `${event.clientY - at.top + 14}px`;
+      box.hidden = false;
+    });
+    root.addEventListener("mouseleave", () => {
+      const box = root.querySelector(".tb-tip");
+      if (box) box.hidden = true;
+    });
     root.addEventListener("mouseover", event => {
       const thing = hovered(event.target);
       if (thing && thing.dataset.id !== root._hover) {

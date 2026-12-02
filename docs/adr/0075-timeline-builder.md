@@ -183,8 +183,10 @@ Owner's requests after the first review:
   the side facing the node in a long, even curve (its reach grows with the distance), so
   a target far to the left gets no overshoot and sharp hook (owner's report).
 - **Each timeline has a tooltip** (owner's request): its item, type, dates and what it
-  belongs to; for the main and person timelines, whose they are. A plain browser
-  tooltip, without the icon (kept simple), on an invisible stroke as wide as a column
+  belongs to; for the main and person timelines, whose they are. First a plain
+  browser tooltip; replaced by the page's own (owner's follow-up: the browser's delay
+  cannot be shortened), shown at once next to the pointer with the item's icon, on an
+  invisible stroke as wide as a column
   (20px; owner's follow-up), so neighbouring lines' hover areas meet without gaps.
 - **Fix: order within a month** (owner's report: items starting at retirement looked as
   if they came before it). Within one month, one-off events come first, then the starts
