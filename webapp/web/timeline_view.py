@@ -320,15 +320,32 @@ def picture(model, view):
                     under=under(lid), off=is_off(lid))
 
     spans = {lid: (index[lid], merge_at.get(lid, len(rows) - 1)) for lid in lanes}
+    spans.update({t: (0, len(rows) - 1) for t in tops})
+
+    def parent_line(lid):                       # the line a branch comes off and joins
+        p = parent_of(lid)
+        while p and p not in spans:
+            p = parent_of(p)
+        return p
+    # A branch curves off its parent's line only if that line is already there (e.g. a
+    # contribution may start before its account opens), and merges back only if it is
+    # still there; otherwise it starts at its own node or ends at its own bottom.
+    joins = {lid: (spans[parent_line(lid)][0] < spans[lid][0] if parent_line(lid) else False,
+                   spans[parent_line(lid)][1] >= spans[lid][1] if parent_line(lid) else False)
+             for lid in lanes}
     for k, r in enumerate(rows):
         h, c = r["h"], r["h"] // 2
         segs = [dict(kind="pass", d=f"M{ln['x']},0 V{h}", id=ln["id"], x=ln["x"],
                      colour=col(ln["id"]), under=[], off=False) for ln in top_lanes]
         for lid, (first, last) in spans.items():
+            if lid not in lanes:
+                continue                                    # main and persons: above
             ln = lanes[lid]
             x, px = ln["x"], ln["px"]
+            off_start, on_end = joins[lid]
             if k == first:
-                segs.append(piece(lid, "start", f"M{px},{c - 12} C{px},{c} {x},{c - 12} {x},{c} V{h}"))
+                segs.append(piece(lid, "start", (f"M{px},{c - 12} C{px},{c} {x},{c - 12} {x},{c}"
+                                                 if off_start else f"M{x},{c}") + f" V{h}"))
             elif first < k < last or (k == last and r["kind"] == "end" and ln["open"]):
                 if r["kind"] == "end":
                     segs.append(piece(lid, "open", f"M{x},0 V6 M{x - 4},0 L{x},6 L{x + 4},0",
@@ -336,8 +353,11 @@ def picture(model, view):
                 else:
                     segs.append(piece(lid, "pass", f"M{x},0 V{h}"))
             elif k == last and r["kind"] == "merge":
-                segs.append(piece(lid, "merge", f"M{x},0 C{x},{h} {px},0 {px},{h}",
-                                  anchor=(px, h)))
+                if on_end:
+                    segs.append(piece(lid, "merge", f"M{x},0 C{x},{h} {px},0 {px},{h}",
+                                      anchor=(px, h)))
+                else:                                       # its parent's line has ended
+                    segs.append(piece(lid, "merge", f"M{x},0 V{c}", anchor=(x, c)))
         r["segs"] = segs
         if r["kind"] == "entry":
             iid, card = r["id"], cards[r["id"]]

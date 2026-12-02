@@ -23,7 +23,9 @@ compact card, full details and editing in an overlay.
    the Scenario card and the person cards. Every item that lasts is a branch off what it
    belongs to (its host, else its person for a person's own types, else the household)
    and merges back after its last month, or after the last one-off drawn on it (e.g. a
-   sale); one-off items are diamonds on their parent's line. A branch takes the first
+   sale); a branch curves off and back only where its parent's line exists (a
+   contribution starting before its account opens starts at its own node); one-off
+   items are diamonds on their parent's line. A branch takes the first
    free column (14px) right of its parent's in the fully expanded picture, so lines and
    cards never overlap (columns stay reserved when cards are collapsed; switched-off
    items get none). Each item

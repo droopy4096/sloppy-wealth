@@ -232,6 +232,20 @@ class Page(unittest.TestCase):
         self.assertIn('data-lane="bonus"', shown)
         self.assertIn('data-node="bonus"', shown)
 
+    def test_a_branch_joins_its_parent_only_where_that_line_exists(self):
+        # A contribution starting before its account opens: no curve to a line that is
+        # not there yet (it starts at its own node).
+        account = {"type": "account", "id": "rrsp", "name": "RRSP", "accountType": "rrsp",
+                   "owner": "alex", "openedDate": "2029-01-01", "openingBalance": "0",
+                   "annualReturn": "0"}
+        early = {"type": "contribution", "id": "match", "name": "Matching", "account": "rrsp",
+                 "startDate": "2028-01-01", "amount": "100", "per": "month"}
+        m = json.loads(json.dumps(timeline_builder.model(scenario(account, early)), default=str))
+        pic = timeline_view.picture(m, {"open": {"rrsp": True}})
+        start = next(sg for r in pic["rows"] for sg in r["segs"]
+                     if sg["id"] == "match" and sg["kind"] == "start")
+        self.assertNotIn("C", start["d"])                            # no curve
+
     def test_pages_are_compressed(self):
         client = app.app.test_client()
         r = client.post("/timeline", data={"scenario": json.dumps(scenario(SALARY))},
