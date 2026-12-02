@@ -104,6 +104,16 @@ The owner's request (2026-12-01):
    its overlay. A branch still running at the horizon end leaves through the bottom
    with "→".
 
+9. **The browser lays out and draws (Q-52i, owner 2026-12-01).** The API serves the
+   model as JSON (a builder view joining the timeline model, ADR-0066, and the cards
+   with their estimates, ADR-0070: branches with their parents and dates, nodes, cards,
+   totals, what each "(+)" adds). A new script in the page lays it out (columns, elastic
+   rows) and draws the SVG graph and the card column; expanding or collapsing a card is
+   instant, without a request. The scenario still lives in the tab and every change still
+   goes through the API's commands (ADR-0069); the forms in the overlay come from the
+   page, as in the card view. This departs from the server-rendered pages for this one
+   view, and its layout code is in JavaScript, outside the Python tests.
+
 Further decisions are added as the rest of Q-52 is answered.
 
 ## Alternatives considered
