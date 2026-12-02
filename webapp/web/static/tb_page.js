@@ -237,10 +237,12 @@
     if (!tb) return;
     clearArrows(root);
     const group = svgEl("g", { class: "tb-arrows" }, tb.g);
+    // An end is where the branch merges back into its parent's line (owner's request),
+    // or the bottom of a branch still running at the horizon end; a start is its node.
     const at = (item, end) => {
       if (end) {
         const lane = tb.L.lanes.find(l => l.id === item && !l.top);
-        if (lane) return { x: lane.x, y: lane.y2 };
+        if (lane) return { x: lane.merge ? lane.px : lane.x, y: lane.y2 };
       }
       const p = tb.L.points.find(p => p.id === item);
       return p ? { x: p.x, y: p.y } : null;
@@ -252,7 +254,7 @@
       const from = at(t.event, !!event && t.from === event.last + 1);
       const to = at(t.target, t.end);
       if (!from || !to) continue;                      // one end is hidden (collapsed)
-      const bend = Math.max(30, Math.abs(to.x - from.x) / 2);
+      const bend = Math.max(18, Math.abs(to.x - from.x) / 2);
       const path = svgEl("path", { d: `M${from.x},${from.y} C${from.x + bend},${from.y} ${to.x + bend},${to.y} ${to.x},${to.y}`,
                                    class: "tb-trigger" + (t.off ? " off" : ""),
                                    "marker-end": "url(#tb-arrow)" }, group);
