@@ -124,12 +124,22 @@
     const ends = new Map();                // line id -> [y1, y2]
     const ordered = rows.filter(r => r.kind === "entry" && r.entry.kind === "line");
     for (const t of tops) { slots.set(t.id, 0); busy.set(t.id, [[[-Infinity, Infinity]]]); }
+    // A line runs on past the last one-off drawn on it (e.g. a house's sale and selling
+    // costs, the month after its last month) and merges back only below it (owner's
+    // report: they were left hanging after the line had merged).
+    const tail = new Map();
+    for (const r of rows) {
+      if (r.kind !== "entry" || r.entry.kind !== "node" || hidden(r.id)) continue;
+      const host = lineOf(r.id);
+      if (host) tail.set(host, Math.max(tail.get(host) || 0, r.y + r.h));
+    }
     for (const r of ordered) {
       if (hidden(r.id)) continue;
       const t = lines.get(r.id);
       const group = topOf(t.id);
       const parent = lineOf(t.id) || group;
-      const y1 = r.y, y2 = t.last >= model.end ? bottom : yMonth(t.last + 1);
+      const y1 = r.y;
+      const y2 = t.last >= model.end ? bottom : Math.max(yMonth(t.last + 1), tail.get(t.id) || 0);
       ends.set(t.id, [center(r), Math.max(y2, center(r) + C.rowH / 2)]);
       const columns = busy.get(group);
       let s = (slots.get(parent) || 0) + 1;

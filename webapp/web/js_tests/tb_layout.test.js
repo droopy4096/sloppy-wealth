@@ -126,3 +126,19 @@ test("hideOff: a switched-off item keeps its card but has no line, node or colum
   const width = out => out.heads.find(h => h.id === "main").w;
   assert.ok(width(hid) <= width(shown));
 });
+
+test("a line runs on past one-offs drawn on it after its last month", () => {
+  const m = model();
+  // The car's sale and a selling cost, the month after its last month.
+  m.nodes.push({ id: "sold", parent: "car", month: Y(2034) + 1, before: false },
+               { id: "fee", parent: "car", month: Y(2034) + 1, before: false });
+  m.cards.sold = card(); m.cards.fee = card();
+  m.cards.car.children.push("sold", "fee");
+  const out = layout(m, { car: true });
+  const car = out.lanes.find(l => l.id === "car");
+  const fee = out.rows.find(r => r.id === "fee");
+  assert.ok(car.merge);
+  assert.ok(car.y2 >= fee.y + fee.h, `${car.y2} < ${fee.y + fee.h}`);
+  // Collapsed, the one-offs are hidden and the line merges where its end month begins.
+  assert.strictEqual(layout(m, {}).lanes.find(l => l.id === "car").y2, layout(m, {}).yMonth(Y(2034) + 1));
+});

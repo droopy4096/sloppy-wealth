@@ -144,6 +144,10 @@ Owner's requests after the first review:
   header text 10% smaller again (15.1px, dates 14px, header figure 13px), icons kept at
   23px; and each child card indented 14px per level under its main or person timeline,
   its right edge still in line with the others (owner's follow-up).
+- **A line reaches its last one-off** (owner's report): a one-off drawn on a line after
+  the line's last month (a house's sale and selling costs, in the month after it is
+  last owned) was left hanging below the point where the line had already merged back;
+  the line now runs on past the last one-off shown on it and merges back below it.
 - **Grouping hint for an expanded card (owner's request)**: a bracket on the right of
   the card column: a vertical line in the card's colour, with a short tie from the right
   edge of the expanded card and of each of its shown children (a dot at each child).
