@@ -34,6 +34,23 @@ The owner's request (2026-12-01):
    it; a year with nothing in it shrinks to a small minimum height. Distances are not to
    scale. Timelines and cards never overlap one another.
 
+2. **What each "(+)" adds: as the card view (Q-52b, owner 2026-12-01).** The grouping
+   of ADR-0070 is reused (`schema.py` `HEAD_ADDS`, `CARD_ADDS`, categories):
+   - the **main timeline** adds persons, properties, vehicles, household expenses and
+     cash balances;
+   - a **person's timeline** adds that person's retirement, incomes, pensions, accounts
+     and contribution room (the person as owner);
+   - an **item's timeline** adds what its card adds today (e.g. an income: adjustment,
+     associated income, expense or one-off; a property: mortgage, sale, improvement,
+     market adjustment, associated expense or cost; an account: contribution,
+     withdrawal, transfer).
+
+   Item timelines **branch off their parent's timeline**, git-graph style as on the
+   Timeline tab, and sit next to it, not as top-level columns: a salary added on Alex's
+   timeline branches off Alex's (and merges back where it ends, e.g. at Alex's
+   retirement), a mortgage off its property. Only the main timeline and the persons'
+   timelines are top-level.
+
 Further decisions are added as the rest of Q-52 is answered.
 
 ## Alternatives considered
