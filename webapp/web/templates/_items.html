@@ -85,6 +85,16 @@
 <button type="button" class="icon add" data-open-add title="add to {{ name }}" aria-label="add to {{ name }}">{{ icon("add") }}</button>
 {%- endmacro %}
 
+{# A card's title line, the same in the card view and the timeline overlay: its icons
+   (``before`` and ``after`` add icons around chart, edit and delete), its on/off switch
+   (not for persons and the Scenario), its name, "(off)" and ``kind`` (its type and
+   anything after it, e.g. "income · 2026-08 → 2032-08"). ``item`` is the scenario item,
+   or none for the Scenario card. #}
+{% macro card_title(item, name, kind, before="", after="") -%}
+<span class="card-icons">{{ before }}{% if item %}{{ chart(item) }}{{ edit(item) }}{{ delete(item) }}{% endif %}{{ after }}</span>
+{% if item and item.type != "person" %}{{ switch(item) }}{% endif %}<b>{{ name }}</b>{% if item %}{{ off_note(item.id) }}{% endif %} <span class="muted">&middot; {{ kind }}</span>
+{%- endmacro %}
+
 {% macro actions(item) -%}
 <span class="actions">{{ chart(item) }}{{ edit(item) }}{{ delete(item) }}</span>
 {%- endmacro %}

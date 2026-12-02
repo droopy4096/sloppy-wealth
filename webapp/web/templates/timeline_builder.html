@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% from "_items.html" import details, figure, switch, delete, edit, chart, adders, off_note,
-   own_figure, settings_form, form_templates with context %}
+{% from "_items.html" import details, figure, adders, own_figure, settings_form,
+   form_templates, card_title with context %}
 {# The builder on the timeline (ADR-0075): the API's model is drawn by tb_page.js
    (positions from tb_layout.js): timelines on the left, one-line cards on the right.
    Each card's full contents are a <template> that the overlay (decision 6) shows; they
@@ -39,9 +39,8 @@
 {% set total = tb_total(card.id) %}
 <details class="card tb-detail{% if card.off %} off{% endif %}" open id="item-{{ card.id }}">
   <summary>
-    <span class="card-icons">{% if item %}{{ chart(item) }}{{ edit(item) }}{{ delete(item) }}{% endif %}<button type="button" class="icon tb-close" title="close" aria-label="close">&#10005;</button></span>
-    {% if item and card.type != "person" %}{{ switch(item) }}{% endif %}<b>{{ card.name }}</b>{{ off_note(card.id) }}
-    <span class="muted">&middot; {{ "settings" if card.type == "scenario" else card.type }}{% if card.dates %} &middot; {{ card.dates }}{% endif %}</span><br>
+    {% set close %}<button type="button" class="icon tb-close" title="close" aria-label="close">&#10005;</button>{% endset %}
+    {{ card_title(item, card.name, ("settings" if card.type == "scenario" else card.type) ~ (" · " ~ card.dates if card.dates else ""), "", close) }}<br>
     {% set e = layout.estimates.get(card.id) %}
     {% set own = e and (e.monthly is not none or e.oneOff is not none or e.later or e.note) %}
     {% if card.children and total is not none %}{{ figure({"monthly": none, "oneOff": none, "note": none}, total) }} <span class="muted">with everything under it</span>{% if own %}; own: {% endif %}{% endif %}
