@@ -286,8 +286,9 @@
   });
 
   // For page scripts that insert forms (the timeline builder's overlay, ADR-0075).
-  // For the Timeline tab's script (ADR-0075): wire inserted forms; the stored scenario.
-  window.WebApp = { wire, scenario: stored };
+  // For the Timeline tab's script (ADR-0075): wire inserted forms; the stored scenario;
+  // show the page again (it posts the view state).
+  window.WebApp = { wire, scenario: stored, reload: () => show(location.pathname + location.search) };
 
   window.addEventListener("popstate", () => go(location.href, false));
 

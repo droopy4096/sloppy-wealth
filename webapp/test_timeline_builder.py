@@ -218,6 +218,20 @@ class Page(unittest.TestCase):
                                                 "view": json.dumps({"open": {"pay": True}})})
         self.assertFalse(row(opened.data.decode(), "bonus").group(2))  # drawn as it was left
 
+    def test_switched_off_items_take_no_column_unless_shown(self):
+        # A switched-off item keeps its row and card but gets no line, node or column
+        # (the graph stays compact); "show switched-off" draws them (a server redraw).
+        client = app.app.test_client()
+        s = scenario(SALARY, dict(BONUS, enabled=False))
+        draw = lambda view: client.post("/timeline", data={
+            "scenario": json.dumps(s), "view": json.dumps(view)}).data.decode()
+        hidden, shown = draw({"open": {"pay": True}}), draw({"open": {"pay": True}, "showOff": True})
+        self.assertIn('data-id="bonus"', hidden)                  # its card
+        self.assertNotIn('data-lane="bonus"', hidden)              # no line
+        self.assertNotIn('data-node="bonus"', hidden)
+        self.assertIn('data-lane="bonus"', shown)
+        self.assertIn('data-node="bonus"', shown)
+
     def test_pages_are_compressed(self):
         client = app.app.test_client()
         r = client.post("/timeline", data={"scenario": json.dumps(scenario(SALARY))},

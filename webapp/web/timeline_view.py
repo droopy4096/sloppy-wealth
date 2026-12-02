@@ -21,7 +21,7 @@ under, so the page hides what is collapsed without a request. No engine imports
 from decimal import Decimal, InvalidOperation
 
 
-ROW_H, MARK_H, HEAD_H, COL_W, GROUP_MIN, GAP, BOTTOM_PAD = 50, 22, 58, 20, 156, 24, 24
+ROW_H, MARK_H, HEAD_H, COL_W, GROUP_MIN, GAP, BOTTOM_PAD = 50, 22, 58, 14, 156, 24, 24
 GUTTER = 64                     # the year labels, left of the timelines
 INDENT = 14                     # px a child card is indented per level
 BRACKET_GAP = 9                 # px between bracket columns right of the cards
@@ -268,12 +268,14 @@ def picture(model, view):
     """Everything the template draws, as rows (ADR-0075 decision 11): the fully expanded
     layout, each row carrying its own pieces of every line, branch, merge, node,
     connector and bracket, each tagged with ``under``: the items it sits under. The page
-    hides a piece while any of those is collapsed, and switched-off lines unless asked,
-    so expanding, collapsing and showing switched-off lines need no request; rows close
-    up by themselves. ``view`` ({"open": {id: bool}, "showOff": bool}) only sets what is
-    hidden at first."""
+    hides a piece while any of those is collapsed, so expanding and collapsing need no
+    request; rows close up by themselves. Switched-off items keep their row and card but
+    get no line, node or column unless ``view`` asks to show them (switching is a
+    command, so the page is drawn again anyway). ``view``: {"open": {id: bool},
+    "showOff": bool}."""
+    state = {"open": _known(view.get("open"), model), "showOff": bool(view.get("showOff"))}
     every = {i: True for i in model["cards"]} | {t["id"]: True for t in model["timelines"]}
-    L = layout(model, every, hide_off=False)
+    L = layout(model, every, hide_off=not state["showOff"])
     colour = colours(model)
     col = lambda iid: colour.get(iid, TOP_COLOUR)
     cards = model["cards"]
@@ -293,6 +295,7 @@ def picture(model, view):
     lanes = {ln["id"]: ln for ln in L["lanes"] if not ln["top"]}
     top_lanes = [ln for ln in L["lanes"] if ln["top"]]
     points = {p["id"]: p for p in L["points"]}
+    depth = {c["id"]: c["depth"] for c in L["cards"]}
 
     # Rows, with a merge row where branches end (before the first row at or after it).
     plain = [r for r in L["rows"] if r["kind"] != "end"]
@@ -338,15 +341,15 @@ def picture(model, view):
         r["segs"] = segs
         if r["kind"] == "entry":
             iid, card = r["id"], cards[r["id"]]
-            p = points[iid]
+            p = points.get(iid)                     # none: switched off, not drawn
             text, tip = figure(card, False)
             closed = figure(card, True)[0] if card.get("children") else None
             set_by = "; ".join(x for x in (card.get("starts_by") and f"starts: ⚡ {card['starts_by']}",
                                            card.get("ends_by") and f"ends: ⚡ {card['ends_by']}") if x)
             r.update(card=card, under=under(iid), colour=col(iid), off=is_off(iid),
-                     node=dict(p, colour=col(iid), adds=bool(card.get("adds")),
-                               name=card.get("name")),
-                     indent=p["depth"] * INDENT, figure=text, figure_closed=closed,
+                     node=p and dict(p, colour=col(iid), adds=bool(card.get("adds")),
+                                     name=card.get("name")),
+                     indent=depth[iid] * INDENT, figure=text, figure_closed=closed,
                      figure_tip=tip,
                      title=(f"{card['name']} · {card['type']} · {text + ' · ' if text else ''}"
                             f"{card['dates']}" + (f" ({set_by})" if set_by else "")))
@@ -390,7 +393,6 @@ def picture(model, view):
         ln.update(tip=lane_tip(model, lines, t), card=t["card"],
                   type=cards.get(t["card"], {}).get("type", ""))
     tips = {ln["id"]: ln for ln in top_lanes + list(lanes.values())}
-    state = {"open": _known(view.get("open"), model), "showOff": bool(view.get("showOff"))}
     is_open = lambda iid: state["open"].get(iid, iid in tops)
     hidden = lambda ids: any(not is_open(i) for i in ids)
     return {"rows": rows, "heads": L["heads"], "graph_w": L["cards_x"], "gutter": GUTTER,

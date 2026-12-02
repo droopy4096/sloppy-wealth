@@ -109,15 +109,17 @@
     /* One row per card, year mark or merge (ADR-0075 decision 11): year label, the row's
        pieces of the timelines, the card, the bracket pieces. A hidden row takes no room. */
     #tb-root { position: relative; }
-    #tb-root [hidden], #tb-root:not(.show-off) .off-line { display: none; }
+    #tb-root [hidden] { display: none; }
+    #tb-root .off-line { opacity: .35; }
+    /* The card column takes what the page leaves (up to --card-max); a narrow card puts
+       its figure and dates on a second line. */
     .tb-row { display: grid; align-items: center;
-              grid-template-columns: var(--gutter) var(--graph)
-                                     clamp(var(--card-min), calc(100vw - var(--gutter) - var(--graph) - var(--bracket) - 4rem), var(--card-max))
-                                     var(--bracket); }
+              grid-template-columns: var(--gutter) var(--graph) minmax(11rem, var(--card-max)) var(--bracket); }
     .tb-row > svg { display: block; overflow: visible; }
     .tb-heads { align-items: start; }
     .tb-headcell { position: relative; height: 100%; }
-    .tb-c { position: relative; height: 100%; display: flex; align-items: center; }
+    .tb-c { position: relative; height: 100%; display: flex; align-items: center;
+            container-type: inline-size; min-width: 0; }
     .tb-guide-in { position: absolute; left: 0; top: 50%; border-top: 1.5px dotted; opacity: .35; }
     .tb-guide-in.hot { opacity: 1; border-top-style: solid; }
     .tb-arrows { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
@@ -141,15 +143,24 @@
                border: 1.5px solid #555; border-radius: 5px; background: #f6f6f6;
                font-size: 15.1px; overflow: hidden; white-space: nowrap; cursor: pointer; }
     .tb-head .estimate { display: block; font-size: 13px; }
-    .tb-card { position: relative; flex: 1; min-width: 0; height: 42px; line-height: 38px;
-               box-sizing: border-box; padding: 0 16px 0 30px; border: 1.5px solid #ccc; border-radius: 5px;
+    .tb-card { position: relative; flex: 1; min-width: 0; height: 42px; display: flex;
+               align-items: center; box-sizing: border-box; padding: 0 12px 0 30px;
+               border: 1.5px solid #ccc; border-radius: 5px;
                background: #fff; font-size: 15.1px; white-space: nowrap; overflow: hidden;
                text-overflow: ellipsis; cursor: pointer; }
     .tb-card:hover, .tb-head:hover, .tb-card.hot { box-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
-    .tb-card > span { margin-right: .65rem; }
+    .tb-text { display: flex; align-items: baseline; gap: .65rem; min-width: 0; overflow: hidden; }
+    .tb-text > b, .tb-meta { overflow: hidden; text-overflow: ellipsis; }
+    .tb-meta { display: flex; gap: .65rem; }
+    .tb-meta .estimate:empty { display: none; }
+    @container (max-width: 34rem) {
+      .tb-text { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.15; }
+      .tb-meta { font-size: 13px; }
+      .tb-text .tb-dates { font-size: 12px; }
+    }
     .tb-card .tb-switch { margin-right: .8rem; }
     .tb-mini .tb-switch { display: inline-flex; }
-    .tb-card b { margin-right: .65rem; font-weight: 600; }
+    .tb-card b { font-weight: 600; }
     .tb-card .tb-icon { margin-right: .9rem; vertical-align: -5px; }
     .tb-head .tb-icon { margin-right: .55rem; }
     .tb-icon { vertical-align: -3px; margin-right: .35rem; flex: none; }

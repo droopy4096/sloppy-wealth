@@ -575,9 +575,11 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    dates with ⚡), indented by depth, with brackets joining an expanded card to its
    children. A collapsed card hides what is under it and shows Σ their total. The page is
    the fully expanded picture as rows, each piece tagged with the items it sits under;
-   expanding, collapsing and showing switched-off lines hide or show pieces in the
-   browser, with no request (the view state, `wealthPlanner.tbView`, is sent by web.js
-   with every page so the server draws it the same way; pages are gzip-compressed).
+   expanding and collapsing hide or show pieces in the browser, with no request. Switched-
+   off items get no line or column unless shown (a redraw, like every command). The view
+   state (`wealthPlanner.tbView`) is sent by web.js with every page so the server draws
+   it the same way; pages are gzip-compressed. Cards take the width the page leaves (up
+   to 650px) and go to two lines when narrow.
    A click on a card, node, line or header opens an overlay with the
    card view's details, switch, edit, delete and "+ Add", and mini-cards for what it
    belongs to, its linked items and its triggers; a timeline's "(+)" opens what it adds.

@@ -1,9 +1,10 @@
 // The Timeline tab (ADR-0075 decision 11). The server draws everything, fully expanded,
 // as rows (web/timeline_view.py, templates/_timeline.html); each piece carries
 // data-under, the items it sits under. This script only:
-// - hides what sits under a collapsed card, and switched-off lines unless asked (no
-//   request: rows close up by themselves); the state is kept in the tab and web.js sends
-//   it with every page, so the server draws it the same way;
+// - hides what sits under a collapsed card (no request: rows close up by themselves);
+//   the state is kept in the tab and web.js sends it with every page, so the server
+//   draws it the same way (switching items and showing switched-off lines are drawn by
+//   the server, so the graph stays compact);
 // - draws a trigger's arrow from where its two ends are on the page;
 // - opens the overlay (a card's <template>) and brings it back after a switch made in
 //   it or a refused form; highlights on hover or focus; the timelines' tooltip at once;
@@ -32,7 +33,6 @@
       const card = b.closest(".tb-card");
       if (card) card.classList.toggle("open", o);
     });
-    root.classList.toggle("show-off", !!state.showOff);
     sessionStorage.setItem(VIEW, JSON.stringify(state));
   }
 
@@ -129,7 +129,12 @@
     const lanes = JSON.parse(root.querySelector("#tb-tips").textContent);   // lane -> [tip, type, card]
     wireDialog(main, root);
     const showOff = main.querySelector("#tb-show-off");
-    showOff.addEventListener("change", () => { state.showOff = showOff.checked; apply(root, state); });
+    // Switched-off lines take columns when shown: the server draws the page again.
+    showOff.addEventListener("change", () => {
+      state.showOff = showOff.checked;
+      sessionStorage.setItem(VIEW, JSON.stringify(state));
+      window.WebApp.reload();
+    });
     root.addEventListener("click", event => {
       if (event.target.closest("form")) return;                    // a tick: web.js sends it
       const toggle = event.target.closest("[data-toggle]");
@@ -172,7 +177,7 @@
       for (const g of svg.querySelectorAll("g.p")) {
         if (g.closest("[hidden]") || !g.getClientRects().length) continue;
         const d = Math.abs(Number(g.dataset.x) - x);
-        if (d <= 10 && (!best || d < best.d)) best = { d, lane: g.dataset.lane };
+        if (d <= 7 && (!best || d < best.d)) best = { d, lane: g.dataset.lane };   // half a column
       }
       return best && best.lane;
     };

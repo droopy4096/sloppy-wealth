@@ -31,7 +31,7 @@
 {%- endmacro %}
 
 {% macro drawing(pic) -%}
-<div id="tb-root" data-view="{{ pic.view|tojson|forceescape }}" data-tops="{{ pic.tops|join(' ') }}" class="{{ 'show-off' if pic.view.showOff }}" style="--gutter:{{ pic.gutter }}px;--graph:{{ pic.graph_w }}px;--card-min:{{ pic.card_min }}px;--card-max:{{ pic.card_max }}px;--bracket:{{ pic.bracket_w }}px">
+<div id="tb-root" data-view="{{ pic.view|tojson|forceescape }}" data-tops="{{ pic.tops|join(' ') }}" style="--gutter:{{ pic.gutter }}px;--graph:{{ pic.graph_w }}px;--card-min:{{ pic.card_min }}px;--card-max:{{ pic.card_max }}px;--bracket:{{ pic.bracket_w }}px">
 {# Headers: the Scenario card and each person card (decision 3). #}
 <div class="tb-row tb-heads" style="height:{{ pic.head_h }}px"><span></span><div class="tb-headcell">
 {% for h in pic.heads %}
@@ -48,7 +48,7 @@
   <svg class="tb-g" width="{{ pic.graph_w }}" height="{{ r.h }}">
     {% if r.kind in ("mark", "band", "end") %}<line x1="0" x2="{{ pic.graph_w }}" y1="{{ r.h / 2 }}" y2="{{ r.h / 2 }}" class="tb-mark{% if r.kind == 'band' %} band{% endif %}"/>{% endif %}
     {%- for s in r.segs %}<g class="p{% if s.off %} off-line{% endif %}" stroke="{{ s.colour }}" data-lane="{{ s.id }}" data-x="{{ s.x }}"{{ under(s.under) }}><path d="{{ s.d }}"/>{% if s.anchor %}<circle cx="{{ s.anchor[0] }}" cy="{{ s.anchor[1] }}" r="0" data-end-of="{{ s.id }}"/>{% endif %}</g>{% endfor %}
-    {% if r.kind == "entry" %}{% set p = r.node %}
+    {% if r.kind == "entry" and r.node %}{% set p = r.node %}
     <g class="{{ 'off-line' if r.off }}">
     <line x1="{{ p.x + 6 }}" x2="{{ pic.graph_w }}" y1="{{ r.h / 2 }}" y2="{{ r.h / 2 }}" class="tb-guide" data-id="{{ r.id }}" stroke="{{ r.colour }}"/>
     {% set cy = r.h / 2 %}
@@ -62,13 +62,14 @@
     {% endif %}
   </svg>
   <div class="tb-c">{% if r.kind == "entry" %}{% set c = r.card %}{% set open = pic.is_open(r.id) %}
-    <span class="tb-guide tb-guide-in{{ ' off-line' if r.off }}" data-id="{{ r.id }}" style="width:{{ r.indent }}px;border-color:{{ r.colour }}"></span>
+    {% if r.node %}<span class="tb-guide tb-guide-in{{ ' off-line' if r.off }}" data-id="{{ r.id }}" style="width:{{ r.indent }}px;border-color:{{ r.colour }}"></span>{% endif %}
     <div class="tb-card{% if c.off %} off{% endif %}{% if open %} open{% endif %}" data-id="{{ r.id }}" tabindex="0" title="{{ r.title }}" style="margin-left:{{ r.indent }}px;border-color:{{ r.colour }}">
       {% if c.children %}{{ expander("tb-grip", r.id, open, c.name, "what belongs to it", r.colour) }}{% else %}<span class="tb-grip" style="background:{{ r.colour }}"></span>{% endif %}
-      {{ tick(r.id, c.off, c.name) }}{{ icon(c.type, 23) }}<b>{{ c.name }}</b>
-      <span class="estimate tb-fig-open" title="{{ r.figure_tip }}">{{ r.figure }}</span>
-      {% if r.figure_closed %}<span class="estimate tb-fig-closed" title="the item and everything under it, per month (estimate)">{{ r.figure_closed }}</span>{% endif %}
-      <span class="muted tb-dates">{{ c.dates }}</span>
+      {{ tick(r.id, c.off, c.name) }}{{ icon(c.type, 23) }}
+      <span class="tb-text"><b>{{ c.name }}</b><span class="tb-meta">
+        <span class="estimate tb-fig-open" title="{{ r.figure_tip }}">{{ r.figure }}</span>
+        {%- if r.figure_closed %}<span class="estimate tb-fig-closed" title="the item and everything under it, per month (estimate)">{{ r.figure_closed }}</span>{% endif %}
+        <span class="muted tb-dates">{{ c.dates }}</span></span></span>
     </div>{% endif %}
   </div>
   <svg class="tb-b" width="{{ pic.bracket_w }}" height="{{ r.h }}">{% for b in r.brackets or [] %}<g{{ under(b.under) }}><path d="{{ b.d }}" stroke="{{ b.colour }}" class="tb-family" fill="none"/>{% if b.dot is not none %}<circle cx="2" cy="{{ b.dot }}" r="3" fill="{{ b.colour }}"/>{% endif %}</g>{% endfor %}</svg>

@@ -24,8 +24,9 @@ compact card, full details and editing in an overlay.
    belongs to (its host, else its person for a person's own types, else the household)
    and merges back after its last month, or after the last one-off drawn on it (e.g. a
    sale); one-off items are diamonds on their parent's line. A branch takes the first
-   free column right of its parent's in the fully expanded picture, so lines and cards
-   never overlap (columns stay reserved when cards are collapsed). Each item
+   free column (14px) right of its parent's in the fully expanded picture, so lines and
+   cards never overlap (columns stay reserved when cards are collapsed; switched-off
+   items get none). Each item
    timeline has its own colour (24-colour palette, in tree order); main and persons are
    grey.
 4. **Cards.** One line per item in a column right of the timelines, on its node's row,
@@ -33,7 +34,8 @@ compact card, full details and editing in an overlay.
    in line. A card shows its left edge in its timeline's colour (the expand / collapse
    handle, ▸ / ▾, when it has children), the on/off tick, the item type's icon, the name,
    the card view's monthly estimate and the dates ("⚡" on a date a trigger sets).
-   Width follows the page (430–650px). An expanded card and its shown children are tied
+   Width follows the page (up to 650px); a narrow card puts its figure and dates on a
+   second line under the name. An expanded card and its shown children are tied
    together by a bracket right of the cards; overlapping brackets get their own columns.
 5. **Collapse.** A collapsed card hides everything under it and shows "Σ", the monthly
    total of the item and the items under it that are on. Main and person timelines start
@@ -51,9 +53,10 @@ compact card, full details and editing in an overlay.
 8. **Triggers.** "⚡" on the dates they set; a trigger's arrow is shown while one of its
    two cards is hovered, focused or open: from the event's node (or its end, when it
    fires on it) to the start or end it sets, an end being where the branch merges back.
-9. **On/off.** The tick on a card or mini-card switches the item at once. A switched-off
-   item keeps its card but loses its line, node and column, unless "Show switched-off
-   items on the timelines" is ticked.
+9. **On/off.** The tick on a card or mini-card switches the item (a command: the page is
+   drawn again). A switched-off item keeps its card but gets no line, node or column, so
+   the graph stays compact, unless "Show switched-off items on the timelines" is ticked
+   (which draws the page again).
 10. **Hover.** Hovering or focusing a card or node highlights both and the connector
     between them; hovering a line shows a tooltip at once (item, type, dates, what it
     belongs to, with its icon). Cards, headers and "(+)" take keyboard focus.
@@ -63,10 +66,11 @@ compact card, full details and editing in an overlay.
     expanded picture as rows (`web/timeline_view.py`, `templates/_timeline.html`; the
     icons are the original SVG files in `web/static/icons/`, mapped to item types in
     `web/icons.py`): each row carries its own pieces of every line, branch, merge, node,
-    connector and bracket, tagged with the items they sit under. Expanding, collapsing
-    and showing switched-off lines only hide or show tagged pieces, so a hidden row takes
-    no room and needs no request; the view state is kept in the tab and sent with every
-    page, so the server draws it the same way. `web/static/tb_page.js` hides and shows,
+    connector and bracket, tagged with the items they sit under. Expanding and collapsing
+    only hide or show tagged pieces, so a hidden row takes no room and needs no request;
+    the server draws again only after a command (add, edit, delete, switch) or when
+    switched-off lines are shown or hidden. The view state is kept in the tab and sent
+    with every page, so the server draws it the same way. `web/static/tb_page.js` hides and shows,
     draws a trigger's arrow from where its ends are on the page, finds the line under
     the pointer, and runs the overlay. Pages are gzip-compressed (the rows repeat a lot).
 
