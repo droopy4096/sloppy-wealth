@@ -220,6 +220,8 @@ class Page(unittest.TestCase):
         # An item that lasts: at its start; at its end only if it ends in the horizon.
         pay = template(html, "tb-detail-pay")
         self.assertIn(">triggers at its start…<", pay)
+        self.assertIn(">triggered by…<", pay)                     # "+ Add": it is the target
+        self.assertIn(">triggers…<", template(html, "tb-add-pay"))   # its "(+)": the event
         self.assertNotIn(">triggers at its end…<", pay)
 
     def test_trigger_mini_cards_open_the_other_end(self):

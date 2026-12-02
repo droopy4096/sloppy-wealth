@@ -39,7 +39,10 @@
 {% set shown = addable(kinds, ctx) %}
 {% if shown %}
 <p class="adders"><span class="muted">{{ label }}</span>
-  {% for kind in shown %}<button type="button" class="add-kind" data-kind="{{ kind }}" data-fixed="{{ fixed_for(kind, ctx)|tojson|forceescape }}" title="{{ legends.get(kind, kind) }}">{{ kind }}</button>{% endfor %}
+  {% for kind in shown %}{% set fixed = fixed_for(kind, ctx) %}
+  {#- A trigger is named by its direction: the card sets it off, or it sets the card's date. #}
+  {%- set text = ("triggers…" if "event" in fixed else "triggered by…" if "target" in fixed else kind) if kind == "trigger" else kind %}
+  <button type="button" class="add-kind" data-kind="{{ kind }}" data-fixed="{{ fixed|tojson|forceescape }}" title="{{ legends.get(kind, kind) }}">{{ text }}</button>{% endfor %}
 </p>
 {% endif %}
 {%- endmacro %}
