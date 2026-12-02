@@ -60,6 +60,14 @@ The owner's request (2026-12-01):
    parent's card is **expanded**; while the parent is collapsed, its children's
    branches are folded into the parent's timeline, which stands in for them.
 
+4. **Cards in a column to the right; one line each (Q-52d, owner 2026-12-01).** The
+   timelines stay narrow on the left; the cards form one column to their right, each on
+   the row of its node, joined to it by a faint guide line. A compact card is one line:
+   the on/off tick (ADR-0064), an expand toggle (▸ / ▾) when the item has children, the
+   name, the estimated monthly figure (ADR-0070 decision 6 and amendments) and the dates
+   (e.g. "2025 → 2037", "from 2025", or the month of a one-off). Clicking the card opens
+   the overlay.
+
 Further decisions are added as the rest of Q-52 is answered.
 
 ## Alternatives considered
