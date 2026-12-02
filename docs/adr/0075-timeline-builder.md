@@ -29,7 +29,12 @@ The owner's request (2026-12-01):
   and editing it, open in an **overlay pop-up** within the page.
 
 ## Decision
-To be completed as the questions in Q-52 are answered.
+1. **An elastic time axis (Q-52a, owner 2026-12-01).** Time runs down the page in order,
+   with a mark every 5 years. A year stretches to hold the nodes and cards that fall in
+   it; a year with nothing in it shrinks to a small minimum height. Distances are not to
+   scale. Timelines and cards never overlap one another.
+
+Further decisions are added as the rest of Q-52 is answered.
 
 ## Alternatives considered
 To be completed.
