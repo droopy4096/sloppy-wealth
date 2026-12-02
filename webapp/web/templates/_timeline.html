@@ -27,10 +27,13 @@
 {%- endmacro %}
 
 {# A "(+)" on a line: at a branch's start (what the item adds; a trigger fired by its
-   start) or at its end (a trigger fired by its end), decision 6. #}
-{% macro plus(x, y, id, name, at) -%}
-{% set what = "add to " ~ name if at == "start" else "add a trigger at the end of " ~ name %}
-<g class="tb-plus-node" data-add="{{ id }}" data-at="{{ at }}" role="button" tabindex="0" aria-label="{{ what }}"><title>{{ what }}</title><circle cx="{{ x }}" cy="{{ y }}" r="6.6"/><path d="M{{ x - 3.6 }},{{ y }} H{{ x + 3.6 }} M{{ x }},{{ y - 3.6 }} V{{ y + 3.6 }}"/></g>
+   start), at its end (a trigger fired by its end), or inside a one-off's diamond
+   ("point": a trigger fired on its date), decision 6. #}
+{% macro plus(x, y, id, name, at, r=6.6) -%}
+{% set what = {"start": "add to " ~ name, "end": "add a trigger at the end of " ~ name,
+               "point": "add a trigger at " ~ name}[at] %}
+{% set a = r * 0.55 %}
+<g class="tb-plus-node" data-add="{{ id }}" data-at="{{ at }}" role="button" tabindex="0" aria-label="{{ what }}"><title>{{ what }}</title><circle cx="{{ x }}" cy="{{ y }}" r="{{ r }}"/><path d="M{{ x - a }},{{ y }} H{{ x + a }} M{{ x }},{{ y - a }} V{{ y + a }}"/></g>
 {%- endmacro %}
 
 {% macro under(ids) -%}
@@ -63,7 +66,9 @@
     <circle cx="{{ p.x }}" cy="{{ cy }}" r="5" class="tb-node" data-id="{{ r.id }}" data-node="{{ r.id }}" stroke="{{ r.colour }}" fill="{{ r.colour }}"/>
     {% if p.adds %}{{ plus(p.x, cy + 16, r.id, p.name, "start") }}{% endif %}
     {% else %}
-    <path d="M{{ p.x }},{{ cy - 6 }} L{{ p.x + 6 }},{{ cy }} L{{ p.x }},{{ cy + 6 }} L{{ p.x - 6 }},{{ cy }} Z" class="tb-node" data-id="{{ r.id }}" data-node="{{ r.id }}" stroke="{{ r.colour }}" fill="#fff"/>
+    {% set d = 10 if p.fires else 6 %}
+    <path d="M{{ p.x }},{{ cy - d }} L{{ p.x + d }},{{ cy }} L{{ p.x }},{{ cy + d }} L{{ p.x - d }},{{ cy }} Z" class="tb-node" data-id="{{ r.id }}" data-node="{{ r.id }}" stroke="{{ r.colour }}" fill="#fff"/>
+    {% if p.fires %}{{ plus(p.x, cy, r.id, p.name, "point", 5.2) }}{% endif %}
     {% endif %}
     </g>
     {% endif %}

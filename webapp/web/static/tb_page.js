@@ -80,14 +80,15 @@
   }
 
   // The overlay (decision 7): a card's full contents in a modal dialog, bordered in its
-  // timeline's colour; "add:<id>" / "end:<id>" is what a "(+)" at that timeline's start
-  // (or header) / end adds (decision 6).
-  const panel = el => (el.dataset.at === "end" ? "end:" : "add:") + el.dataset.add;
+  // timeline's colour; "add:<id>" / "end:<id>" / "at:<id>" is what a "(+)" at a
+  // timeline's start (or header) / end / inside a one-off's diamond adds (decision 6).
+  const PANEL = { start: "add", end: "end", point: "at" };
+  const panel = el => `${PANEL[el.dataset.at] || "add"}:${el.dataset.add}`;
   function openDialog(main, id) {
     const dialog = main.querySelector("#tb-dialog");
-    const adding = id.startsWith("add:") || id.startsWith("end:");
+    const adding = /^(add|end|at):/.exec(id);
     const template = main.querySelector(adding
-      ? `#tb-${id.slice(0, 3)}-${CSS.escape(id.slice(4))}` : `#tb-detail-${CSS.escape(id)}`);
+      ? `#tb-${adding[1]}-${CSS.escape(id.slice(adding[0].length))}` : `#tb-detail-${CSS.escape(id)}`);
     if (!dialog || !template) return;
     const body = dialog.querySelector(".tb-dialog-body");
     body.replaceChildren(template.content.cloneNode(true));

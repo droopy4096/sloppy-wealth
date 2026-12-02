@@ -80,7 +80,11 @@
 {% macro add_panel(card, at="start") -%}
 <div class="tb-add">
   <span class="card-icons"><button type="button" class="icon tb-close" title="close" aria-label="close">&#10005;</button></span>
-  {% if at == "end" %}
+  {% if at == "point" %}
+  <h3>{{ icon(card.type) }} At {{ card.name }}</h3>
+  {{ card_adders(card, "Add:", "Nothing can be added here yet.", "start", ["trigger"]) }}
+  <p class="muted">A trigger added here fires on {{ card.name }}'s date: choose what starts or ends then.</p>
+  {% elif at == "end" %}
   <h3>{{ icon(card.type) }} At the end of {{ card.name }}</h3>
   {{ card_adders(card, "Add:", "Nothing can be added here yet.", "end", ["trigger"]) }}
   <p class="muted">A trigger added here fires when {{ card.name }} ends: choose what starts or ends then.</p>
@@ -103,10 +107,12 @@ gives the exact amounts.
 {{ sprite(tb_model.cards.values()|map(attribute="type")|list + ["trigger"]) }}
 <p class="tb-options"><label title="switched-off items always keep their card; this also draws their timelines, greyed"><input type="checkbox" id="tb-show-off"{% if pic.view.showOff %} checked{% endif %}> Show switched-off items on the timelines</label></p>
 <div class="tb-scroll">{{ drawing(pic) }}</div>
+{% set one_offs = tb_model.nodes|map(attribute="id")|list %}
 {% for card in tb_model.cards.values() %}
 {% set colour = pic.colour.get(card.id, "#555") %}
 <template id="tb-detail-{{ card.id }}" data-colour="{{ colour }}">{{ detail(card) }}</template>
 {% if card.adds %}<template id="tb-add-{{ card.id }}" data-colour="{{ colour }}">{{ add_panel(card) }}</template>{% endif %}
+{% if card.fires and card.id in one_offs %}<template id="tb-at-{{ card.id }}" data-colour="{{ colour }}">{{ add_panel(card, "point") }}</template>{% endif %}
 {% if "trigger" in (card.adds or []) %}<template id="tb-end-{{ card.id }}" data-colour="{{ colour }}">{{ add_panel(card, "end") }}</template>{% endif %}
 {% endfor %}
 <dialog id="tb-dialog"><div class="tb-dialog-body"></div></dialog>

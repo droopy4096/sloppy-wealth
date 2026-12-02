@@ -207,6 +207,14 @@ class Page(unittest.TestCase):
         html = client.post("/timeline", data={"scenario": json.dumps(scenario(SALARY))}).data.decode()
         self.assertNotIn('data-at="end"', html)
 
+    def test_a_one_off_that_fires_has_its_plus_in_its_diamond(self):
+        client = app.app.test_client()
+        html = client.post("/timeline", data={"scenario": json.dumps(scenario(SALARY, RETIRE))}).data.decode()
+        self.assertIn('data-add="ret" data-at="point"', html)
+        at = template(html, "tb-at-ret")
+        self.assertIn("At Retirement", at)
+        self.assertIn('data-kind="trigger" data-fixed="{&#34;event&#34;: &#34;ret&#34;, &#34;on&#34;: &#34;start&#34;}"', at)
+
     def test_trigger_mini_cards_open_the_other_end(self):
         client = app.app.test_client()
         s = scenario(SALARY, RETIRE, ENDS)

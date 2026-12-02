@@ -28,7 +28,8 @@ triggers resolved) and the cards with their estimates (ADR-0070, ``cards.cards``
             "fact": str,                   # the Scenario and person cards' facts
             "starts_by", "ends_by": trigger name | None,
             "parent": card id of what it belongs to | None,   # "scenario" for main
-            "children": [ids, in order of start], "adds": [item types its "(+)" adds]}
+            "children": [ids, in order of start], "adds": [item types its "(+)" adds],
+            "fires": bool}                 # it has a date, so it can fire a trigger
 
 A **parent** is the item's host (a mortgage's property, an associated item's parent, a
 contribution's account, ...); without one, a person's own item (income, pension,
@@ -146,7 +147,8 @@ def model(scenario):
                 "starts_by": set_by.get(f"{iid}:start"),
                 "ends_by": set_by.get(f"{iid}:end"), "children": kids,
                 "parent": SCENARIO if parents[iid] == MAIN else parents[iid],
-                "adds": list(schema.CARD_ADDS.get(item["type"], []))}
+                "adds": list(schema.CARD_ADDS.get(item["type"], [])),
+                "fires": item["type"] in START_FIELD}
 
     cards = {iid: card(iid, by_id[iid]) for iid in parents}
     main_adds = list(head_adds.get("scenario", [])) + HOUSEHOLD_ADDS

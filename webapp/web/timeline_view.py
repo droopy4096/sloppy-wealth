@@ -386,6 +386,7 @@ def picture(model, view):
                                            card.get("ends_by") and f"ends: ⚡ {card['ends_by']}") if x)
             r.update(card=card, under=under(iid), colour=col(iid), off=is_off(iid),
                      node=p and dict(p, colour=col(iid), adds=bool(card.get("adds")),
+                                     fires=bool(card.get("fires")),
                                      name=card.get("name")),
                      indent=depth[iid] * INDENT, figure=text, figure_closed=closed,
                      figure_tip=tip,
