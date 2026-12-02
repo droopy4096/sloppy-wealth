@@ -87,6 +87,13 @@ The owner's request (2026-12-01):
    Save updates the page and closes the dialog; Esc, ✕ or a click outside cancels; a
    refused form stays open with what was typed and the reasons (ADR-0070 amendment).
 
+7. **Triggers: ⚡ on the card, the arrow on focus (Q-52g, owner 2026-12-01).** A date
+   set by a trigger (ADR-0065) carries "⚡" on the card (e.g. "2025 → ⚡2037"), with the
+   trigger in its tooltip. The dashed amber arrow from the event's node to the start or
+   end it sets (as on the Timeline tab) is drawn only while one of the two cards is
+   hovered or open in the overlay, so a retirement that ends many items does not draw a
+   bundle of arrows.
+
 Further decisions are added as the rest of Q-52 is answered.
 
 ## Alternatives considered
