@@ -161,7 +161,8 @@ Owner's requests after the first review:
   current one (a trigger's mini-card opens the item at its other end).
 - **Each timeline has a tooltip** (owner's request): its item, type, dates and what it
   belongs to; for the main and person timelines, whose they are. A plain browser
-  tooltip, without the icon (kept simple), on a 12px invisible stroke for easy hovering.
+  tooltip, without the icon (kept simple), on an invisible stroke as wide as a column
+  (20px; owner's follow-up), so neighbouring lines' hover areas meet without gaps.
 - **Fix: order within a month** (owner's report: items starting at retirement looked as
   if they came before it). Within one month, one-off events come first, then the starts
   of lines, then one-offs on a line that starts that month (e.g. a cost at a purchase);

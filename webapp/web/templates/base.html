@@ -108,7 +108,9 @@
     .tb-mark.band { stroke: #c9c9c9; stroke-dasharray: 4 3; }
     .tb-year { font-size: 11px; fill: #888; }
     .tb-lane { stroke-width: 2.5; }
-    .tb-hit { stroke: transparent; stroke-width: 12; fill: none; pointer-events: stroke; }
+    /* As wide as a column (tb_layout.js colW), so the hover areas of neighbouring lines
+       meet without gaps: no precise aim needed for a tooltip. */
+    .tb-hit { stroke: transparent; stroke-width: 20; fill: none; pointer-events: stroke; }
     .tb-lane.off, .tb-node.off { opacity: .35; }
     .tb-guide { stroke-opacity: .35; stroke-dasharray: 1 3; }
     .tb-guide.hot { stroke-opacity: 1; stroke-dasharray: none; stroke-width: 2.5; }
