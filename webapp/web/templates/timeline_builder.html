@@ -1,16 +1,68 @@
 {% extends "base.html" %}
-{% from "_items.html" import form_templates with context %}
+{% from "_items.html" import details, figure, switch, delete, edit, chart, adders, off_note,
+   own_figure, settings_form, form_templates with context %}
 {# The builder on the timeline (ADR-0075): the API's model is drawn by tb_page.js
-   (positions from tb_layout.js): timelines on the left, one-line cards on the right. #}
+   (positions from tb_layout.js): timelines on the left, one-line cards on the right.
+   Each card's full contents are a <template> that the overlay (decision 6) shows; they
+   reuse the card view's building blocks, so editing works as there. #}
 {% block title %}Builder (timeline){% endblock %}
+
+{% macro linked(card) -%}
+{% set kids = [] %}{% for k in card.children %}{% if k in tb_model.cards %}{% set _ = kids.append(tb_model.cards[k]) %}{% endif %}{% endfor %}
+{% set trig = tb_model.triggers|selectattr("target", "equalto", card.id)|list
+              + tb_model.triggers|selectattr("event", "equalto", card.id)|list %}
+{% if kids or trig %}
+<p class="muted tb-linked">
+  {% if kids %}Linked: {% for k in kids %}{{ k.name }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+  {% if trig %}{% if kids %}<br>{% endif %}Triggers: {% for t in trig %}&#9889; {{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+</p>
+{% endif %}
+{%- endmacro %}
+
+{% macro detail(card) -%}
+{% set item = by_id.get(card.id) %}
+{% set total = tb_total(card.id) %}
+<details class="card tb-detail{% if card.off %} off{% endif %}" open id="item-{{ card.id }}">
+  <summary>
+    <span class="card-icons">{% if item %}{{ chart(item) }}{{ edit(item) }}{{ delete(item) }}{% endif %}<button type="button" class="icon tb-close" title="close" aria-label="close">&#10005;</button></span>
+    {% if item and card.type != "person" %}{{ switch(item) }}{% endif %}<b>{{ card.name }}</b>{{ off_note(card.id) }}
+    <span class="muted">&middot; {{ "settings" if card.type == "scenario" else card.type }}{% if card.dates %} &middot; {{ card.dates }}{% endif %}</span><br>
+    {% set e = layout.estimates.get(card.id) %}
+    {% set own = e and (e.monthly is not none or e.oneOff is not none or e.later or e.note) %}
+    {% if card.children and total is not none %}{{ figure({"monthly": none, "oneOff": none, "note": none}, total) }} <span class="muted">with everything under it</span>{% if own %}; own: {% endif %}{% endif %}
+    {% if own and card.type not in ("scenario", "person") %}{{ own_figure(card.id) }}{% endif %}
+    {% if card.fact %}<br><span class="muted">{{ card.fact }}</span>{% endif %}
+  </summary>
+  {% if card.type == "scenario" %}
+{{ settings_form() }}
+  {% elif item %}
+  <p class="own">{{ details(item) }}</p>
+  {% endif %}
+  {{ linked(card) }}
+  {% if card.type == "scenario" %}
+  {{ adders(card.adds, {}) }}
+  {% elif card.type == "person" %}
+  {{ adders(card.adds, {"owner": card.id}) }}
+  {% else %}
+  {{ adders(card.adds, {"card": card.id, "type": card.type}) }}
+  {% endif %}
+</details>
+{%- endmacro %}
+
 {% block content %}
 <h1>Scenario builder: timeline</h1>
 <p class="muted">Time runs down; a mark every 5 years. Each item that lasts branches off the
-timeline it belongs to; one-off items are diamonds. Figures per month are estimates for
-{{ layout.base }} (greyed); the run gives the exact amounts.
+timeline it belongs to; one-off items are diamonds. Click a card for its details, to edit
+it or add to it. Figures per month are estimates for {{ layout.base }} (greyed); the run
+gives the exact amounts.
 &middot; <a href="{{ url_for('web.builder') }}">cards</a> &middot; <a href="{{ url_for('web.flat') }}">flat list</a></p>
 {% if tb_model %}
 <div class="tb-scroll"><div id="tb-root"></div></div>
 <script type="application/json" id="tb-model">{{ tb_model|state_json }}</script>
+{% for card in tb_model.cards.values() %}
+<template id="tb-detail-{{ card.id }}">{{ detail(card) }}</template>
+{% endfor %}
+<dialog id="tb-dialog"><div class="tb-dialog-body"></div></dialog>
 {% endif %}
+{{ form_templates() }}
 {% endblock %}

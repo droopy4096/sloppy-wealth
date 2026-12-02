@@ -162,8 +162,13 @@ def _timeline_model(scenario):
     answer = client.call("/view/timeline-builder", {"scenario": scenario}, convert=False)
     if not answer.get("ok"):
         return {"tb_model": None, "tb_error": answer["messages"][0]}
-    return {"tb_model": {k: v for k, v in answer.items()
-                         if k not in ("ok", "messages", "schemaVersion")}, "tb_error": None}
+    model = {k: v for k, v in answer.items() if k not in ("ok", "messages", "schemaVersion")}
+
+    def tb_total(card_id):
+        """A card's total (the item and everything under it) as a Decimal, or None."""
+        value = model["cards"].get(card_id, {}).get("total")
+        return Decimal(value) if value is not None else None
+    return {"tb_model": model, "tb_error": None, "tb_total": tb_total}
 
 
 def _builder_context(scenario, view):

@@ -111,6 +111,25 @@ class Page(unittest.TestCase):
         self.assertIn('href="/timeline-builder"', html)
         self.assertIn("tb_layout.js", html)
 
+    def test_overlay_contents(self):
+        client = app.app.test_client()
+        s = scenario(SALARY, BONUS, HOUSE, TAX)
+        html = client.post("/timeline-builder", data={"scenario": json.dumps(s)}).data.decode()
+        self.assertIn('<dialog id="tb-dialog">', html)
+        for cid in ("scenario", "alex", "sam", "pay", "bonus", "h", "ptax"):
+            self.assertIn(f'<template id="tb-detail-{cid}">', html)
+        detail = html.split('<template id="tb-detail-pay">')[1].split("</template>")[0]
+        # Decision 6: details, switch, edit, delete and what it adds, as in the card view.
+        self.assertIn('data-edit="pay"', detail)
+        self.assertIn("/items/pay/delete", detail)
+        self.assertIn("/items/pay/toggle", detail)
+        self.assertIn('data-kind="associatedIncome"', detail)
+        self.assertIn("Linked: Bonus", detail)
+        self.assertIn('<template id="form-income">', html)
+        head = html.split('<template id="tb-detail-scenario">')[1].split("</template>")[0]
+        self.assertIn('id="settings"', head)
+        self.assertIn('data-kind="property"', head)
+
     def test_actions_from_the_page_come_back_to_it(self):
         client = app.app.test_client()
         r = client.post("/items/pay/toggle", data={"scenario": json.dumps(scenario(SALARY))},

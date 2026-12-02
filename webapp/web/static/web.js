@@ -280,6 +280,9 @@
     go(a.href, true);
   });
 
+  // For page scripts that insert forms (the timeline builder's overlay, ADR-0075).
+  window.WebApp = { wire };
+
   window.addEventListener("popstate", () => go(location.href, false));
 
   window.addEventListener("beforeunload", event => {

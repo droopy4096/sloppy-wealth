@@ -127,6 +127,14 @@
     .tb-toggle { display: inline-block; width: .8rem; color: #555; cursor: pointer; }
     .tb-head .tb-toggle { margin-right: .2rem; }
     .tb-dates { font-size: 12px; }
+    #tb-dialog { width: min(52rem, 92vw); max-height: 85vh; padding: 0; border: 1px solid #999;
+                 border-radius: 6px; }
+    #tb-dialog::backdrop { background: rgba(0, 0, 0, .35); }
+    .tb-dialog-body { padding: .6rem .8rem; }
+    .tb-dialog-body details.card { border: none; padding: 0; width: auto; max-width: none; }
+    .tb-dialog-body summary { list-style: none; cursor: default; outline: none; }
+    .tb-dialog-body summary::-webkit-details-marker { display: none; }
+    button.icon.tb-close { background: #f1f1f1; color: #444; border: 1px solid #bbb; }
   </style>
 </head>
 <body>

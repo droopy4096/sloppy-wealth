@@ -135,19 +135,66 @@
     try { sessionStorage.setItem(OPEN, JSON.stringify(state)); } catch (e) { /* private mode */ }
   }
 
+  // The overlay (decision 6): a card's full contents (its <template>, rendered by the
+  // server with the card view's building blocks) in a modal dialog. Saving a form
+  // replaces the page (and the dialog with it); a refused form comes back with the
+  // dialog reopened, so web.js can put back what was typed (ADR-0070 amendment).
+  const DIALOG = "wealthPlanner.tbDialog";
+
+  function openDialog(main, id) {
+    const dialog = main.querySelector("#tb-dialog");
+    const template = main.querySelector(`#tb-detail-${CSS.escape(id)}`);
+    if (!dialog || !template) return;
+    const body = dialog.querySelector(".tb-dialog-body");
+    body.textContent = "";
+    body.appendChild(template.content.cloneNode(true));
+    try { sessionStorage.setItem(DIALOG, id); } catch (e) { /* private mode */ }
+    if (!dialog.open) dialog.showModal();
+    if (window.WebApp) window.WebApp.wire();
+  }
+
+  function closeDialog(dialog) {
+    if (dialog.open) dialog.close();
+  }
+
+  function wireDialog(main) {
+    const dialog = main.querySelector("#tb-dialog");
+    if (!dialog) return;
+    dialog.addEventListener("close", () => {
+      dialog.querySelector(".tb-dialog-body").textContent = "";
+      try { sessionStorage.removeItem(DIALOG); } catch (e) { /* private mode */ }
+    });
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) { closeDialog(dialog); return; }   // the backdrop
+      if (event.target.closest(".tb-close")) { closeDialog(dialog); return; }
+      // The title line is not a switch here: the card stays open.
+      const summary = event.target.closest("summary");
+      if (summary && !event.target.closest("button, a, input, form")) event.preventDefault();
+    });
+  }
+
   function mount(main) {
     const data = main && main.querySelector("#tb-model");
     const root = main && main.querySelector("#tb-root");
     if (!data || !root) return;
     const model = JSON.parse(data.textContent);
     draw(root, model);
+    wireDialog(main);
     root.addEventListener("click", event => {
       const t = event.target.closest("[data-toggle]");
-      if (!t || !t.dataset.toggle) return;
-      event.stopPropagation();
-      toggle(t.dataset.toggle, model);
-      draw(root, model);
+      if (t && t.dataset.toggle) {
+        event.stopPropagation();
+        toggle(t.dataset.toggle, model);
+        draw(root, model);
+        return;
+      }
+      const card = event.target.closest(".tb-card, .tb-head");
+      if (card) openDialog(main, card.dataset.id);
     });
+    let last = null;
+    try { last = sessionStorage.getItem(DIALOG); } catch (e) { /* private mode */ }
+    if (last && main.hasAttribute("data-refused")) openDialog(main, last);
+    else try { sessionStorage.removeItem(DIALOG); } catch (e) { /* private mode */ }
   }
 
   window.TimelineBuilder = { mount, draw, OPEN };
