@@ -291,9 +291,25 @@
       const svg = typeIcon(document.createDocumentFragment(), info.type);
       if (svg) title.before(svg);
     }
+    if (root && root._tb) miniCards(body, root._tb);
     if (!dialog.open) dialog.showModal();
     if (window.WebApp) window.WebApp.wire();
     if (root && !id.startsWith("add:")) showArrows(root, id);
+  }
+
+  // Linked items in the overlay as mini-cards: icon, name, figure, the card's colour.
+  function miniCards(body, tb) {
+    body.querySelectorAll(".tb-mini").forEach(mini => {
+      const id = mini.dataset.open;
+      const card = tb.model.cards[id];
+      if (!mini.classList.contains("trigger") && card) {
+        const f = figure(card, true);
+        if (f.text) el("span", { class: "estimate", text: f.text }, mini);
+      }
+      if (id) mini.style.borderColor = tb.colorOf(id);
+      const svg = typeIcon(document.createDocumentFragment(), mini.dataset.type || (card && card.type));
+      if (svg) mini.prepend(svg);
+    });
   }
 
   function closeDialog(dialog) {
@@ -312,6 +328,8 @@
     dialog.addEventListener("click", event => {
       if (event.target === dialog) { closeDialog(dialog); return; }   // the backdrop
       if (event.target.closest(".tb-close")) { closeDialog(dialog); return; }
+      const mini = event.target.closest(".tb-mini[data-open]");
+      if (mini) { openDialog(main, mini.dataset.open); return; }   // replaces this one
       // The title line is not a switch here: the card stays open.
       const summary = event.target.closest("summary");
       if (summary && !event.target.closest("button, a, input, form")) event.preventDefault();

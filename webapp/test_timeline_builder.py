@@ -124,7 +124,8 @@ class Page(unittest.TestCase):
         self.assertIn("/items/pay/delete", detail)
         self.assertIn("/items/pay/toggle", detail)
         self.assertIn('data-kind="associatedIncome"', detail)
-        self.assertIn("Linked: Bonus", detail)
+        # Linked items as mini-cards that open their own overlay.
+        self.assertIn('class="tb-mini" data-open="bonus"', detail)
         self.assertIn('<template id="form-income">', html)
         # Decision 6: a timeline's "(+)" lists what it adds, with the owner or parent set.
         add = html.split('<template id="tb-add-alex">')[1].split("</template>")[0]
@@ -137,6 +138,16 @@ class Page(unittest.TestCase):
         head = html.split('<template id="tb-detail-scenario">')[1].split("</template>")[0]
         self.assertIn('id="settings"', head)
         self.assertIn('data-kind="property"', head)
+
+    def test_trigger_mini_cards_open_the_other_end(self):
+        client = app.app.test_client()
+        s = scenario(SALARY, RETIRE, ENDS)
+        html = client.post("/timeline-builder", data={"scenario": json.dumps(s)}).data.decode()
+        pay = html.split('<template id="tb-detail-pay">')[1].split("</template>")[0]
+        ret = html.split('<template id="tb-detail-ret">')[1].split("</template>")[0]
+        self.assertIn('data-open="ret"', pay)
+        self.assertIn('data-type="trigger">Ends at retirement &rarr; Retirement', pay)
+        self.assertIn('data-open="pay"', ret)
 
     def test_actions_from_the_page_come_back_to_it(self):
         client = app.app.test_client()

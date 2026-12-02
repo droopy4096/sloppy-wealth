@@ -11,11 +11,16 @@
 {% set kids = [] %}{% for k in card.children %}{% if k in tb_model.cards %}{% set _ = kids.append(tb_model.cards[k]) %}{% endif %}{% endfor %}
 {% set trig = tb_model.triggers|selectattr("target", "equalto", card.id)|list
               + tb_model.triggers|selectattr("event", "equalto", card.id)|list %}
+{# Linked items as mini-cards (owner's request): tb_page.js adds each one's icon, colour
+   and figure; a click opens that card in the overlay instead of this one. A trigger's
+   mini-card opens the item at its other end. #}
 {% if kids or trig %}
-<p class="muted tb-linked">
-  {% if kids %}Linked: {% for k in kids %}{{ k.name }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
-  {% if trig %}{% if kids %}<br>{% endif %}Triggers: {% for t in trig %}&#9889; {{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
-</p>
+<div class="tb-linked">
+  {% if kids %}<p><span class="muted">Linked:</span>
+  {% for k in kids %}<button type="button" class="tb-mini" data-open="{{ k.id }}" title="open {{ k.name }}">{{ k.name }}</button>{% endfor %}</p>{% endif %}
+  {% if trig %}<p><span class="muted">Triggers:</span>
+  {% for t in trig %}{% set other = t.event if t.target == card.id else t.target %}{% set o = tb_model.cards.get(other) %}<button type="button" class="tb-mini trigger"{% if o %} data-open="{{ other }}" title="open {{ o.name }}"{% else %} disabled{% endif %} data-type="trigger">{{ t.name }}{% if o %} &rarr; {{ o.name }}{% endif %}</button>{% endfor %}</p>{% endif %}
+</div>
 {% endif %}
 {%- endmacro %}
 

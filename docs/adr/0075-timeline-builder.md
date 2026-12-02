@@ -155,6 +155,10 @@ Owner's requests after the first review:
   withdrawal, sale), money out red (expenses, associated expenses and costs, mortgage and
   its payments, improvement), accounts and limits blue, assets brown, events amber,
   people and settings grey.
+- **Linked items as mini-cards in the overlay** (owner's request): each item under the
+  card, and each trigger on it, is a small card with its icon, name and figure, bordered
+  in its timeline's colour; clicking one opens its card in the overlay in place of the
+  current one (a trigger's mini-card opens the item at its other end).
 - **Each timeline has a tooltip** (owner's request): its item, type, dates and what it
   belongs to; for the main and person timelines, whose they are. A plain browser
   tooltip, without the icon (kept simple), on a 12px invisible stroke for easy hovering.
