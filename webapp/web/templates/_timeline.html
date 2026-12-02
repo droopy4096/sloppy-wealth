@@ -54,7 +54,7 @@
     {% set cy = r.h / 2 %}
     {% if p.kind == "line" %}
     <circle cx="{{ p.x }}" cy="{{ cy }}" r="5" class="tb-node" data-id="{{ r.id }}" data-node="{{ r.id }}" stroke="{{ r.colour }}" fill="{{ r.colour }}"/>
-    {% if p.adds %}<g class="tb-plus-node" data-add="{{ r.id }}" role="button" tabindex="0" aria-label="add to {{ p.name }}"><title>add to {{ p.name }}</title><circle cx="{{ p.x }}" cy="{{ cy + 15 }}" r="5.5"/><path d="M{{ p.x - 3 }},{{ cy + 15 }} H{{ p.x + 3 }} M{{ p.x }},{{ cy + 12 }} V{{ cy + 18 }}"/></g>{% endif %}
+    {% if p.adds %}<g class="tb-plus-node" data-add="{{ r.id }}" role="button" tabindex="0" aria-label="add to {{ p.name }}"><title>add to {{ p.name }}</title><circle cx="{{ p.x }}" cy="{{ cy + 16 }}" r="6.6"/><path d="M{{ p.x - 3.6 }},{{ cy + 16 }} H{{ p.x + 3.6 }} M{{ p.x }},{{ cy + 12.4 }} V{{ cy + 19.6 }}"/></g>{% endif %}
     {% else %}
     <path d="M{{ p.x }},{{ cy - 6 }} L{{ p.x + 6 }},{{ cy }} L{{ p.x }},{{ cy + 6 }} L{{ p.x - 6 }},{{ cy }} Z" class="tb-node" data-id="{{ r.id }}" data-node="{{ r.id }}" stroke="{{ r.colour }}" fill="#fff"/>
     {% endif %}
