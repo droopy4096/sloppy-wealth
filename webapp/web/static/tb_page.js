@@ -1,0 +1,130 @@
+// The builder on the timeline (ADR-0075): draws the API's model (embedded in the page
+// as <script id="tb-model">) with the positions from tb_layout.js: an SVG of the
+// timelines on the left, one-line cards in a column on the right (decision 4).
+// web.js calls TimelineBuilder.mount(main) each time a page is shown.
+(function () {
+  "use strict";
+  const GUTTER = 64;                         // the year labels, left of the timelines
+  const OPEN = "wealthPlanner.tbOpen";       // which cards are expanded (decision 5)
+  const COLOR = { scenario: "#555", person: "#555", income: "#2a8a4a", pension: "#3a9a8a",
+    expense: "#c0392b", contribution: "#7a5cc0", withdrawal: "#a05cc0", property: "#2f6fc0",
+    vehicle: "#4a88d0", mortgage: "#e08a00", account: "#6a4fb0", retirement: "#d4a000",
+    associatedExpense: "#d0675a", associatedIncome: "#6cbf84", transfer: "#6a4fb0" };
+  const colorOf = type => COLOR[type] || "#888";
+  const SVG = "http://www.w3.org/2000/svg";
+
+  function readOpen() {
+    try { return JSON.parse(sessionStorage.getItem(OPEN) || "{}"); } catch (e) { return {}; }
+  }
+
+  function el(tag, attrs, parent, ns) {
+    const node = ns ? document.createElementNS(SVG, tag) : document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === "text") node.textContent = v; else node.setAttribute(k, v);
+    }
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  const svgEl = (tag, attrs, parent) => el(tag, attrs, parent, true);
+
+  function money(value) {
+    const n = Number(value);
+    const text = Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
+    return (n > 0 ? "+" : n < 0 ? "-" : "") + text;
+  }
+
+  // The figure a compact card shows: the total of what it hides while collapsed (Σ),
+  // else its own estimate (as the card view's figure).
+  function figure(card, collapsed) {
+    if (collapsed && card.children.length && card.total !== null)
+      return { text: `Σ ${money(card.total)}/mo`, tip: "the item and everything under it, per month (estimate)" };
+    const e = card.estimate || {};
+    if (e.monthly !== null && e.monthly !== undefined) return { text: `${money(e.monthly)}/mo` };
+    if (e.oneOff !== null && e.oneOff !== undefined) return { text: `one-off ${money(e.oneOff)}` };
+    if (e.later) return { text: `from ${e.later.at}: ${money(e.later.monthly)}/mo` };
+    // "from" / "until" notes repeat the card's dates: left out.
+    return { text: /^(from|until|no start)/.test(e.note || "") ? "" : (e.note || "") };
+  }
+
+  function draw(root, model) {
+    const open = readOpen();
+    const L = window.TBLayout.layout(model, open);
+    root.textContent = "";
+    root.style.position = "relative";
+    root.style.height = L.height + "px";
+    root.style.minWidth = (L.width + GUTTER) + "px";
+    const svg = svgEl("svg", { width: L.width + GUTTER, height: L.height, class: "tb-graph" }, root);
+    const g = svgEl("g", { transform: `translate(${GUTTER},0)` }, svg);
+    const right = L.cardsX - 8;
+
+    // Year marks and the "before" band.
+    for (const r of L.rows) {
+      if (r.kind === "entry") continue;
+      svgEl("line", { x1: 0, x2: right, y1: r.y + r.h / 2, y2: r.y + r.h / 2,
+                      class: "tb-mark" + (r.kind === "band" ? " band" : "") }, g);
+      const text = r.kind === "end" ? "end" : r.kind === "band" ? "before" : r.label;
+      const t = svgEl("text", { x: -6, y: r.y + r.h / 2 + 4, "text-anchor": "end",
+                                class: "tb-year", text }, g);
+      svgEl("title", { text: r.label }, t);
+    }
+    // Lines: top-level straight down; branches curve off their parent and back.
+    for (const lane of L.lanes) {
+      const type = (model.cards[lane.top ? (model.timelines.find(t => t.id === lane.id) || {}).card : lane.id] || {}).type;
+      const attrs = { class: "tb-lane" + (lane.off ? " off" : ""), stroke: colorOf(type), fill: "none" };
+      if (lane.top) {
+        svgEl("line", Object.assign({ x1: lane.x, x2: lane.x, y1: lane.y1, y2: lane.y2 }, attrs), g);
+        continue;
+      }
+      let d = `M${lane.px},${lane.y1 - 12} C${lane.px},${lane.y1} ${lane.x},${lane.y1 - 12} ${lane.x},${lane.y1}`;
+      d += ` L${lane.x},${lane.merge ? lane.y2 - 12 : lane.y2}`;
+      if (lane.merge) d += ` C${lane.x},${lane.y2} ${lane.px},${lane.y2 - 12} ${lane.px},${lane.y2}`;
+      svgEl("path", Object.assign({ d }, attrs), g);
+      if (lane.open)
+        svgEl("path", { d: `M${lane.x - 4},${lane.y2 - 6} L${lane.x},${lane.y2} L${lane.x + 4},${lane.y2 - 6}`,
+                        class: "tb-lane" + (lane.off ? " off" : ""), stroke: colorOf(type), fill: "none" }, g);
+    }
+    // Nodes, and a faint guide to their card.
+    for (const p of L.points) {
+      const card = model.cards[p.id] || {};
+      svgEl("line", { x1: p.x + 6, x2: L.cardsX, y1: p.y, y2: p.y, class: "tb-guide" }, g);
+      const attrs = { class: "tb-node" + (card.off ? " off" : ""), "data-id": p.id,
+                      stroke: colorOf(card.type) };
+      if (p.kind === "line") svgEl("circle", Object.assign({ cx: p.x, cy: p.y, r: 5, fill: colorOf(card.type) }, attrs), g);
+      else svgEl("path", Object.assign({ d: `M${p.x},${p.y - 6} L${p.x + 6},${p.y} L${p.x},${p.y + 6} L${p.x - 6},${p.y} Z`, fill: "#fff" }, attrs), g);
+    }
+    // Headers: the Scenario card and each person card (decision 8).
+    for (const h of L.heads) {
+      const card = model.cards[h.card];
+      const head = el("div", { class: "tb-head", "data-id": h.card, title: card.name,
+                               style: `left:${GUTTER + h.x}px;width:${h.w}px;height:${L.headH - 8}px` }, root);
+      el("b", { text: card.name }, head);
+      const f = figure(card, false);
+      el("span", { class: "estimate", text: card.total !== null ? `Σ ${money(card.total)}/mo` : f.text,
+                   title: "everything on this timeline, per month (estimate)" }, head);
+    }
+    // Cards (decision 4).
+    for (const c of L.cards) {
+      const card = model.cards[c.id];
+      const box = el("div", { class: "tb-card" + (card.off ? " off" : ""), "data-id": c.id,
+                              style: `left:${GUTTER + c.x}px;top:${c.y + 2}px;height:${c.h - 4}px;line-height:${c.h - 6}px` }, root);
+      el("span", { class: "tb-tick", text: card.off ? "☐" : "✓",
+                   title: card.off ? "switched off" : "on" }, box);
+      el("span", { class: "tb-toggle", text: c.hasChildren ? (c.open ? "▾" : "▸") : "",
+                   "data-toggle": c.hasChildren ? c.id : "" }, box);
+      el("b", { text: card.name }, box);
+      const f = figure(card, c.hasChildren && !c.open);
+      el("span", { class: "estimate", text: f.text, title: f.tip || "estimate per month; the run gives the exact amounts" }, box);
+      el("span", { class: "muted tb-dates", text: card.dates }, box);
+      box.title = `${card.name} · ${card.type} · ${f.text ? f.text + " · " : ""}${card.dates}`;
+    }
+  }
+
+  function mount(main) {
+    const data = main && main.querySelector("#tb-model");
+    const root = main && main.querySelector("#tb-root");
+    if (!data || !root) return;
+    draw(root, JSON.parse(data.textContent));
+  }
+
+  window.TimelineBuilder = { mount, draw, OPEN };
+})();

@@ -100,5 +100,23 @@ class Model(unittest.TestCase):
             self.assertLessEqual(ids - {"main"}, set(data["cards"]), path.name)
 
 
+class Page(unittest.TestCase):
+    def test_page_carries_the_model_and_the_nav_link(self):
+        client = app.app.test_client()
+        s = scenario(SALARY, BONUS, HOUSE)
+        html = client.post("/timeline-builder", data={"scenario": json.dumps(s)}).data.decode()
+        self.assertIn('id="tb-root"', html)
+        model = json.loads(html.split('id="tb-model">')[1].split("</script>")[0])
+        self.assertEqual(model["cards"]["pay"]["total"], "6100.00")     # amounts as strings
+        self.assertIn('href="/timeline-builder"', html)
+        self.assertIn("tb_layout.js", html)
+
+    def test_actions_from_the_page_come_back_to_it(self):
+        client = app.app.test_client()
+        r = client.post("/items/pay/toggle", data={"scenario": json.dumps(scenario(SALARY))},
+                        headers={"X-Builder-View": "timeline"})
+        self.assertIn('id="tb-model"', r.data.decode())
+
+
 if __name__ == "__main__":
     unittest.main()

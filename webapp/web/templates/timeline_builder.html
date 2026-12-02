@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_items.html" import form_templates with context %}
+{# The builder on the timeline (ADR-0075): the API's model is drawn by tb_page.js
+   (positions from tb_layout.js): timelines on the left, one-line cards on the right. #}
+{% block title %}Builder (timeline){% endblock %}
+{% block content %}
+<h1>Scenario builder: timeline</h1>
+<p class="muted">Time runs down; a mark every 5 years. Each item that lasts branches off the
+timeline it belongs to; one-off items are diamonds. Figures per month are estimates for
+{{ layout.base }} (greyed); the run gives the exact amounts.
+&middot; <a href="{{ url_for('web.builder') }}">cards</a> &middot; <a href="{{ url_for('web.flat') }}">flat list</a></p>
+{% if tb_model %}
+<div class="tb-scroll"><div id="tb-root"></div></div>
+<script type="application/json" id="tb-model">{{ tb_model|state_json }}</script>
+{% endif %}
+{% endblock %}

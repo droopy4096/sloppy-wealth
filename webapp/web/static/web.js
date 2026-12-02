@@ -28,7 +28,7 @@
     let html;
     try {
       // Actions render the builder view they were sent from (ADR-0070 amendment).
-      const view = location.pathname === "/flat" ? "flat" : "cards";
+      const view = { "/flat": "flat", "/timeline-builder": "timeline" }[location.pathname] || "cards";
       const response = await fetch(url, { method: "POST", body,
                                           headers: { "X-Builder-View": view } });
       html = await response.text();
@@ -42,6 +42,7 @@
     keep(main, action);
     document.querySelector("main").replaceWith(main);
     document.title = page.title;
+    if (window.TimelineBuilder) window.TimelineBuilder.mount(main);
     restoreOpen();
     wire();
     if (again && main.hasAttribute("data-refused") && again(main)) return;
@@ -291,5 +292,9 @@
     if (!stored() && !FREE.includes(location.pathname)) history.replaceState(null, "", "/new");
     show(location.pathname + location.search);
   }
-  else { if (main) keep(main); restoreOpen(); wire(); }
+  else {
+    if (main) keep(main);
+    if (main && window.TimelineBuilder) window.TimelineBuilder.mount(main);
+    restoreOpen(); wire();
+  }
 })();

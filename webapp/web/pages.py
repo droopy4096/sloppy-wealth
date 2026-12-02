@@ -131,7 +131,7 @@ def shell():
 
 
 # ---------------------------------------------------------------- builder
-VIEWS = {"cards": "builder.html", "flat": "flat.html"}
+VIEWS = {"cards": "builder.html", "flat": "flat.html", "timeline": "timeline_builder.html"}
 
 
 def current_view():
@@ -144,13 +144,26 @@ def current_view():
 def builder_page(scenario, messages=(), view=None, refused=False):
     """``refused``: the command was turned down; web.js then reopens the form that was
     sent, with what was typed in it."""
-    template = VIEWS[view or current_view()]
+    view = view or current_view()
+    template = VIEWS[view]
+    extra = _timeline_model(scenario) if view == "timeline" else {}
+    if extra.get("tb_error"):
+        messages = list(messages) + [extra["tb_error"]]
     answer = client.call("/view/builder", {"scenario": scenario})
     if not answer.get("ok"):
         return page(template, scenario, list(messages) + answer["messages"], refused=refused,
-                    **_builder_context(scenario, None))
+                    **_builder_context(scenario, None), **extra)
     return page(template, scenario, messages, refused=refused,
-                **_builder_context(scenario, answer))
+                **_builder_context(scenario, answer), **extra)
+
+
+def _timeline_model(scenario):
+    """The timeline builder's model (ADR-0075), as JSON for the page's script."""
+    answer = client.call("/view/timeline-builder", {"scenario": scenario}, convert=False)
+    if not answer.get("ok"):
+        return {"tb_model": None, "tb_error": answer["messages"][0]}
+    return {"tb_model": {k: v for k, v in answer.items()
+                         if k not in ("ok", "messages", "schemaVersion")}, "tb_error": None}
 
 
 def _builder_context(scenario, view):
@@ -222,6 +235,15 @@ def builder():
         return shell()
     scenario, messages = posted_scenario()
     return builder_page(scenario, messages, view="cards")
+
+
+@web.route("/timeline-builder", methods=["GET", "POST"])
+def timeline_builder():
+    """The builder on the timeline (ADR-0075)."""
+    if request.method == "GET":
+        return shell()
+    scenario, messages = posted_scenario()
+    return builder_page(scenario, messages, view="timeline")
 
 
 @web.route("/flat", methods=["GET", "POST"])

@@ -1,0 +1,86 @@
+// The timeline builder's layout (ADR-0075). Run: cd webapp && node --test web/js_tests
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert");
+const { layout } = require("../static/tb_layout.js");
+
+const Y = year => year * 12;
+const card = (children = []) => ({ children });
+
+// Main and Alex; Alex has a salary (with a bonus) and a retirement; main has a house
+// bought before the horizon, a car, and the house a property tax.
+function model() {
+  return {
+    start: Y(2027), end: Y(2040) + 11,
+    timelines: [
+      { id: "main", kind: "main", parent: null, card: "scenario" },
+      { id: "alex", kind: "person", parent: null, card: "alex" },
+      { id: "house", kind: "item", parent: "main", first: Y(2020), last: Y(2040) + 11,
+        before: true, card: "house" },
+      { id: "tax", kind: "item", parent: "house", first: Y(2020), last: Y(2040) + 11,
+        before: true, card: "tax" },
+      { id: "car", kind: "item", parent: "main", first: Y(2030), last: Y(2034), before: false,
+        card: "car" },
+      { id: "pay", kind: "item", parent: "alex", first: Y(2027), last: Y(2035) - 1,
+        before: false, card: "pay" },
+      { id: "bonus", kind: "item", parent: "pay", first: Y(2028), last: Y(2035) - 1,
+        before: false, card: "bonus" },
+    ],
+    nodes: [{ id: "ret", parent: "alex", month: Y(2035), before: false }],
+    cards: { scenario: card(["house", "car"]), alex: card(["pay", "ret"]),
+             house: card(["tax"]), tax: card(), car: card(), pay: card(["bonus"]),
+             bonus: card(), ret: card() },
+  };
+}
+
+const entries = out => out.rows.filter(r => r.kind === "entry").map(r => r.id);
+
+test("collapsed cards hide their children; heads are open", () => {
+  const out = layout(model(), {});
+  assert.deepStrictEqual(entries(out), ["house", "pay", "car", "ret"]);
+  const opened = layout(model(), { house: true, pay: true });
+  assert.deepStrictEqual(entries(opened), ["house", "tax", "pay", "bonus", "car", "ret"]);
+  assert.deepStrictEqual(entries(layout(model(), { alex: false })), ["house", "car"]);
+});
+
+test("before band first, then time order with 5-year marks", () => {
+  const out = layout(model(), { house: true, pay: true });
+  const kinds = out.rows.map(r => r.kind === "entry" ? r.id : r.label);
+  assert.deepStrictEqual(kinds, ["before 2027-01", "house", "tax", "2027", "pay", "bonus",
+                                 "2030", "car", "2035", "ret", "2040", "2040-12 (end)"]);
+  // Rows never overlap: each starts where the previous one ends.
+  for (let i = 1; i < out.rows.length; i++)
+    assert.strictEqual(out.rows[i].y, out.rows[i - 1].y + out.rows[i - 1].h);
+});
+
+test("branches sit right of their parent, in their group, without overlapping", () => {
+  const out = layout(model(), { house: true, pay: true });
+  const lane = id => out.lanes.find(l => l.id === id);
+  const head = id => out.heads.find(h => h.id === id);
+  assert.ok(lane("house").x > lane("main").x);
+  assert.ok(lane("tax").x > lane("house").x);
+  assert.ok(lane("bonus").x > lane("pay").x && lane("pay").x > lane("alex").x);
+  // The car overlaps the house in time, so it takes another column.
+  assert.notStrictEqual(lane("car").x, lane("house").x);
+  // Groups do not overlap: main's columns end before Alex's start.
+  const mainLanes = out.lanes.filter(l => ["main", "house", "tax", "car"].includes(l.id));
+  assert.ok(Math.max(...mainLanes.map(l => l.x)) < head("alex").x);
+  // Cards are right of every line.
+  assert.ok(out.cards.every(c => c.x > Math.max(...out.lanes.map(l => l.x))));
+});
+
+test("a branch that ends merges back where its end month begins", () => {
+  const out = layout(model(), {});
+  const car = out.lanes.find(l => l.id === "car");
+  assert.ok(car.merge);
+  assert.strictEqual(car.y2, out.yMonth(Y(2034) + 1));
+  const house = out.lanes.find(l => l.id === "house");
+  assert.ok(house.open && !house.merge);
+});
+
+test("a node sits on its parent's line", () => {
+  const out = layout(model(), {});
+  const ret = out.points.find(p => p.id === "ret");
+  assert.strictEqual(ret.x, out.lanes.find(l => l.id === "alex").x);
+  assert.strictEqual(ret.kind, "node");
+});

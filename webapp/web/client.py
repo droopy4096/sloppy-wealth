@@ -80,8 +80,9 @@ def _send(method, path, payload=None, convert=True):
     return {k: v if k == "scenario" else decimals(v, k) for k, v in answer.items()}
 
 
-def call(path, payload):
-    return _send("POST", path, payload)
+def call(path, payload, convert=True):
+    """``convert`` False: amounts stay strings (e.g. a model the page's script draws)."""
+    return _send("POST", path, payload, convert=convert)
 
 
 def get(path, convert=True):

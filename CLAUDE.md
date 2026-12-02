@@ -71,7 +71,7 @@ outputs; `run_detailed()` returns rows, holdings, ledger, tax and the event log.
   `webapp/.venv/bin/python webapp/state_machine/tools/update_golden.py --check`, review every
   difference, then regenerate (`update_golden.py`, `--values`) and commit with a message
   explaining why results changed. Never regenerate to silence an unexplained difference.
-- **Gates before every commit** (from `webapp/`): the two test commands in README.md
+- **Gates before every commit** (from `webapp/`): the test commands in README.md
   "Quick start". Commit only when they pass.
 - **Help tab and developer docs**: user documentation lives in `docs/user/` (shown in the
   Help tab, `/docs`; screenshots and example files next to it are copied into
