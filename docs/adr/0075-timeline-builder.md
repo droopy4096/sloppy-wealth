@@ -178,7 +178,9 @@ Owner's requests after the first review:
 - **A trigger's arrow ends where the branch merges back** (owner's request): an arrow to
   an item's end (e.g. "ends at retirement") points at the spot where that item's branch
   joins its parent's line, not at the bottom of the branch; a branch still running at
-  the horizon end keeps its bottom. Starts still point at the item's node.
+  the horizon end keeps its bottom. Starts still point at the item's node. The arrow
+  leaves the event's node to the left and comes into its target from the left (owner's
+  follow-up).
 - **Each timeline has a tooltip** (owner's request): its item, type, dates and what it
   belongs to; for the main and person timelines, whose they are. A plain browser
   tooltip, without the icon (kept simple), on an invisible stroke as wide as a column

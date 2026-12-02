@@ -255,7 +255,9 @@
       const to = at(t.target, t.end);
       if (!from || !to) continue;                      // one end is hidden (collapsed)
       const bend = Math.max(18, Math.abs(to.x - from.x) / 2);
-      const path = svgEl("path", { d: `M${from.x},${from.y} C${from.x + bend},${from.y} ${to.x + bend},${to.y} ${to.x},${to.y}`,
+      // The curve leaves the event's node to the left and comes into its target from the
+      // left (owner's request).
+      const path = svgEl("path", { d: `M${from.x},${from.y} C${from.x - bend},${from.y} ${to.x - bend},${to.y} ${to.x},${to.y}`,
                                    class: "tb-trigger" + (t.off ? " off" : ""),
                                    "marker-end": "url(#tb-arrow)" }, group);
       svgEl("title", { text: `⚡ ${t.name}` }, path);
