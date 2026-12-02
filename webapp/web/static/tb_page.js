@@ -19,6 +19,7 @@
     "#bd9e39", "#a55194", "#3182bd", "#637939", "#ce6dbd", "#b5452b", "#5254a3", "#d6616b",
     "#31a354", "#8ca252"];
   const TOP_COLOR = "#555";
+  const CARD_ICON = 19;                      // px; text and icons on cards 20% larger
 
   function colours(model) {
     const colour = new Map();
@@ -70,9 +71,10 @@
   }
 
   // The item type's icon (tb_icons.js, coloured by what the item does), titled with the type.
-  function typeIcon(parent, type) {
+  // Timeline cards and headers use a larger icon (19px, owner's request) than the overlay.
+  function typeIcon(parent, type, size) {
     if (!window.TBIcons) return null;
-    const svg = window.TBIcons.icon(type, 16);
+    const svg = window.TBIcons.icon(type, size || 16);
     const title = document.createElementNS(SVG, "title");
     title.textContent = type;
     svg.appendChild(title);
@@ -173,7 +175,7 @@
       el("span", { class: "tb-toggle", text: card.children.length ? (opened ? "▾" : "▸") : "",
                    "data-toggle": card.children.length ? h.id : "",
                    title: opened ? "collapse: hide everything on this timeline" : "expand" }, head);
-      typeIcon(head, card.type);
+      typeIcon(head, card.type, CARD_ICON);
       el("b", { text: card.name }, head);
       if ((card.adds || []).length)
         el("button", { type: "button", class: "icon add tb-plus", "data-add": h.card,
@@ -183,9 +185,9 @@
       el("span", { class: "estimate", text: card.total !== null ? `Σ ${money(card.total)}/mo` : f.text,
                    title: "everything on this timeline, per month (estimate)" }, head);
     }
-    // Cards (decision 4): as wide as the page leaves room for, 360-540px.
+    // Cards (decision 4): as wide as the page leaves room for, 430-650px.
     const room = (root.parentElement ? root.parentElement.clientWidth : 0) - GUTTER - L.cardsX - 4;
-    const cardWidth = Math.max(360, Math.min(540, room || 540));
+    const cardWidth = Math.max(430, Math.min(650, room || 650));
     for (const c of L.cards) {
       const card = model.cards[c.id];
       const box = el("div", { class: "tb-card" + (card.off ? " off" : ""), "data-id": c.id,
@@ -197,7 +199,7 @@
                    "data-toggle": c.hasChildren ? c.id : "",
                    title: c.hasChildren ? (c.open ? "collapse: hide what belongs to it"
                                                   : "expand: show what belongs to it") : "" }, box);
-      typeIcon(box, card.type);
+      typeIcon(box, card.type, CARD_ICON);
       el("b", { text: card.name }, box);
       const f = figure(card, c.hasChildren && !c.open);
       el("span", { class: "estimate", text: f.text, title: f.tip || "estimate per month; the run gives the exact amounts" }, box);

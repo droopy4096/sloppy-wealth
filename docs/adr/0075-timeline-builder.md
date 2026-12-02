@@ -135,7 +135,9 @@ The owner's request (2026-12-01):
 ## Amendment (2026-12-01): larger cards, colours, hover
 Owner's requests after the first review:
 - **Larger cards**: taller rows (40px) and cards up to 540px wide, narrower when the page
-  leaves less room (not under 360px); 14px text.
+  leaves less room (not under 360px); 14px text. Later 20% larger again (owner's
+  follow-up): card text 16.8px (dates 15.6px), card and header icons 19px, cards 430-650px
+  wide, headers 58px tall and timeline groups at least 156px wide.
 - **Each item timeline has its own colour** from a palette of 24, given in the model's
   tree order (so it does not change when cards are expanded or collapsed); the main and
   person timelines are dark grey, and a one-off takes the colour of the timeline it sits
