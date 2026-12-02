@@ -166,6 +166,10 @@ Owner's requests after the first review:
   grid; all of them in one overlay have the same size, the width of the widest one's
   contents (at most the overlay's), with the name on the left and the figure on the right
   (owner's follow-up).
+- **The ticks switch items** (owner's request): the ✓ / ☐ on a card and on each
+  mini-card in the overlay switches that item on or off (ADR-0064) without opening it; a
+  trigger's mini-card switches the trigger. After a switch made in the overlay (also its
+  own checkbox), the page comes back with the same overlay open.
 - **Each timeline has a tooltip** (owner's request): its item, type, dates and what it
   belongs to; for the main and person timelines, whose they are. A plain browser
   tooltip, without the icon (kept simple), on an invisible stroke as wide as a column

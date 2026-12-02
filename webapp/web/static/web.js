@@ -281,7 +281,9 @@
   });
 
   // For page scripts that insert forms (the timeline builder's overlay, ADR-0075).
-  window.WebApp = { wire };
+  // post(url, action): send the stored scenario to a command and show the page that
+  // comes back, as a form would (e.g. the timeline builder's on/off ticks).
+  window.WebApp = { wire, post: (url, action) => show(url, new FormData(), action) };
 
   window.addEventListener("popstate", () => go(location.href, false));
 

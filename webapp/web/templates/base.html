@@ -131,7 +131,11 @@
     .tb-card > span { margin-right: .4rem; }
     .tb-card b { margin-right: .4rem; font-weight: 600; }
     .tb-icon { vertical-align: -3px; margin-right: .35rem; flex: none; }
-    .tb-tick { color: #1e7e34; }
+    .tb-tick { color: #1e7e34; cursor: pointer; display: inline-block; width: 1rem;
+               text-align: center; border-radius: 3px; }
+    .tb-tick:hover { background: #e6f4ea; outline: 1px solid #8ccf9f; }
+    .tb-tick.off { color: #999; }
+    .tb-mini.off { color: #999; }
     .tb-card.off .tb-tick { color: #999; }
     .tb-toggle { display: inline-block; width: .8rem; color: #555; cursor: pointer; }
     .tb-head .tb-toggle { margin-right: .2rem; }

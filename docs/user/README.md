@@ -64,8 +64,11 @@ about unsaved changes.
     expense; on an item's branch, what belongs to it (a mortgage on a house, a bonus on
     an income).
   - **Click a card** (or a timeline's name at the top) for everything about it in a
-    window over the page: its details, edit, delete, switch it off, or add to it. **Esc**
-    closes it.
+    window over the page: its details, edit, delete, switch it off, or add to it. What it
+    belongs to, what belongs to it and its triggers are small cards there: click one to
+    go to it. **Esc** closes it.
+  - **✓ / ☐** on a card, or on a small card in that window, switches the item on or off
+    straight away.
 
 ## Calculators
 The purple chart icon opens a calculator for that item:

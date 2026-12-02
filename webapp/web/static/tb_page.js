@@ -183,8 +183,7 @@
                               style: `left:${GUTTER + c.x}px;top:${c.y + 3}px;height:${c.h - 6}px;` +
                                      `line-height:${c.h - 10}px;width:${cardWidth}px;` +
                                      `border-color:${colorOf(c.id)}` }, root);
-      el("span", { class: "tb-tick", text: card.off ? "☐" : "✓",
-                   title: card.off ? "switched off" : "on" }, box);
+      tick(box, c.id, card.off, card.name);
       el("span", { class: "tb-toggle", text: c.hasChildren ? (c.open ? "▾" : "▸") : "",
                    "data-toggle": c.hasChildren ? c.id : "",
                    title: c.hasChildren ? (c.open ? "collapse: hide what belongs to it"
@@ -298,11 +297,38 @@
     if (root && !id.startsWith("add:")) showArrows(root, id);
   }
 
-  // Linked items in the overlay as mini-cards: icon, name, figure, the card's colour.
+  // The on/off tick of a card or mini-card (owner's request): clicking it switches the
+  // item (ADR-0064) without opening it.
+  function tick(parent, id, off, name) {
+    const t = el("span", { class: "tb-tick" + (off ? " off" : ""), "data-switch": id,
+                           role: "checkbox", "aria-checked": off ? "false" : "true",
+                           "aria-label": `${name} on`, text: off ? "☐" : "✓",
+                           title: off ? `switched off: click to switch ${name} on`
+                                      : `on: click to switch ${name} off (what belongs to it follows)` }, null);
+    parent.prepend(t);
+    return t;
+  }
+
+  // Switch an item on or off; ``reopen``: the overlay to show again on the new page.
+  const REOPEN = "wealthPlanner.tbReopen";
+  function switchItem(id, reopen) {
+    if (!window.WebApp || !window.WebApp.post) return;
+    try {
+      if (reopen) sessionStorage.setItem(REOPEN, reopen); else sessionStorage.removeItem(REOPEN);
+    } catch (e) { /* private mode */ }
+    window.WebApp.post(`/items/${encodeURIComponent(id)}/toggle`, "toggle");
+  }
+
+  // Linked items in the overlay as mini-cards: tick, icon, name, figure, the card's colour.
   function miniCards(body, tb) {
     body.querySelectorAll(".tb-mini").forEach(mini => {
       const id = mini.dataset.open;
       const card = tb.model.cards[id];
+      // The item it switches: the trigger itself, or the linked item (not a person or
+      // the household, which have no switch).
+      const item = mini.dataset.item || (card && !card.head ? id : null);
+      const off = mini.dataset.item ? mini.hasAttribute("data-off") : !!(card && card.off);
+      if (off) mini.classList.add("off");
       if (!mini.classList.contains("trigger") && card) {
         const f = figure(card, true);
         if (f.text) el("span", { class: "estimate", text: f.text }, mini);
@@ -310,6 +336,8 @@
       if (id) mini.style.borderColor = tb.colorOf(id);
       const svg = typeIcon(document.createDocumentFragment(), mini.dataset.type || (card && card.type));
       if (svg) mini.prepend(svg);
+      const name = (mini.querySelector(".tb-mini-name") || mini).textContent.trim();
+      if (item) tick(mini, item, off, name);
     });
   }
 
@@ -341,11 +369,19 @@
     dialog.addEventListener("click", event => {
       if (event.target === dialog) { closeDialog(dialog); return; }   // the backdrop
       if (event.target.closest(".tb-close")) { closeDialog(dialog); return; }
+      const current = (() => { try { return sessionStorage.getItem(DIALOG); } catch (e) { return null; } })();
+      const sw = event.target.closest("[data-switch]");
+      if (sw) { event.preventDefault(); switchItem(sw.dataset.switch, current); return; }
       const mini = event.target.closest(".tb-mini[data-open]");
       if (mini) { openDialog(main, mini.dataset.open); return; }   // replaces this one
       // The title line is not a switch here: the card stays open.
       const summary = event.target.closest("summary");
       if (summary && !event.target.closest("button, a, input, form")) event.preventDefault();
+    });
+    // The card's own switch in the overlay: the overlay stays open on the new page.
+    dialog.addEventListener("change", event => {
+      if (!event.target.matches("input.check")) return;
+      try { sessionStorage.setItem(REOPEN, sessionStorage.getItem(DIALOG) || ""); } catch (e) { /* */ }
     });
   }
 
@@ -357,6 +393,8 @@
     draw(root, model);
     wireDialog(main);
     root.addEventListener("click", event => {
+      const sw = event.target.closest("[data-switch]");
+      if (sw) { event.stopPropagation(); switchItem(sw.dataset.switch, null); return; }
       const t = event.target.closest("[data-toggle]");
       if (t && t.dataset.toggle) {
         event.stopPropagation();
@@ -389,7 +427,10 @@
     });
     let last = null;
     try { last = sessionStorage.getItem(DIALOG); } catch (e) { /* private mode */ }
+    let reopen = null;
+    try { reopen = sessionStorage.getItem(REOPEN); sessionStorage.removeItem(REOPEN); } catch (e) { /* */ }
     if (last && main.hasAttribute("data-refused")) openDialog(main, last);
+    else if (reopen) openDialog(main, reopen);         // after a switch from the overlay
     else try { sessionStorage.removeItem(DIALOG); } catch (e) { /* private mode */ }
   }
 

@@ -7,8 +7,8 @@
    reuse the card view's building blocks, so editing works as there. #}
 {% block title %}Builder (timeline){% endblock %}
 
-{% macro mini(id, name, type=none, opens=none) -%}
-<button type="button" class="tb-mini{% if type == 'trigger' %} trigger{% endif %}"{% if id %} data-open="{{ id }}" title="open {{ opens or name }}"{% else %} disabled{% endif %}{% if type %} data-type="{{ type }}"{% endif %}><span class="tb-mini-name">{{ name }}</span></button>
+{% macro mini(id, name, type=none, opens=none, item=none) -%}
+<button type="button" class="tb-mini{% if type == 'trigger' %} trigger{% endif %}"{% if id %} data-open="{{ id }}" title="open {{ opens or name }}"{% else %} disabled{% endif %}{% if type %} data-type="{{ type }}"{% endif %}{% if item %} data-item="{{ item.id }}"{% if item.off %} data-off{% endif %}{% endif %}><span class="tb-mini-name">{{ name }}</span></button>
 {%- endmacro %}
 
 {% macro linked(card) -%}
@@ -27,7 +27,7 @@
   {% if kids %}<div class="muted">Linked</div>
   <div class="tb-minis">{% for k in kids %}{{ mini(k.id, k.name) }}{% endfor %}</div>{% endif %}
   {% if trig %}<div class="muted">Triggers</div>
-  <div class="tb-minis">{% for t in trig %}{% set other = t.event if t.target == card.id else t.target %}{% set o = tb_model.cards.get(other) %}{{ mini(other if o else none, t.name ~ (" → " ~ o.name if o else ""), "trigger", o.name if o else none) }}{% endfor %}</div>{% endif %}
+  <div class="tb-minis">{% for t in trig %}{% set other = t.event if t.target == card.id else t.target %}{% set o = tb_model.cards.get(other) %}{{ mini(other if o else none, t.name ~ (" → " ~ o.name if o else ""), "trigger", o.name if o else none, t) }}{% endfor %}</div>{% endif %}
 </div>
 {% endif %}
 {%- endmacro %}

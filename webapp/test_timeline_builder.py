@@ -156,8 +156,9 @@ class Page(unittest.TestCase):
         pay = html.split('<template id="tb-detail-pay">')[1].split("</template>")[0]
         ret = html.split('<template id="tb-detail-ret">')[1].split("</template>")[0]
         self.assertIn('data-open="ret"', pay)
-        self.assertIn('title="open Retirement" data-type="trigger"><span class="tb-mini-name">'
-                      'Ends at retirement → Retirement</span>', pay)
+        # The trigger's mini-card opens the other end and switches the trigger itself.
+        self.assertIn('title="open Retirement" data-type="trigger" data-item="t"><span '
+                      'class="tb-mini-name">Ends at retirement → Retirement</span>', pay)
         self.assertIn('data-open="pay"', ret)
 
     def test_actions_from_the_page_come_back_to_it(self):
