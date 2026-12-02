@@ -254,10 +254,14 @@
       const from = at(t.event, !!event && t.from === event.last + 1);
       const to = at(t.target, t.end);
       if (!from || !to) continue;                      // one end is hidden (collapsed)
-      const bend = Math.max(18, Math.abs(to.x - from.x) / 2);
-      // The curve leaves the event's node to the left and comes into its target from the
-      // left (owner's request).
-      const path = svgEl("path", { d: `M${from.x},${from.y} C${from.x - bend},${from.y} ${to.x - bend},${to.y} ${to.x},${to.y}`,
+      // The curve leaves the event's node to the left (owner's request) and comes into its
+      // target from the side facing the node, in a long easy turn: no overshoot and hook
+      // when the target is far to the left (owner's report).
+      const dx = to.x - from.x;
+      const reach = Math.max(28, Math.abs(dx) * 0.45);
+      const side = dx < 0 ? 1 : -1;                    // target left: come in from its right
+      const path = svgEl("path", { d: `M${from.x},${from.y} C${from.x - reach},${from.y} ` +
+                                      `${to.x + side * reach},${to.y} ${to.x},${to.y}`,
                                    class: "tb-trigger" + (t.off ? " off" : ""),
                                    "marker-end": "url(#tb-arrow)" }, group);
       svgEl("title", { text: `⚡ ${t.name}` }, path);
