@@ -51,6 +51,22 @@
                    box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
     details.card[open] { flex-basis: 100%; }
     details.card.head { margin: .4rem 0; background: #f4f5fb; border-color: #c4c7d8; }
+    /* An item's colour is its timeline's (ADR-0076): the card's border, thicker at the left;
+       a row's left edge. */
+    /* The card's left edge is a tab in its colour that expands and collapses it (the
+       summary's own triangle is hidden), as on the Timeline tab. */
+    details.card.vis { position: relative; border-color: var(--c); padding-left: 2.1rem; }
+    details.card.vis > summary { list-style: none; }
+    details.card.vis > summary::-webkit-details-marker { display: none; }
+    details.card.vis > summary::before { content: "\25B8"; position: absolute; left: 0; top: 0;
+        bottom: 0; width: 1.5rem; display: flex; align-items: flex-start; justify-content: center;
+        padding-top: .6rem; box-sizing: border-box;
+        background: var(--c); color: #fff; font-size: .8rem; border-radius: 5px 0 0 5px; }
+    details.card.vis[open] > summary::before { content: "\25BE"; }
+    tr.vis > td:first-child { border-left: 5px solid var(--c); }
+    details.card:not(.tb-detail) .tb-icon, table .tb-icon { margin: 0 .35rem 0 .1rem; vertical-align: -4px; }
+    table .tb-icon { vertical-align: -3px; }
+    table.flat td.type { white-space: nowrap; }
     details.card.off, tr.off td { color: #999; }
     .estimate { color: #888; font-variant-numeric: tabular-nums; }
     table.rows { margin: .3rem 0; background: #fff; }
