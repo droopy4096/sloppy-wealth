@@ -49,6 +49,12 @@ compact card, full details and editing in an overlay.
    `CARD_ADDS`): on the main timeline persons, properties, vehicles, expenses, cash
    balances; on a person's their retirement, incomes, pensions, accounts, contribution
    room; on an item what its card adds. The chosen form has the owner or parent filled in.
+   A "(+)" on a line is a point in time on it, and a trigger added there fires at that
+   point: the "(+)" under a branch's start adds a trigger whose event is that item's start,
+   a second "(+)" where a branch ends (it merges back or stops) one whose event is that
+   item's end; the target and action are chosen. (The card overlay's "+ Add" trigger sets
+   the card's own date from another item: the card is the target.) Decided 2026-12-02:
+   before, the line's "(+)" also made the item the target, the same as the overlay.
 7. **Overlay.** Clicking a card, node, line or header opens a modal with the card view's
    details, switch, edit, delete and "+ Add" buttons, bordered in the card's colour. What
    the card belongs to, its linked items and its triggers are mini-cards (icon, name,
