@@ -42,15 +42,34 @@ BASES = {"property": ("value", "price"), "vehicle": ("value", "price"),
          "account": ("balance",), "mortgage": ("principal", "balance"),
          "income": ("amount",)}
 AT = ("start", "end", "date")
+ASSOCIATED = ("associatedExpense", "associatedCost", "associatedIncome", "associatedOneOff")
 
 
 def parent_of(item, items):
     return next((i for i in items if i.get("id") == item.get("parent")), None)
 
 
-def lifetime(parent, env):
+def host_loop(item, items):
+    """The ids of a loop of ``parent`` links reached from ``item`` (an associated expense
+    can be the parent of another), first id repeated at the end; [] if there is none.
+    Validation refuses a loop (issue #18); the walks below stop at one."""
+    path = [item.get("id")]
+    current = item
+    while current.get("type") in ASSOCIATED and current.get("parent"):
+        current = parent_of(current, items)
+        if current is None:
+            return []
+        if current.get("id") in path:
+            return path[path.index(current.get("id")):] + [current.get("id")]
+        path.append(current.get("id"))
+    return []
+
+
+
+def lifetime(parent, env, seen=()):
     """(first, last) months of a parent's life (last: the horizon end if it does not end
-    by date; holdings are also checked at run time), first None if it never starts."""
+    by date; holdings are also checked at run time), first None if it never starts (also
+    for parents in a loop, ``seen``: the ids walked so far)."""
     kind = parent["type"]
     if kind in ASSETS:
         return month_index(parent["purchaseDate"], "purchaseDate"), env.end
@@ -63,12 +82,15 @@ def lifetime(parent, env):
         return (month_index(start, "startDate") if start else None), env.end
     if kind == "associatedExpense":
         grand = parent_of(parent, env.items)
-        return lifetime(grand, env) if grand else (None, None)
+        if grand is None or grand.get("id") in seen:
+            return None, None
+        return lifetime(grand, env, (*seen, parent.get("id")))
     return flow_window(parent, env)
 
 
-def end_month(parent, env):
-    """The month a parent ends (for a cost at its end), or None if it does not end."""
+def end_month(parent, env, seen=()):
+    """The month a parent ends (for a cost at its end), or None if it does not end (or is
+    in a loop, ``seen``: the ids walked so far)."""
     kind = parent["type"]
     if kind in ASSETS:
         sale = env.sales.get(parent.get("id"))
@@ -80,7 +102,9 @@ def end_month(parent, env):
         return None
     if kind == "associatedExpense":
         grand = parent_of(parent, env.items)
-        return end_month(grand, env) if grand else None
+        if grand is None or grand.get("id") in seen:
+            return None
+        return end_month(grand, env, (*seen, parent.get("id")))
     if not parent.get("endDate"):
         return None
     return flow_window(parent, env)[1]

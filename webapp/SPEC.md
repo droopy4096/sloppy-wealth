@@ -258,7 +258,8 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   insurance.
 - Associated items (added later, ADR-0067): items that live with a
   `parent` (property, vehicle, account, mortgage, or a recurring item: income, expense,
-  contribution, withdrawal, pension, extraPayment, associatedExpense). A `basis` for a
+  contribution, withdrawal, pension, extraPayment, associatedExpense; parents must not
+  loop: an item cannot be its own parent, directly or through others). A `basis` for a
   percentage, per parent type: property/vehicle `value` (its value at the start of the
   month; at its sale, the sale price) or `price`; account `balance`; mortgage
   `principal` or `balance`; income `amount` (its yearly amount that month).

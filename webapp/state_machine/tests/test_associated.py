@@ -168,6 +168,25 @@ class Validation(unittest.TestCase):
         engine.validate(scenario(HOUSE, expense(annualRate="0.01", basis="value"),
                                  cost(at="end", rate="0.05", basis="value")))
 
+    def test_a_loop_of_parents_is_refused(self):
+        # Issue #18: the engine would follow the parents round without end.
+        a = expense(id="a", name="A", parent="b", amount="1")
+        b = expense(id="b", name="B", parent="a", amount="1")
+        self.check(a, r"parent links go round in a loop \((A → B → A|B → A → B)\)", b)
+        self.check(expense(id="a", name="A", parent="a", amount="1"), r"loop \(A → A\)")
+        # A cost on a loop: the loop is named, not the cost.
+        self.check(cost(parent="a", amount="1"), r"loop \(A → B → A\)", a, b)
+        # A chain without a loop is fine.
+        engine.validate(scenario(HOUSE, expense(id="a", parent="h", amount="1"),
+                                 expense(id="b", parent="a", amount="1")))
+
+    def test_walks_stop_at_a_loop(self):
+        # Views show a scenario before it is validated: they must not recurse.
+        from state_machine import views
+        a = expense(id="a", name="A", parent="b", amount="1")
+        b = expense(id="b", name="B", parent="a", amount="1")
+        self.assertEqual(views.effective_start(a, scenario(a, b)), "")
+
 
 class Upgrade(unittest.TestCase):
     CAR = {"type": "vehicle", "id": "v", "name": "Car", "purchaseDate": "2025-08-01",

@@ -48,6 +48,7 @@ from state_machine.cards import LINK, cards as card_layout
 from state_machine.dates import month_index, month_label
 from state_machine.engine import upgrade
 from state_machine.persons import owned_types, owner_of, person_items
+from state_machine.flows.associated import host_loop
 from state_machine.triggers import START_FIELD
 from state_machine.views import off_items
 
@@ -88,7 +89,9 @@ def model(scenario):
 
     def parent(item):
         host = item.get(LINK.get(item["type"], ""))
-        if host in drawn and host != item["id"]:          # a host that is drawn itself
+        # A host that is drawn itself; an item in a loop of hosts (refused by validation,
+        # issue #18) goes on the main timeline, so the tree has no cycle.
+        if host in drawn and (host_loop(item, items)[:1] or [None])[0] != item["id"]:
             return host
         if persons and item["type"] in own_types:
             owner = owner_of(item, raw)
