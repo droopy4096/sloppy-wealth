@@ -1,17 +1,17 @@
-"""The Timeline tab's picture (ADR-0075, amended 2026-12-02: built on the server): the
+"""The Timeline tab's picture (ADR-0075): the
 API's model (``timeline_builder.py``) and the view state (which cards are expanded,
 whether switched-off items are drawn) laid out into rows, columns and shapes that
 ``templates/_timeline.html`` draws as SVG and HTML. No engine imports (ADR-0069).
 
-- Time runs down (decision 1): an "entry" row for each start of an item that lasts and
+- Time runs down (decision 2): an "entry" row for each start of an item that lasts and
   each one-off node that is shown, in order of month; a mark row every 5 years (and the
   horizon's first year); nothing else, so empty years shrink to their mark. Items that
-  start before the horizon or have no date in it sit in a band at the top (decision 8).
+  start before the horizon or have no date in it sit in a band at the top (decision 2).
 - Within a month, one-off events (a retirement, a sale) come first, so what they start
   or end that month is drawn after them; then the starts of lines; then one-offs on a
   line that starts that same month (e.g. a cost at a purchase).
 - Columns: the main timeline, then each person's, each followed by the branches that
-  belong to it (decision 2). A branch takes the first free column right of its parent's
+  belong to it (decision 3). A branch takes the first free column right of its parent's
   (free: no other branch there overlaps it in time), so lines never cross one another's
   columns and every card has its own row. A line runs on past the last one-off drawn
   on it (e.g. a house's sale and selling costs, the month after its last month) and
@@ -29,7 +29,7 @@ GUTTER = 64                     # the year labels, left of the timelines
 INDENT = 14                     # px a child card is indented per level
 BRACKET_GAP = 9                 # px between bracket columns right of the cards
 CARD_MIN, CARD_MAX = 430, 650   # a card's width, as the page leaves room (CSS clamp)
-# Each item timeline has its own colour (owner's request: no repeats side by side), in
+# Each item timeline has its own colour (no repeats side by side), in
 # the model's tree order so it stays the same when cards are expanded or collapsed; the
 # main and person timelines are dark grey; a one-off takes its timeline's colour.
 PALETTE = ["#1f77b4", "#d62728", "#2ca02c", "#ff7f0e", "#9467bd", "#17becf", "#8c564b",
@@ -265,10 +265,10 @@ def lane_tip(model, lines, t):
 
 
 def brackets(model, L):
-    """An expanded card joined to its shown children by a bracket right of the cards
-    (owner's request): a vertical line, a tie to the card and each child. Brackets whose
-    spans overlap get separate columns, in order of their top (an enclosing group left of
-    the groups inside it)."""
+    """An expanded card joined to its shown children by a bracket right of the cards: a
+    vertical line, a tie to the card and each child. Brackets whose spans overlap get
+    separate columns, in order of their top (an enclosing group left of the groups inside
+    it)."""
     shown = {c["id"]: c for c in L["cards"]}
     mid = lambda c: c["y"] + c["h"] / 2
     found = []
@@ -292,7 +292,7 @@ def brackets(model, L):
 
 
 def arrows(model, L):
-    """Each trigger's arrow (decision 7), shown by the page while one of its two cards is
+    """Each trigger's arrow (decision 8), shown by the page while one of its two cards is
     hovered, focused or open: from the event's node (or its end, when it fires on it) to
     the start or end it sets; an end is where a branch merges back into its parent's
     line, or the bottom of a branch still running at the horizon end. The curve leaves

@@ -56,10 +56,7 @@ separate rows; the owner asked for a picture of the scenario over time.
 - A read-only view; no input is changed. Hover shows dates, click finds the item.
 - Many items starting at retirement give a bundle of arrows on its guide line.
 
-## Amendment (2026-12-02): the drawings replaced by the Timeline builder
-The owner retired this view's read-only drawings (the vertical graph and the time axis)
-and their tab: the **Timeline** tab (`/timeline`) is now the builder on the timeline
-(ADR-0075), which draws the scenario in the browser and lets it be edited there.
-`web/timeline_draw.py` and `templates/timeline.html` are removed. The model
-(`timeline.py` `layout`, `POST /api/timeline`) stays: the builder's model is built on its
-dates, lanes, dots and triggers.
+## Amendment (2026-12-02): replaced by the Timeline tab of ADR-0075
+The read-only drawings (graph, time axis) and their page are removed; the Timeline tab
+is now the builder of ADR-0075. The model (`timeline.py` `layout`, `POST /api/timeline`)
+stays as its base.

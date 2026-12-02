@@ -1,4 +1,4 @@
-"""Item-type icons for the Timeline tab (ADR-0075 amendment, owner's request): one 24x24
+"""Item-type icons for the Timeline tab (ADR-0075 decision 4): one 24x24
 path per item type from Material Design Icons 7.4.47 (@mdi/svg, Apache-2.0,
 https://pictogrammers.com), coloured by what the item does: money in green, money out
 red, accounts and limits blue, assets brown, events amber, people and settings grey.

@@ -587,7 +587,7 @@
     },
     {
      "slug": "docs-adr-0075-timeline-builder",
-     "title": "ADR-0075: A builder on the timeline",
+     "title": "ADR-0075: The Timeline tab: building the scenario on its timelines",
      "path": "docs/adr/0075-timeline-builder.md"
     }
    ]

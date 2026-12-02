@@ -2,9 +2,9 @@
 {% from "_items.html" import details, figure, adders, own_figure, settings_form,
    form_templates, card_title with context %}
 {% from "_timeline.html" import sprite, icon, tick, drawing with context %}
-{# The Timeline tab (ADR-0075; built on the server since 2026-12-02): the drawing comes
+{# The Timeline tab (ADR-0075): the drawing comes
    from web/timeline_view.py and _timeline.html. Each card's full contents are a
-   <template> that the overlay (decision 6) shows; they reuse the card view's building
+   <template> that the overlay (decision 7) shows; they reuse the card view's building
    blocks, so editing works as there. #}
 {% block title %}Timeline{% endblock %}
 

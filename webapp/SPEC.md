@@ -566,37 +566,23 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    at the top grouped by category (People & settings, Income & pensions, Accounts,
    Properties & mortgages, Vehicles, Expenses, Triggers). Actions return to the view they were sent from. Both views share their
    building blocks (`web/templates/_items.html`).
-1b. `/timeline` "Timeline" (ADR-0075; it replaced the read-only timeline drawings of
-   ADR-0066): the timeline builder's model, laid out and drawn by the server
-   (`web/timeline_view.py`, `templates/_timeline.html`; ADR-0075 amendment 2026-12-02).
-   Expanding or collapsing a card posts the model the page carries back to
-   `POST /timeline/draw` with the view state (`view`: expanded cards, switched-off lines
-   shown), which answers the new drawing without running the engine; a model whose
-   fingerprint does not match the scenario is fetched again. `web/static/tb_page.js` only
-   opens the overlay, shows hover highlights and arrows and the timelines' tooltip, and
-   asks for those redraws. Time runs
-   down in order (not to scale) with a mark every 5 years; a "before" band holds items
-   that start before the horizon or have no date in it. Columns: the main timeline (its
-   header is the Scenario card), then each person's (header: the person card), each
-   followed by the branches of the items that belong to it; a branch takes the first free
-   column right of its parent's and merges back where it ends. Each shown item has a
-   one-line card in a column on the right (its left edge in the timeline's colour, the
-   expand / collapse handle with ▸/▾ when it has children; switch, name, figure, dates with ⚡ where
-   a trigger sets them); each item timeline has its own colour (24-colour palette, in tree
-   order), used for its card's border; hovering a card highlights its connector and node,
-   and hovering a node its connector and card. Within a month, one-off events are drawn
-   first, then starts of lines, then one-offs on a line starting that month.
-   A collapsed card hides its descendants and shows Σ their total;
-   which are expanded is kept in sessionStorage (`wealthPlanner.tbView`, sent with every
-   page request by web.js). A trigger's
-   arrow is drawn while one of its cards is hovered or open. Clicking a card or header
-   opens a modal overlay with the card view's details, switch, edit, delete and "+ Add"
-   buttons; a timeline's "(+)" opens the types it adds. The overlay lists what the card
-   belongs to, its linked items and its triggers as mini-cards that open their own card.
-   The ✓ / ☐ on a card or a mini-card switches that item (ADR-0064) at once; after a
-   switch made in the overlay the same overlay is shown again. A switched-off item keeps
-   its card but has no line, node or column unless "Show switched-off items on the
-   timelines" is ticked (kept in the same view state). Actions return to this view.
+1b. `/timeline` "Timeline" (ADR-0075): the scenario on its timelines, built and edited
+   there; drawn by the server (`web/timeline_view.py`, `templates/_timeline.html`) from
+   `POST /api/view/timeline-builder`. Time runs down in order with a mark every 5 years
+   and a "before" band; the main timeline and each person's (headers: the Scenario and
+   person cards), items that last as branches off what they belong to, one-offs as nodes;
+   one-line cards on the right (left edge = expand handle, tick, icon, name, estimate,
+   dates with ⚡), indented by depth, with brackets joining an expanded card to its
+   children. A collapsed card hides what is under it and shows Σ their total. Expanding
+   or collapsing posts the page's model back with the view state (`view`, kept in
+   sessionStorage `wealthPlanner.tbView` and sent by web.js with every page) to
+   `POST /timeline/draw`, which redraws without an engine run (a scenario fingerprint
+   guards the model). A click on a card, node, line or header opens an overlay with the
+   card view's details, switch, edit, delete and "+ Add", and mini-cards for what it
+   belongs to, its linked items and its triggers; a timeline's "(+)" opens what it adds.
+   Ticks switch items at once; switched-off items keep their card but lose their line
+   unless "Show switched-off items on the timelines" is ticked. Hover shows a card's
+   connector, node and trigger arrows, and a line's tooltip. Actions return to this view.
 2. `/run`: plays the current scenario, showing a table with one row per month and the
    columns Month | Cash | Assets | Debts | Net worth. Negative values in red.
    `/run/break-even?property=<id>` (ADR-0073; `POST /api/view/break-even {scenario,

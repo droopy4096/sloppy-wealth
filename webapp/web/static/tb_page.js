@@ -1,4 +1,4 @@
-// The Timeline tab (ADR-0075; built on the server since 2026-12-02). The server draws
+// The Timeline tab (ADR-0075). The server draws
 // everything (web/timeline_view.py, templates/_timeline.html); this script only:
 // - asks for a new drawing when a card is expanded or collapsed, or switched-off lines
 //   are shown or hidden, posting back the model the page carries (no engine run);
@@ -46,7 +46,7 @@
       .forEach(e => e.classList.add("show"));
   }
 
-  // The overlay (decision 6): a card's full contents in a modal dialog, bordered in its
+  // The overlay (decision 7): a card's full contents in a modal dialog, bordered in its
   // timeline's colour; "add:<id>" is what that timeline's "(+)" adds.
   function openDialog(main, id) {
     const dialog = main.querySelector("#tb-dialog");
@@ -63,7 +63,7 @@
     if (!id.startsWith("add:")) highlight(main, id);
   }
 
-  // One size for every mini-card (owner's request): the widest one's contents.
+  // One size for every mini-card: the widest one's contents.
   function sizeMiniCards(body) {
     const box = body.querySelector(".tb-linked");
     if (!box) return;
@@ -110,7 +110,7 @@
       }
       const add = event.target.closest("[data-add]");
       if (add) { openDialog(main, "add:" + add.dataset.add); return; }
-      // A card, a header, a node, or a timeline itself (owner's request) opens the card.
+      // A card, a header, a node or a timeline itself opens the card.
       const card = event.target.closest(".tb-card, .tb-head, .tb-node, .tb-hit");
       if (card) openDialog(main, card.dataset.id);
     });
@@ -121,7 +121,7 @@
       event.preventDefault();
       openDialog(main, target.dataset.add ? "add:" + target.dataset.add : target.dataset.id);
     });
-    // Hover or focus on a card or its node (decision 7).
+    // Hover or focus on a card or its node (decision 10).
     const thing = target => target.closest && target.closest(".tb-card, .tb-node");
     area.addEventListener("mouseover", event => { const t = thing(event.target); if (t) highlight(main, t.dataset.id); });
     area.addEventListener("mouseout", event => {

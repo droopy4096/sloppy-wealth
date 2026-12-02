@@ -12,7 +12,7 @@ triggers resolved) and the cards with their estimates (ADR-0070, ``cards.cards``
           "id": "main" | person id | item id, "kind": "main" | "person" | "item",
           "parent": timeline or item id | None, "off": bool,
           "first", "last": month index (an item's; None for main and persons),
-          "before": bool,                  # starts before the horizon (decision 8)
+          "before": bool,                  # starts before the horizon (decision 2)
           "card": card id}],               # its id, or "scenario" for main
       "nodes": [{"id", "parent": timeline or item id,
                  "month": month index | None}],   # one-off items (decision 3); None:
@@ -20,7 +20,7 @@ triggers resolved) and the cards with their estimates (ADR-0070, ``cards.cards``
       "cards": {id: card},
       "triggers": [{"id", "name", "off", "event", "target",
                     "end": bool,           # it sets the target's end (else its start)
-                    "onEnd": bool}]}       # it fires on the event's end (decision 7)
+                    "onEnd": bool}]}       # it fires on the event's end (decision 8)
     card = {"id", "name", "type", "off", "head": bool,
             "estimate": the card view's estimate of the item alone,
             "total": Decimal | None,       # the item and everything under it, per month
@@ -52,7 +52,7 @@ from state_machine.views import off_items
 
 MAIN = "main"
 SCENARIO = "scenario"            # the main timeline's header card (the card view's id)
-# What the main timeline and a person's timeline add (decision 2: as the card view's
+# What the main timeline and a person's timeline add (decision 6: as the card view's
 # Household section and person section with their head cards).
 # The rest come from the schema's head adds (persons, cash balances, retirement and each
 # jurisdiction's own, e.g. contribution room).
@@ -202,7 +202,7 @@ def _sum(values):
 
 def _dates(item, lane, dot, h0, h1, first_month, starts_by=None, ends_by=None):
     """A card's dates: "2025-03 → 2037-01", "since 2015-06 → …", or one month; "⚡" on
-    a date a trigger sets (decision 7)."""
+    a date a trigger sets (decision 8)."""
     bolt = lambda text, by: f"⚡{text}" if by else text
     if lane:
         first = month_label(lane["first"])

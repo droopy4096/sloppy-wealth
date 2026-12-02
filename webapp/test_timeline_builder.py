@@ -47,14 +47,14 @@ class Model(unittest.TestCase):
         m = timeline_builder.model(scenario(SALARY, BONUS, RETIRE, HOUSE, TAX))
         lines = {t["id"]: t for t in m["timelines"]}
         self.assertEqual([t["kind"] for t in m["timelines"][:3]], ["main", "person", "person"])
-        # Decision 2: a salary branches off its person; an associated item off its parent.
+        # Decision 3: a salary branches off its person; an associated item off its parent.
         self.assertEqual(lines["pay"]["parent"], "alex")
         self.assertEqual(lines["bonus"]["parent"], "pay")
         self.assertEqual(lines["h"]["parent"], "main")
         self.assertEqual(lines["ptax"]["parent"], "h")
         # Decision 3: a one-off is a node on its parent (retirement on its person).
         self.assertEqual(m["nodes"], [{"id": "ret", "parent": "alex", "month": 2035 * 12}])
-        # Decision 8: bought before the horizon -> the "before" band, real date shown.
+        # Decision 2: bought before the horizon -> the "before" band, real date shown.
         self.assertTrue(lines["h"]["before"])
         self.assertFalse(lines["pay"]["before"])
         self.assertEqual(m["cards"]["h"]["dates"], "since 2020-05 → …")
@@ -71,7 +71,7 @@ class Model(unittest.TestCase):
         self.assertEqual(cards["pay"]["children"], ["bonus"])
         self.assertEqual((cards["bonus"]["parent"], cards["pay"]["parent"], cards["h"]["parent"],
                           cards["alex"]["parent"]), ("pay", "alex", "scenario", None))
-        # Decision 2: what each "(+)" adds, as the card view.
+        # Decision 6: what each "(+)" adds, as the card view.
         self.assertIn("property", cards["scenario"]["adds"])
         self.assertNotIn("income", cards["scenario"]["adds"])
         self.assertIn("income", cards["alex"]["adds"])
@@ -87,7 +87,7 @@ class Model(unittest.TestCase):
 
     def test_triggers(self):
         m = timeline_builder.model(scenario(SALARY, RETIRE, ENDS))
-        # Decision 7: the date set by a trigger, and the arrow's two ends.
+        # Decision 8: the date set by a trigger, and the arrow's two ends.
         self.assertEqual(m["cards"]["pay"]["ends_by"], "Ends at retirement")
         self.assertEqual(m["triggers"], [{"id": "t", "name": "Ends at retirement",
                                           "off": False, "event": "ret", "target": "pay",
@@ -158,7 +158,7 @@ class Page(unittest.TestCase):
         for cid in ("scenario", "alex", "sam", "pay", "bonus", "h", "ptax"):
             self.assertIsNotNone(template(html, f"tb-detail-{cid}"))
         detail = template(html, "tb-detail-pay")
-        # Decision 6: details, switch, edit, delete and what it adds, as in the card view.
+        # Decision 7: details, switch, edit, delete and what it adds, as in the card view.
         self.assertIn('data-edit="pay"', detail)
         self.assertIn("/items/pay/delete", detail)
         self.assertIn("/items/pay/toggle", detail)
@@ -176,7 +176,7 @@ class Page(unittest.TestCase):
         house = template(html, "tb-detail-h")
         self.assertIn('data-open="scenario"', house)
         self.assertIn('<template id="form-income">', html)
-        # Decision 6: a timeline's "(+)" lists what it adds, with the owner or parent set.
+        # Decision 7: a timeline's "(+)" lists what it adds, with the owner or parent set.
         add = template(html, "tb-add-alex")
         self.assertIn("Add to Alex", add)
         self.assertIn('data-kind="income"', add)
@@ -204,7 +204,7 @@ class Page(unittest.TestCase):
 
     def test_redraw_for_expand_and_collapse(self):
         # The page carries the model; posting it back with the view state draws again
-        # without the API (ADR-0075 amendment 2026-12-02); a stale model is rebuilt.
+        # without the API (ADR-0075 decision 11); a stale model is rebuilt.
         client = app.app.test_client()
         s = scenario(SALARY, BONUS, HOUSE, TAX)
         html = client.post("/timeline", data={"scenario": json.dumps(s)}).data.decode()
@@ -274,7 +274,7 @@ entries = lambda out: [r["id"] for r in out["rows"] if r["kind"] == "entry"]
 
 
 class Layout(unittest.TestCase):
-    """The Timeline tab's layout on the server (ADR-0075 amendment 2026-12-02)."""
+    """The Timeline tab's layout on the server (ADR-0075 decision 11)."""
 
     def test_collapsed_cards_hide_their_children_heads_are_open(self):
         self.assertEqual(entries(layout(small_model())), ["house", "pay", "car", "ret"])

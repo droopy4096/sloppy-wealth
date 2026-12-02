@@ -1,4 +1,4 @@
-{# The Timeline tab's drawing (ADR-0075, built on the server since 2026-12-02): the
+{# The Timeline tab's drawing (ADR-0075): the
    picture from web/timeline_view.py as SVG (time marks, timelines, nodes, connectors,
    trigger arrows) and HTML (headers, one-line cards, brackets). tb_page.js only shows
    and hides things (hover, arrows, tooltip) and asks for a new drawing when a card is
@@ -15,7 +15,7 @@
 <svg class="tb-icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" role="img" aria-label="{{ type }}"><title>{{ type }}</title><use href="#tb-ic-{{ type }}"/></svg>
 {%- endmacro %}
 
-{# The on/off tick of a card or mini-card (owner's request): a form, so switching needs
+{# The on/off tick of a card or mini-card: a form, so switching needs
    no script; the item and what belongs to it follow (ADR-0064). #}
 {% macro tick(id, off, name) -%}
 <form class="inline keep-scroll tb-switch" method="post" action="{{ url_for('web.toggle_item', item_id=id) }}"><button type="submit" class="tb-tick{% if off %} off{% endif %}" aria-pressed="{{ 'false' if off else 'true' }}" aria-label="switch {{ name }}" title="{% if off %}switched off: click to switch {{ name }} on{% else %}on: click to switch {{ name }} off (what belongs to it follows){% endif %}">{{ "☐" if off else "✓" }}</button></form>
@@ -52,7 +52,7 @@
   {% endif %}
   {% endfor %}
   {# Nodes: a dot where an item that lasts starts, a diamond for a one-off; the faint
-     connector to its card; "(+)" just under a timeline's start (decision 2). #}
+     connector to its card; "(+)" just under a timeline's start (decision 6). #}
   {% for p in pic.points %}
   <line x1="{{ p.x + 6 }}" x2="{{ p.guide_x }}" y1="{{ p.y }}" y2="{{ p.y }}" class="tb-guide" data-id="{{ p.id }}" stroke="{{ p.colour }}"/>
   {% if p.kind == "line" %}
@@ -62,14 +62,14 @@
   <path d="M{{ p.x }},{{ p.y - 6 }} L{{ p.x + 6 }},{{ p.y }} L{{ p.x }},{{ p.y + 6 }} L{{ p.x - 6 }},{{ p.y }} Z" class="tb-node{% if p.off %} off{% endif %}" data-id="{{ p.id }}" stroke="{{ p.colour }}" fill="#fff"/>
   {% endif %}
   {% endfor %}
-  {# Trigger arrows (decision 7): shown while one of their two cards is hovered, focused
+  {# Trigger arrows (decision 8): shown while one of their two cards is hovered, focused
      or open in the overlay. #}
   {% for a in pic.arrows %}
   <path d="{{ a.d }}" class="tb-trigger{% if a.off %} off{% endif %}" data-ends="{{ a.ends }}" marker-end="url(#tb-arrow)"><title>⚡ {{ a.name }}</title></path>
   {% endfor %}
   </g>
 </svg>
-{# Headers: the Scenario card and each person card (decision 8). #}
+{# Headers: the Scenario card and each person card (decision 3). #}
 {% for h in pic.heads %}
 <div class="tb-head" data-id="{{ h.card.id }}" title="{{ h.card.name }}" tabindex="0" style="left:{{ g + h.x }}px;width:{{ h.w }}px">
   {% if h.card.children %}{{ expander("tb-toggle", h.id, h.open, h.card.name, "everything on this timeline") }}{% endif %}

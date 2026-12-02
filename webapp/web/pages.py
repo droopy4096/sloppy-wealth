@@ -280,7 +280,7 @@ def timeline_page():
 @web.post("/timeline/draw")
 def timeline_draw():
     """The Timeline tab's drawing alone, after a card is expanded or collapsed or the
-    switched-off lines are shown or hidden (ADR-0075 amendment 2026-12-02): the browser
+    switched-off lines are shown or hidden (ADR-0075 decision 11): the browser
     posts back the model the page carries, so no engine run is needed; a model that does
     not match the scenario (it changed meanwhile) is fetched again."""
     scenario, _ = posted_scenario()
