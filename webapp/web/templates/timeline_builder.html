@@ -92,7 +92,6 @@ gives the exact amounts.
 {{ sprite(tb_model.cards.values()|map(attribute="type")|list + ["trigger"]) }}
 <p class="tb-options"><label title="switched-off items always keep their card; this also draws their timelines, greyed"><input type="checkbox" id="tb-show-off"{% if pic.view.showOff %} checked{% endif %}> Show switched-off items on the timelines</label></p>
 <div class="tb-scroll">{{ drawing(pic) }}</div>
-<script type="application/json" id="tb-model">{{ tb_model|state_json }}</script>
 {% for card in tb_model.cards.values() %}
 {% set colour = pic.colour.get(card.id, "#555") %}
 <template id="tb-detail-{{ card.id }}" data-colour="{{ colour }}">{{ detail(card) }}</template>

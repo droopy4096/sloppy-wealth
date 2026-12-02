@@ -139,16 +139,15 @@ class Model(unittest.TestCase):
 
 
 class Page(unittest.TestCase):
-    def test_page_carries_the_model_and_the_nav_link(self):
+    def test_page_and_nav_link(self):
         client = app.app.test_client()
         s = scenario(SALARY, BONUS, HOUSE)
         html = client.post("/timeline", data={"scenario": json.dumps(s)}).data.decode()
-        self.assertIn('id="tb-root"', html)
-        model = json.loads(html.split('id="tb-model">')[1].split("</script>")[0])
-        self.assertEqual(model["cards"]["pay"]["total"], "6100.00")     # amounts as strings
-        self.assertIn('href="/timeline"', html)
         self.assertIn('id="tb-root"', html)                       # drawn by the server
         self.assertIn('<use href="#tb-ic-income"/>', html)
+        self.assertIn('id="tb-triggers"', html)
+        self.assertIn('href="/timeline"', html)
+        self.assertIn("tb_page.js", html)
 
     def test_overlay_contents(self):
         client = app.app.test_client()
@@ -202,26 +201,28 @@ class Page(unittest.TestCase):
         self.assertIn('<span class="tb-mini-name">Ends at retirement → Retirement</span>', mini)
         self.assertIn('data-open="pay"', ret)
 
-    def test_redraw_for_expand_and_collapse(self):
-        # The page carries the model; posting it back with the view state draws again
-        # without the API (ADR-0075 decision 11); a stale model is rebuilt.
+    def test_everything_drawn_collapsed_parts_hidden(self):
+        # Decision 11: the page carries the fully expanded picture; what sits under a
+        # collapsed card is tagged and hidden, so expanding needs no request.
         client = app.app.test_client()
         s = scenario(SALARY, BONUS, HOUSE, TAX)
+        row = lambda html, iid: re.search(
+            rf'<div class="tb-row tb-entry" data-under="([^"]*)"( hidden)? style="[^"]*">'
+            rf'(?:(?!<div class="tb-row).)*?data-id="{iid}"', html, re.S)
         html = client.post("/timeline", data={"scenario": json.dumps(s)}).data.decode()
-        model = html.split('id="tb-model">')[1].split("</script>")[0]
-        cards = lambda page: re.findall(r'class="tb-card[^"]*" data-id="([^"]+)"', page)
-        self.assertNotIn("bonus", cards(html))                       # collapsed at first
-        view = json.dumps({"open": {"pay": True}})
-        draw = client.post("/timeline/draw", data={"scenario": json.dumps(s), "model": model,
-                                                   "view": view}).data.decode()
-        self.assertTrue(draw.lstrip().startswith('<div id="tb-root"'))          # the drawing alone
-        self.assertIn("bonus", cards(draw))                          # expanded
-        stale = json.loads(model.replace("\\u003c", "<"))
-        stale["fingerprint"] = "other"
-        stale["cards"]["pay"]["name"] = "Stale name"
-        draw = client.post("/timeline/draw", data={"scenario": json.dumps(s), "view": view,
-                                                   "model": json.dumps(stale)}).data.decode()
-        self.assertNotIn("Stale name", draw)                         # rebuilt from the scenario
+        bonus = row(html, "bonus")
+        self.assertEqual(bonus.group(1).split(), ["pay", "alex"])      # what it sits under
+        self.assertTrue(bonus.group(2))                                 # pay starts collapsed
+        self.assertFalse(row(html, "pay").group(2))
+        opened = client.post("/timeline", data={"scenario": json.dumps(s),
+                                                "view": json.dumps({"open": {"pay": True}})})
+        self.assertFalse(row(opened.data.decode(), "bonus").group(2))  # drawn as it was left
+
+    def test_pages_are_compressed(self):
+        client = app.app.test_client()
+        r = client.post("/timeline", data={"scenario": json.dumps(scenario(SALARY))},
+                        headers={"Accept-Encoding": "gzip"})
+        self.assertEqual(r.headers.get("Content-Encoding"), "gzip")
 
     def test_page_when_the_model_fails(self):
         client = app.app.test_client()
@@ -235,7 +236,7 @@ class Page(unittest.TestCase):
         client = app.app.test_client()
         r = client.post("/items/pay/toggle", data={"scenario": json.dumps(scenario(SALARY))},
                         headers={"X-Builder-View": "timeline"})
-        self.assertIn('id="tb-model"', r.data.decode())
+        self.assertIn('id="tb-root"', r.data.decode())
 
 
 # ---------------------------------------------------------------- the server-side layout

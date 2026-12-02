@@ -24,7 +24,8 @@ compact card, full details and editing in an overlay.
    belongs to (its host, else its person for a person's own types, else the household)
    and merges back after its last month, or after the last one-off drawn on it (e.g. a
    sale); one-off items are diamonds on their parent's line. A branch takes the first
-   free column right of its parent's, so lines and cards never overlap. Each item
+   free column right of its parent's in the fully expanded picture, so lines and cards
+   never overlap (columns stay reserved when cards are collapsed). Each item
    timeline has its own colour (24-colour palette, in tree order); main and persons are
    grey.
 4. **Cards.** One line per item in a column right of the timelines, on its node's row,
@@ -56,21 +57,26 @@ compact card, full details and editing in an overlay.
 10. **Hover.** Hovering or focusing a card or node highlights both and the connector
     between them; hovering a line shows a tooltip at once (item, type, dates, what it
     belongs to, with its icon). Cards, headers and "(+)" take keyboard focus.
-11. **Built on the server** (ADR-0069). The API's view `POST /api/view/timeline-builder`
-    (`timeline_builder.py`) gives the model: timelines, nodes, cards with estimates and
-    totals, triggers. The web module lays it out and draws it (`web/timeline_view.py`,
-    `templates/_timeline.html`; the icons are the original SVG files in
-    `web/static/icons/`, mapped to item types in `web/icons.py`). The page carries the model;
-    expanding or collapsing posts it back with the view state to `POST /timeline/draw`,
-    which redraws without an engine run (a scenario fingerprint guards the posted model).
-    `web/static/tb_page.js` only opens the overlay, shows highlights, arrows and the
-    tooltip, and asks for redraws.
+11. **Built on the server, toggled in the browser** (ADR-0069). The API's view
+    `POST /api/view/timeline-builder` (`timeline_builder.py`) gives the model: timelines,
+    nodes, cards with estimates and totals, triggers. The web module draws the fully
+    expanded picture as rows (`web/timeline_view.py`, `templates/_timeline.html`; the
+    icons are the original SVG files in `web/static/icons/`, mapped to item types in
+    `web/icons.py`): each row carries its own pieces of every line, branch, merge, node,
+    connector and bracket, tagged with the items they sit under. Expanding, collapsing
+    and showing switched-off lines only hide or show tagged pieces, so a hidden row takes
+    no room and needs no request; the view state is kept in the tab and sent with every
+    page, so the server draws it the same way. `web/static/tb_page.js` hides and shows,
+    draws a trigger's arrow from where its ends are on the page, finds the line under
+    the pointer, and runs the overlay. Pages are gzip-compressed (the rows repeat a lot).
 
 ## Alternatives considered
-- **The browser lays out and draws** (instant expand/collapse): tried first; about 830
-  lines of JavaScript with their own tests. Replaced by drawing on the server.
-- **A full page rebuild per expand/collapse**: about 760 ms for an 89-item scenario, most
-  of it an engine run in the timeline model; hence the posted-back model.
+- **The browser lays out and draws**: tried first; about 830 lines of JavaScript with
+  their own tests. Replaced by drawing on the server.
+- **A redraw from the server per expand/collapse** (posting the model back, about 11 ms
+  plus the network; a full page rebuild is about 760 ms for 89 items): tried; replaced
+  by toggling pre-drawn rows, which needs no request but keeps the columns of the fully
+  expanded picture.
 - **A time axis to scale** (busy years crowd), or **one row per month** (no year scale).
 - **Colours by item type** (repeat side by side); **a line through the middle of the
   card column** to group children (runs behind unrelated cards); **a separate ▸ / ▾**
@@ -80,8 +86,9 @@ compact card, full details and editing in an overlay.
 ## Consequences
 - A third builder over the same scenario, API commands and forms; the engine, the
   scenario format and the golden suite are unchanged.
-- An expand or collapse is a round trip (about 11 ms on the server); every edit rebuilds
-  the page (about 760 ms for 89 items).
-- The page carries every card's overlay: about 660 KB for 89 items.
+- Expanding and collapsing are instant; every edit rebuilds the page (about 760 ms for
+  89 items). The graph is as wide as the fully expanded picture.
+- The page carries every row and every card's overlay: about 1 MB for 89 items, about
+  70 KB gzip-compressed.
 - Items whose hosts loop make the engine recurse without end (issue #18); the timeline
   view answers with an error instead of failing until validation rejects them.

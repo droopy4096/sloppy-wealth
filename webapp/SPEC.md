@@ -573,11 +573,12 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    person cards), items that last as branches off what they belong to, one-offs as nodes;
    one-line cards on the right (left edge = expand handle, tick, icon, name, estimate,
    dates with ⚡), indented by depth, with brackets joining an expanded card to its
-   children. A collapsed card hides what is under it and shows Σ their total. Expanding
-   or collapsing posts the page's model back with the view state (`view`, kept in
-   sessionStorage `wealthPlanner.tbView` and sent by web.js with every page) to
-   `POST /timeline/draw`, which redraws without an engine run (a scenario fingerprint
-   guards the model). A click on a card, node, line or header opens an overlay with the
+   children. A collapsed card hides what is under it and shows Σ their total. The page is
+   the fully expanded picture as rows, each piece tagged with the items it sits under;
+   expanding, collapsing and showing switched-off lines hide or show pieces in the
+   browser, with no request (the view state, `wealthPlanner.tbView`, is sent by web.js
+   with every page so the server draws it the same way; pages are gzip-compressed).
+   A click on a card, node, line or header opens an overlay with the
    card view's details, switch, edit, delete and "+ Add", and mini-cards for what it
    belongs to, its linked items and its triggers; a timeline's "(+)" opens what it adds.
    Ticks switch items at once; switched-off items keep their card but lose their line

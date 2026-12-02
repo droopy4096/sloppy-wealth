@@ -1,12 +1,13 @@
-"""The Timeline tab's picture (ADR-0075): the
-API's model (``timeline_builder.py``) and the view state (which cards are expanded,
-whether switched-off items are drawn) laid out into rows, columns and shapes that
-``templates/_timeline.html`` draws as SVG and HTML. No engine imports (ADR-0069).
+"""The Timeline tab's picture (ADR-0075 decision 11): the API's model
+(``timeline_builder.py``) laid out fully expanded into rows, columns and shapes that
+``templates/_timeline.html`` draws; ``picture`` tags each piece with the items it sits
+under, so the page hides what is collapsed without a request. No engine imports
+(ADR-0069). ``layout`` (also usable for a partly expanded view, as the tests do):
 
 - Time runs down (decision 2): an "entry" row for each start of an item that lasts and
   each one-off node that is shown, in order of month; a mark row every 5 years (and the
   horizon's first year); nothing else, so empty years shrink to their mark. Items that
-  start before the horizon or have no date in it sit in a band at the top (decision 2).
+  start before the horizon or have no date in it sit in a band at the top.
 - Within a month, one-off events (a retirement, a sale) come first, so what they start
   or end that month is drawn after them; then the starts of lines; then one-offs on a
   line that starts that same month (e.g. a cost at a purchase).
@@ -16,13 +17,9 @@ whether switched-off items are drawn) laid out into rows, columns and shapes tha
   columns and every card has its own row. A line runs on past the last one-off drawn
   on it (e.g. a house's sale and selling costs, the month after its last month) and
   merges back only below it.
-- A card's children are shown only while it is expanded (decision 5); the main and
-  person timelines are expanded unless collapsed. Switched-off items keep their card
-  but get no line, node or column unless the view asks to show them.
 """
 from decimal import Decimal, InvalidOperation
 
-from .icons import COLOUR as ICON_COLOUR
 
 ROW_H, MARK_H, HEAD_H, COL_W, GROUP_MIN, GAP, BOTTOM_PAD = 50, 22, 58, 20, 156, 24, 24
 GUTTER = 64                     # the year labels, left of the timelines
@@ -179,7 +176,7 @@ def layout(model, open_state=None, hide_off=True):
                       "open": is_open(t["id"])})
         x += width + GAP
     group_x = {h["id"]: h["x"] for h in heads}
-    x_of = lambda iid: group_x[top_of(iid)] + COL_W / 2 + slots[iid] * COL_W
+    x_of = lambda iid: group_x[top_of(iid)] + COL_W // 2 + slots[iid] * COL_W
     cards_x = x
 
     lanes = [{"id": t["id"], "x": x_of(t["id"]), "y1": HEAD_H, "y2": bottom, "top": True,
@@ -264,110 +261,145 @@ def lane_tip(model, lines, t):
             + (" · switched off" if card.get("off") else ""))
 
 
-def brackets(model, L):
-    """An expanded card joined to its shown children by a bracket right of the cards: a
-    vertical line, a tie to the card and each child. Brackets whose spans overlap get
-    separate columns, in order of their top (an enclosing group left of the groups inside
-    it)."""
-    shown = {c["id"]: c for c in L["cards"]}
-    mid = lambda c: c["y"] + c["h"] / 2
-    found = []
-    for c in L["cards"]:
-        kids = [shown[k] for k in model["cards"].get(c["id"], {}).get("children", []) if k in shown]
-        if c["open"] and kids:
-            ties = [mid(k) for k in kids]
-            found.append({"id": c["id"], "top": mid(c), "bottom": max(ties), "ties": ties})
-    found.sort(key=lambda b: b["top"])
-    used = []
-    for b in found:
-        col = 0
-        while col < len(used) and any(b["top"] <= e + 6 and b["bottom"] >= t - 6
-                                      for t, e in used[col]):
-            col += 1
-        if col == len(used):
-            used.append([])
-        used[col].append((b["top"], b["bottom"]))
-        b["column"] = col
-    return found, len(used)
-
-
-def arrows(model, L):
-    """Each trigger's arrow (decision 8), shown by the page while one of its two cards is
-    hovered, focused or open: from the event's node (or its end, when it fires on it) to
-    the start or end it sets; an end is where a branch merges back into its parent's
-    line, or the bottom of a branch still running at the horizon end. The curve leaves
-    the node to the left and comes into its target from the side facing the node."""
-    lanes = {ln["id"]: ln for ln in L["lanes"] if not ln["top"]}
-    points = {p["id"]: p for p in L["points"]}
-
-    def at(iid, end):
-        lane = lanes.get(iid) if end else None
-        if lane:
-            return (lane["px"] if lane["merge"] else lane["x"]), lane["y2"]
-        p = points.get(iid)
-        return (p["x"], p["y"]) if p else None
-    found = []
-    for t in model["triggers"]:
-        a, b = at(t["event"], t["onEnd"]), at(t["target"], t["end"])
-        if not a or not b:
-            continue                                    # one end is hidden
-        dx = b[0] - a[0]
-        reach = max(28, abs(dx) * 0.45)
-        side = 1 if dx < 0 else -1
-        found.append({"id": t["id"], "name": t["name"], "off": t["off"],
-                      "ends": f"{t['event']} {t['target']}",
-                      "d": f"M{a[0]},{a[1]} C{a[0] - reach},{a[1]} "
-                           f"{b[0] + side * reach},{b[1]} {b[0]},{b[1]}"})
-    return found
+MERGE_H = 12                    # a thin row where branches merge back into their parent
 
 
 def picture(model, view):
-    """Everything the template draws: the layout plus colours, shapes, figures, tips,
-    brackets and arrows. ``view``: {"open": {id: bool}, "showOff": bool}."""
-    L = layout(model, view.get("open"), hide_off=not view.get("showOff"))
+    """Everything the template draws, as rows (ADR-0075 decision 11): the fully expanded
+    layout, each row carrying its own pieces of every line, branch, merge, node,
+    connector and bracket, each tagged with ``under``: the items it sits under. The page
+    hides a piece while any of those is collapsed, and switched-off lines unless asked,
+    so expanding, collapsing and showing switched-off lines need no request; rows close
+    up by themselves. ``view`` ({"open": {id: bool}, "showOff": bool}) only sets what is
+    hidden at first."""
+    every = {i: True for i in model["cards"]} | {t["id"]: True for t in model["timelines"]}
+    L = layout(model, every, hide_off=False)
     colour = colours(model)
     col = lambda iid: colour.get(iid, TOP_COLOUR)
+    cards = model["cards"]
     lines = {t["id"]: t for t in model["timelines"]}
-    found, columns = brackets(model, L)
-    bracket_w = 16 + columns * BRACKET_GAP
-    for lane in L["lanes"]:
-        t = lines[lane["id"]]
-        lane.update(colour=col(lane["id"]), card=t["card"], tip=lane_tip(model, lines, t),
-                    type=model["cards"].get(t["card"], {}).get("type", ""))
-        if not lane["top"]:
-            d = (f"M{lane['px']},{lane['y1'] - 12} C{lane['px']},{lane['y1']} "
-                 f"{lane['x']},{lane['y1'] - 12} {lane['x']},{lane['y1']}"
-                 f" L{lane['x']},{lane['y2'] - 12 if lane['merge'] else lane['y2']}")
-            if lane["merge"]:
-                d += (f" C{lane['x']},{lane['y2']} {lane['px']},{lane['y2'] - 12} "
-                      f"{lane['px']},{lane['y2']}")
-            lane["d"] = d
-    for p in L["points"]:
-        card = model["cards"].get(p["id"], {})
-        p.update(colour=col(p["id"]), off=card.get("off"), name=card.get("name"),
-                 adds=bool(card.get("adds")), guide_x=L["cards_x"] + p["depth"] * INDENT)
-    for c in L["cards"]:
-        card = model["cards"][c["id"]]
-        text, tip = figure(card, c["has_children"] and not c["open"])
-        set_by = "; ".join(x for x in (card.get("starts_by") and f"starts: ⚡ {card['starts_by']}",
-                                       card.get("ends_by") and f"ends: ⚡ {card['ends_by']}") if x)
-        c.update(card=card, colour=col(c["id"]), indent=c["depth"] * INDENT, figure=text,
-                 figure_tip=tip,
-                 title=(f"{card['name']} · {card['type']} · {text + ' · ' if text else ''}"
-                        f"{card['dates']}" + (f" ({set_by})" if set_by else "")))
+    nodes = {n["id"]: n for n in model["nodes"]}
+    tops = [t["id"] for t in model["timelines"] if t["kind"] != "item"]
+    parent_of = lambda iid: (lines.get(iid) or nodes.get(iid) or {}).get("parent")
+
+    def under(iid):                                 # the items an item sits under
+        found, p = [], parent_of(iid)
+        while p:
+            found.append(p)
+            p = parent_of(p)
+        return found
+
+    is_off = lambda iid: bool(cards.get(iid, {}).get("off"))
+    lanes = {ln["id"]: ln for ln in L["lanes"] if not ln["top"]}
+    top_lanes = [ln for ln in L["lanes"] if ln["top"]]
+    points = {p["id"]: p for p in L["points"]}
+
+    # Rows, with a merge row where branches end (before the first row at or after it).
+    plain = [r for r in L["rows"] if r["kind"] != "end"]
+    merges = {}
+    for ln in lanes.values():
+        if ln["merge"]:
+            at = next((i for i, r in enumerate(plain) if r["y"] >= ln["y2"]), len(plain))
+            merges.setdefault(at, []).append(ln["id"])
+    rows = []
+    for i, r in enumerate(plain + [None]):
+        if i in merges:
+            rows.append({"kind": "merge", "h": MERGE_H, "merges": merges[i]})
+        if r is not None:
+            rows.append(dict(r))
+    end = next(r for r in L["rows"] if r["kind"] == "end")
+    rows.append(dict(end))
+    index = {r["id"]: k for k, r in enumerate(rows) if r["kind"] == "entry"}
+    merge_at = {lid: k for k, r in enumerate(rows) if r["kind"] == "merge" for lid in r["merges"]}
+
+    def piece(lid, kind, d, **extra):
+        return dict(extra, kind=kind, d=d, id=lid, x=lanes[lid]["x"], colour=col(lid),
+                    under=under(lid), off=is_off(lid))
+
+    spans = {lid: (index[lid], merge_at.get(lid, len(rows) - 1)) for lid in lanes}
+    for k, r in enumerate(rows):
+        h, c = r["h"], r["h"] // 2
+        segs = [dict(kind="pass", d=f"M{ln['x']},0 V{h}", id=ln["id"], x=ln["x"],
+                     colour=col(ln["id"]), under=[], off=False) for ln in top_lanes]
+        for lid, (first, last) in spans.items():
+            ln = lanes[lid]
+            x, px = ln["x"], ln["px"]
+            if k == first:
+                segs.append(piece(lid, "start", f"M{px},{c - 12} C{px},{c} {x},{c - 12} {x},{c} V{h}"))
+            elif first < k < last or (k == last and r["kind"] == "end" and ln["open"]):
+                if r["kind"] == "end":
+                    segs.append(piece(lid, "open", f"M{x},0 V6 M{x - 4},0 L{x},6 L{x + 4},0",
+                                      anchor=(x, 0)))
+                else:
+                    segs.append(piece(lid, "pass", f"M{x},0 V{h}"))
+            elif k == last and r["kind"] == "merge":
+                segs.append(piece(lid, "merge", f"M{x},0 C{x},{h} {px},0 {px},{h}",
+                                  anchor=(px, h)))
+        r["segs"] = segs
+        if r["kind"] == "entry":
+            iid, card = r["id"], cards[r["id"]]
+            p = points[iid]
+            text, tip = figure(card, False)
+            closed = figure(card, True)[0] if card.get("children") else None
+            set_by = "; ".join(x for x in (card.get("starts_by") and f"starts: ⚡ {card['starts_by']}",
+                                           card.get("ends_by") and f"ends: ⚡ {card['ends_by']}") if x)
+            r.update(card=card, under=under(iid), colour=col(iid), off=is_off(iid),
+                     node=dict(p, colour=col(iid), adds=bool(card.get("adds")),
+                               name=card.get("name")),
+                     indent=p["depth"] * INDENT, figure=text, figure_closed=closed,
+                     figure_tip=tip,
+                     title=(f"{card['name']} · {card['type']} · {text + ' · ' if text else ''}"
+                            f"{card['dates']}" + (f" ({set_by})" if set_by else "")))
+        else:
+            r["under"] = []
+            r["text"] = {"end": "end", "band": "before"}.get(r["kind"], r.get("label", ""))
+
+    # Brackets: an expanded card tied to its children right of the cards; overlapping
+    # ones in separate columns, in order of their top.
+    found = []
+    for iid, k in index.items():
+        kids = [index[c] for c in cards[iid].get("children", []) if c in index]
+        if kids:
+            found.append({"id": iid, "top": k, "bottom": max(kids), "ties": set(kids)})
+    found.sort(key=lambda b: b["top"])
+    used = []
+    for b in found:
+        column = 0
+        while column < len(used) and any(b["top"] <= e and b["bottom"] >= t for t, e in used[column]):
+            column += 1
+        if column == len(used):
+            used.append([])
+        used[column].append((b["top"], b["bottom"]))
+        x = 8 + column * BRACKET_GAP
+        for k in range(b["top"], b["bottom"] + 1):
+            h, c = rows[k]["h"], rows[k]["h"] // 2
+            y1 = c if k == b["top"] else 0
+            y2 = c if k == b["bottom"] else h
+            d = f"M{x},{y1} V{y2}" + (f" M0,{c} H{x}" if k == b["top"] or k in b["ties"] else "")
+            rows[k].setdefault("brackets", []).append(
+                {"d": d, "colour": col(b["id"]), "under": under(b["id"]) + [b["id"]],
+                 "dot": c if k in b["ties"] else None})
+    bracket_w = 16 + len(used) * BRACKET_GAP
+
     for h in L["heads"]:
-        card = model["cards"][h["card"]]
+        card = cards[h["card"]]
         h.update(card=card, figure=(f"Σ {money(card['total'])}/mo" if card.get("total") is not None
                                     else figure(card, False)[0]))
-    for b in found:
-        b.update(colour=col(b["id"]), x=8 + b["column"] * BRACKET_GAP)
-    marks = [dict(r, text="end" if r["kind"] == "end" else "before" if r["kind"] == "band"
-                  else r["label"]) for r in L["rows"] if r["kind"] != "entry"]
-    return dict(L, marks=marks, brackets=found, bracket_w=bracket_w, colour=colour,
-                arrows=arrows(model, L), gutter=GUTTER, card_min=CARD_MIN, card_max=CARD_MAX,
-                width=GUTTER + L["cards_x"] + CARD_MAX + bracket_w,
-                icon_colour=ICON_COLOUR, view={"open": _known(view.get("open"), model),
-                                               "showOff": bool(view.get("showOff"))})
+    for ln in top_lanes + list(lanes.values()):
+        t = lines[ln["id"]]
+        ln.update(tip=lane_tip(model, lines, t), card=t["card"],
+                  type=cards.get(t["card"], {}).get("type", ""))
+    tips = {ln["id"]: ln for ln in top_lanes + list(lanes.values())}
+    state = {"open": _known(view.get("open"), model), "showOff": bool(view.get("showOff"))}
+    is_open = lambda iid: state["open"].get(iid, iid in tops)
+    hidden = lambda ids: any(not is_open(i) for i in ids)
+    return {"rows": rows, "heads": L["heads"], "graph_w": L["cards_x"], "gutter": GUTTER,
+            "head_h": HEAD_H, "card_min": CARD_MIN, "card_max": CARD_MAX,
+            "bracket_w": bracket_w, "colour": colour, "tops": tops,
+            # lane id -> [tooltip, icon type, card id], for the page's tooltip and clicks
+            "tip_map": {i: [ln["tip"], ln["type"], ln["card"]] for i, ln in tips.items()},
+            "triggers": model["triggers"], "view": state, "is_open": is_open,
+            "hidden": hidden}
 
 
 def _known(open_state, model):

@@ -2185,7 +2185,7 @@ class TimelineModel(unittest.TestCase):
         client.scenario = self.scenario()
         page = client.get("/timeline").data.decode()
         self.assertIn('<a href="/timeline"', page)
-        self.assertIn('id="tb-model"', page)
+        self.assertIn('id="tb-root"', page)
         self.assertIn('<template id="tb-detail-ptax"', page)
         self.assertNotIn("Builder (timeline)", page)
         self.assertEqual(client.get("/timeline-builder").status_code, 404)
