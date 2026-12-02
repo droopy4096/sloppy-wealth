@@ -140,7 +140,10 @@ Owner's requests after the first review:
   wide, headers 58px tall and timeline groups at least 156px wide. Then (owner's
   follow-up) icons 23px on cards and headers, rows 50px tall, and more room inside a
   card (14-16px side padding, wider gaps between its parts); a wider gap after the icon
-  (about 14px on cards, 9px on headers) so it stands clear of the name.
+  (about 14px on cards, 9px on headers) so it stands clear of the name. Then card and
+  header text 10% smaller again (15.1px, dates 14px, header figure 13px), icons kept at
+  23px; and each child card indented 14px per level under its main or person timeline,
+  its right edge still in line with the others (owner's follow-up).
 - **Grouping hint for an expanded card (owner's request)**: a bracket on the right of
   the card column: a vertical line in the card's colour, with a short tie from the right
   edge of the expanded card and of each of its shown children (a dot at each child).

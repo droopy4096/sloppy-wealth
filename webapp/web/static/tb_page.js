@@ -19,6 +19,7 @@
     "#bd9e39", "#a55194", "#3182bd", "#637939", "#ce6dbd", "#b5452b", "#5254a3", "#d6616b",
     "#31a354", "#8ca252"];
   const TOP_COLOR = "#555";
+  const INDENT = 14;                         // px a child card is indented per level
   const BRACKET_GAP = 9;                     // px between bracket columns right of the cards
   const CARD_ICON = 23;                      // px; icons on cards and headers (owner's request)
 
@@ -135,6 +136,13 @@
     root.textContent = "";
     root.style.position = "relative";
     root.style.height = L.height + "px";
+    // A child card is indented by its depth under the main or person timeline (owner's
+    // request), its right edge staying in line with the others.
+    const indent = id => {
+      let n = 0;
+      for (let p = (model.cards[id] || {}).parent; p && model.cards[p] && !model.cards[p].head; p = model.cards[p].parent) n++;
+      return n * INDENT;
+    };
     const brackets = groupBrackets(model, L);
     const bracketW = 16 + brackets.columns * BRACKET_GAP;
     root.style.minWidth = (L.width + GUTTER + bracketW) + "px";
@@ -187,7 +195,7 @@
     for (const p of L.points) {
       const card = model.cards[p.id] || {};
       // The connector to the card, highlighted while the card is hovered.
-      svgEl("line", { x1: p.x + 6, x2: L.cardsX, y1: p.y, y2: p.y, class: "tb-guide",
+      svgEl("line", { x1: p.x + 6, x2: L.cardsX + indent(p.id), y1: p.y, y2: p.y, class: "tb-guide",
                       "data-id": p.id, stroke: colorOf(p.id) }, g);
       const attrs = { class: "tb-node" + (card.off ? " off" : ""), "data-id": p.id,
                       stroke: colorOf(p.id) };
@@ -234,8 +242,8 @@
     for (const c of L.cards) {
       const card = model.cards[c.id];
       const box = el("div", { class: "tb-card" + (card.off ? " off" : ""), "data-id": c.id,
-                              style: `left:${GUTTER + c.x}px;top:${c.y + 4}px;height:${c.h - 8}px;` +
-                                     `line-height:${c.h - 12}px;width:${cardWidth}px;` +
+                              style: `left:${GUTTER + c.x + indent(c.id)}px;top:${c.y + 4}px;height:${c.h - 8}px;` +
+                                     `line-height:${c.h - 12}px;width:${cardWidth - indent(c.id)}px;` +
                                      `border-color:${colorOf(c.id)}` }, root);
       tick(box, c.id, card.off, card.name);
       el("span", { class: "tb-toggle", text: c.hasChildren ? (c.open ? "▾" : "▸") : "",
