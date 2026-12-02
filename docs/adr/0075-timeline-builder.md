@@ -62,7 +62,8 @@ compact card, full details and editing in an overlay.
    before, the line's "(+)" also made the item the target, the same as the overlay.
 7. **Overlay.** Clicking a card, node, line or header opens a modal with the card view's
    details, switch, edit, delete and "+ Add" buttons, bordered in the card's colour. What
-   the card belongs to, its linked items and its triggers are mini-cards (icon, name,
+   the card belongs to, its linked items and its triggers ("Triggered by": what sets its
+   date; "Triggers": what it sets off) are mini-cards (icon, name,
    figure, tick) of one size; clicking one opens that card instead. A switch made in the
    overlay, or a refused form, brings it back open.
 8. **Triggers.** "⚡" on the dates they set; a trigger's arrow is shown while one of its

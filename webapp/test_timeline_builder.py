@@ -235,7 +235,12 @@ class Page(unittest.TestCase):
         mini = re.search(r'<div class="tb-mini trigger".*?</span>', pay, re.S).group(0)
         self.assertIn('action="/items/t/toggle"', mini)               # it switches the trigger
         self.assertIn('data-open="ret" title="open Retirement"', mini)
-        self.assertIn('<span class="tb-mini-name">Ends at retirement → Retirement</span>', mini)
+        # By direction: the salary is "triggered by" Retirement; Retirement "triggers" it.
+        self.assertIn('<span class="tb-mini-name">Retirement · Ends at retirement</span>', mini)
+        self.assertIn('<div class="muted">Triggered by</div>', pay)
+        self.assertNotIn('<div class="muted">Triggers</div>', pay)
+        self.assertIn('<div class="muted">Triggers</div>', ret)
+        self.assertIn('<span class="tb-mini-name">Ends at retirement → Salary</span>', ret)
         self.assertIn('data-open="pay"', ret)
 
     def test_everything_drawn_collapsed_parts_hidden(self):

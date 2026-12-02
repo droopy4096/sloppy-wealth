@@ -24,20 +24,24 @@
 
 {% macro linked(card) -%}
 {% set kids = [] %}{% for k in card.children %}{% if k in tb_model.cards %}{% set _ = kids.append(tb_model.cards[k]) %}{% endif %}{% endfor %}
-{% set trig = tb_model.triggers|selectattr("target", "equalto", card.id)|list
-              + tb_model.triggers|selectattr("event", "equalto", card.id)|list %}
-{# What the card belongs to, its linked items and its triggers as mini-cards (owner's
+{% set by = tb_model.triggers|selectattr("target", "equalto", card.id)|list %}
+{% set fires = tb_model.triggers|selectattr("event", "equalto", card.id)|list %}
+{# What the card belongs to, its linked items and its triggers (by direction) as mini-cards (owner's
    requests); a click opens that card in the overlay instead of this one, so one can go
    down and back up. A trigger's mini-card opens the item at its other end. #}
 {% set up = tb_model.cards.get(card.parent) if card.parent else none %}
-{% if kids or trig or up %}
+{% if kids or by or fires or up %}
 <div class="tb-linked">
   {% if up %}<div class="muted">Belongs to</div>
   <div class="tb-minis">{{ mini(up.id, up.name, up.type) }}</div>{% endif %}
   {% if kids %}<div class="muted">Linked</div>
   <div class="tb-minis">{% for k in kids %}{{ mini(k.id, k.name, k.type) }}{% endfor %}</div>{% endif %}
-  {% if trig %}<div class="muted">Triggers</div>
-  <div class="tb-minis">{% for t in trig %}{% set other = t.event if t.target == card.id else t.target %}{% set o = tb_model.cards.get(other) %}{{ mini(other if o else none, t.name ~ (" → " ~ o.name if o else ""), "trigger", o.name if o else none, t) }}{% endfor %}</div>{% endif %}
+  {# By direction: what sets this card's date (the other end is the event), what this
+     card sets off (the other end is the target). #}
+  {% if by %}<div class="muted">Triggered by</div>
+  <div class="tb-minis">{% for t in by %}{% set o = tb_model.cards.get(t.event) %}{{ mini(t.event if o else none, (o.name ~ " · " if o else "") ~ t.name, "trigger", o.name if o else none, t) }}{% endfor %}</div>{% endif %}
+  {% if fires %}<div class="muted">Triggers</div>
+  <div class="tb-minis">{% for t in fires %}{% set o = tb_model.cards.get(t.target) %}{{ mini(t.target if o else none, t.name ~ (" → " ~ o.name if o else ""), "trigger", o.name if o else none, t) }}{% endfor %}</div>{% endif %}
 </div>
 {% endif %}
 {%- endmacro %}
