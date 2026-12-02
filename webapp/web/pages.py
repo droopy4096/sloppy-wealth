@@ -16,6 +16,7 @@ No engine imports: everything comes from ``client`` (the API).
 """
 from collections import defaultdict
 import functools
+import gzip
 import json
 import os
 from decimal import Decimal
@@ -24,11 +25,26 @@ from pathlib import Path
 from flask import Blueprint, abort, render_template, request
 from markupsafe import Markup
 
-from . import client, timeline_draw
+from . import client, icons, timeline_view
 
 web = Blueprint("web", __name__, template_folder="templates", static_folder="static",
                 static_url_path="/web/static")
 ZERO = Decimal(0)
+
+
+@web.after_request
+def compress(response):
+    """Pages gzip-compressed when the browser accepts it, as the API's answers are (the
+    Timeline tab's rows repeat a lot: about 1 MB for 89 items, 70 KB compressed)."""
+    if (response.mimetype == "text/html" and not response.direct_passthrough
+            and "gzip" in request.headers.get("Accept-Encoding", "")
+            and "Content-Encoding" not in response.headers):
+        body = response.get_data()
+        if len(body) > 1024:
+            response.set_data(gzip.compress(body, 6))
+            response.headers["Content-Encoding"] = "gzip"
+            response.headers["Vary"] = "Accept-Encoding"
+    return response
 
 SAMPLES_DIR = Path(__file__).resolve().parent.parent / "samples"
 
@@ -131,7 +147,7 @@ def shell():
 
 
 # ---------------------------------------------------------------- builder
-VIEWS = {"cards": "builder.html", "flat": "flat.html"}
+VIEWS = {"cards": "builder.html", "flat": "flat.html", "timeline": "timeline_builder.html"}
 
 
 def current_view():
@@ -144,13 +160,41 @@ def current_view():
 def builder_page(scenario, messages=(), view=None, refused=False):
     """``refused``: the command was turned down; web.js then reopens the form that was
     sent, with what was typed in it."""
-    template = VIEWS[view or current_view()]
+    view = view or current_view()
+    template = VIEWS[view]
+    extra = {}
+    if view == "timeline":
+        extra, error = _timeline_model(scenario)
+        if error:
+            messages = list(messages) + [error]
     answer = client.call("/view/builder", {"scenario": scenario})
     if not answer.get("ok"):
         return page(template, scenario, list(messages) + answer["messages"], refused=refused,
-                    **_builder_context(scenario, None))
+                    **_builder_context(scenario, None), **extra)
     return page(template, scenario, messages, refused=refused,
-                **_builder_context(scenario, answer))
+                **_builder_context(scenario, answer), **extra)
+
+
+def _timeline_model(scenario):
+    """(template context, error): the Timeline tab's model (ADR-0075) laid out as rows for
+    the view state the browser sent (``view``: expanded cards, switched-off lines shown),
+    with the helpers the templates use."""
+    answer = client.call("/view/timeline-builder", {"scenario": scenario}, convert=False)
+    if not answer.get("ok"):
+        return {"tb_model": None}, answer["messages"][0]
+    model = {k: v for k, v in answer.items() if k not in ("ok", "messages", "schemaVersion")}
+    try:
+        view = json.loads(request.form.get("view") or "{}")
+    except ValueError:
+        view = {}
+
+    def tb_total(card_id):
+        """A card's total (the item and everything under it) as a Decimal, or None."""
+        value = model["cards"].get(card_id, {}).get("total")
+        return Decimal(value) if value is not None else None
+    return {"tb_model": model, "tb_total": tb_total, "icon_sprite": icons.sprite,
+            "pic": timeline_view.picture(model, view if isinstance(view, dict) else {}),
+            "tb_figure": lambda card, collapsed: timeline_view.figure(card, collapsed)[0]}, None
 
 
 def _builder_context(scenario, view):
@@ -171,6 +215,8 @@ def _builder_context(scenario, view):
         """Fields filled in for a new item: the card it is added on (by its link field),
         or the section's person as owner."""
         if "card" in ctx:
+            if kind == "trigger" and ctx.get("at"):     # a point on the card's line fires it
+                return {"event": ctx["card"], "on": ctx["at"]}
             field = s["link_field"].get(kind)
             if field == "mortgage" and ctx["type"] != "mortgage":
                 return {}                       # on a property card: choose the mortgage
@@ -222,6 +268,16 @@ def builder():
         return shell()
     scenario, messages = posted_scenario()
     return builder_page(scenario, messages, view="cards")
+
+
+@web.route("/timeline", methods=["GET", "POST"])
+def timeline_page():
+    """The Timeline tab: the builder on the timeline (ADR-0075; it replaced the read-only
+    timeline drawings of ADR-0066)."""
+    if request.method == "GET":
+        return shell()
+    scenario, messages = posted_scenario()
+    return builder_page(scenario, messages, view="timeline")
 
 
 @web.route("/flat", methods=["GET", "POST"])
@@ -522,28 +578,6 @@ def run_ledger():
                                               for m in e["movements"]])
                            for e in month["events"]]
     return page("ledger.html", scenario, messages, **month)
-
-
-@web.route("/timeline", methods=["GET", "POST"])
-def timeline_page():
-    """The scenario over time (ADR-0066): ``view=graph`` (default) or ``view=axis``;
-    ``order=newest`` puts the latest month on top of the graph."""
-    if request.method == "GET":
-        return shell()
-    scenario, messages = posted_scenario()
-    view = "axis" if request.args.get("view") == "axis" else "graph"
-    newest = request.args.get("order") == "newest"
-    answer = client.call("/timeline", {"scenario": scenario})
-    picture, error = None, None
-    if answer["ok"]:
-        model = {k: v for k, v in answer.items() if k not in ("ok", "messages", "schemaVersion")}
-        # JSON object keys are strings; the drawing looks lanes up by id (None: trunk).
-        picture = Markup(timeline_draw.svg(model) if view == "axis"
-                         else timeline_draw.graph(model, newest_first=newest))
-    else:
-        error = answer["messages"][0]
-    return page("timeline.html", scenario, messages, picture=picture, error=error,
-                view=view, newest=newest)
 
 
 # ---------------------------------------------------------------- documentation

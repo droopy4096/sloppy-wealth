@@ -30,7 +30,7 @@ about unsaved changes.
 | **New** | Start an empty scenario, choosing its jurisdiction. |
 | **Builder** | Your scenario as cards, grouped by person and by category. |
 | **Builder (flat)** | The same items as one list, with all the "add" forms grouped by category. |
-| **Timeline** | When each item starts and ends, and what is tied to what. |
+| **Timeline** | The same items on their timelines: the household's, each person's, and a branch for each item that lasts, with a one-line card for each. Build and edit the scenario there too. |
 | **Run** | The month-by-month results: cash, investments, property and vehicles, debts and net worth, also in today's dollars. |
 | **Save** / **Load** | Download the scenario as a file; open a saved one. |
 | **Compare** | Run two saved scenarios side by side. |
@@ -49,6 +49,33 @@ about unsaved changes.
   can compare setups by switching them back on: no need to delete anything.
 - **Estimates.** Cards show a greyed figure per month, a quick estimate from the item's
   own amounts. **Run** gives the exact figures.
+- **On the timeline.** **Timeline** shows time running down the page, with a
+  mark every 5 years. The household's timeline is on the left, then one per person; an
+  item that lasts (an income, a house, a mortgage, an account) branches off the timeline
+  it belongs to, and a one-off item (a retirement, a sale) is a diamond on it. Items
+  that started before the plan's first month are in the "before" band at the top. Each
+  item has a one-line card on the right: its checkmark, its figure and its dates (⚡ marks
+  a date set by a trigger; hover the card to see the trigger's arrow).
+  - **The coloured left edge of a card** (with ▸ / ▾ on it) shows or hides what belongs
+    to that item; **▸ / ▾** on a timeline's name at the top does the same for a whole
+    person or the household. While hidden, the card shows **Σ**, the total of the item and
+    everything under it.
+  - **+** on a timeline adds an item there: on a person's, an income, a pension, an
+    account or their retirement; on the household's, a person, a house, a vehicle or an
+    expense; on an item's branch, what belongs to it (a mortgage on a house, a bonus on
+    an income). A branch has a **+** where it starts and one where it ends: a trigger
+    added there happens when the item starts or ends, and you choose what starts or
+    ends then (e.g. at the end of a mortgage, a savings contribution starts). The
+    **triggered by…** button in a card's **+ Add** works the other way round: another
+    item's date sets this card's start or end. A one-off such as a retirement has its **+** inside
+    its diamond; in a card's details, **triggers…** adds a trigger the card fires.
+  - **Click a card**, a line, or a timeline's name at the top for everything about it in a
+    window over the page: its details, edit, delete, switch it off, or add to it. What it
+    belongs to, what belongs to it and its triggers are small cards there: click one to
+    go to it. **Esc** closes it.
+  - **✓ / ☐** on a card, or on a small card in that window, switches the item on or off
+    straight away. A switched-off item keeps its card but its line is not drawn; tick
+    **Show switched-off items on the timelines** at the top to see those lines, greyed.
 
 ## Calculators
 The purple chart icon opens a calculator for that item:

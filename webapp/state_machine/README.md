@@ -68,7 +68,7 @@ D-E1..D-E4), `OBJECTS.md` (inventory of every object, formula and fragile behavi
 From `webapp/`:
 ```
 .venv/bin/python app.py                                                   # Flask UI
-.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_docs
+.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_timeline_builder test_docs
 .venv/bin/python -m unittest discover -s state_machine/tests -t .         # unit tests + golden
 .venv/bin/python state_machine/tools/update_golden.py --check             # list golden differences
 ```

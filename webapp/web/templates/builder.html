@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_items.html" import details, add_form, adders, figure, switch, delete, off_note,
-   own_figure, settings_form, form_templates, edit, actions, add_icon, chart with context %}
+   own_figure, settings_form, form_templates, edit, actions, add_icon, chart, card_title with context %}
 {# The builder as cards (ADR-0070): sections by person, then Household; categories
    stacked vertically; each section, category and card collapses (<details>); web.js
    keeps which are open. Figures are estimates (greyed, with a tooltip). #}
@@ -26,8 +26,8 @@
 {% set dom = ("also-" if card.via else "item-") ~ card.id %}
 <details class="card{% if card.off %} off{% endif %}" id="{{ dom }}" data-key="card-{{ dom }}">
   <summary>
-    {% if item %}<span class="card-icons">{% if addable(add_kinds, {'card': card.id, 'type': card.type}) %}{{ add_icon(card.name) }}{% endif %}{{ chart(item) }}{{ edit(item) }}{{ delete(item) }}</span>{% endif %}
-    {% if item %}{{ switch(item) }}{% endif %}<b>{{ card.name }}</b>{{ off_note(card.id) }} <span class="muted">&middot; {{ card.type }}{% if card.via %} from {{ card.via }}{% endif %}</span><br>
+    {% set plus %}{% if item and addable(add_kinds, {'card': card.id, 'type': card.type}) %}{{ add_icon(card.name) }}{% endif %}{% endset %}
+    {{ card_title(item, card.name, card.type ~ (" from " ~ card.via if card.via else ""), plus) }}<br>
     {{ figure(card.estimate, card.total) }}
     {% if card.fact %}<br><span class="muted">{{ card.fact }}</span>{% endif %}
     {% if card.rows %}<br><span class="muted">&#9656; {{ card.rows|length }} linked</span>{% endif %}
@@ -51,7 +51,7 @@
   <summary><h2>{{ section.title }} {{ figure({"monthly": none, "oneOff": none, "note": none}, section.total) }}</h2></summary>
   {% set head = section.head %}
   <details class="card head" id="item-{{ head.id }}" data-key="card-{{ head.id }}">
-    <summary><span class="card-icons">{{ add_icon(head.name) }}{% if by_id.get(head.id) and head.type == "person" %}{{ edit(by_id[head.id]) }}{{ delete(by_id[head.id]) }}{% endif %}</span><b>{{ head.name }}</b> <span class="muted">&middot; {{ "settings" if head.type == "scenario" else "person" }}</span><br><span class="muted">{{ head.fact }}</span>
+    <summary>{{ card_title(by_id.get(head.id) if head.type == "person" else none, head.name, "settings" if head.type == "scenario" else "person", add_icon(head.name)) }}<br><span class="muted">{{ head.fact }}</span>
       {% if head.rows %}<br><span class="muted">&#9656; {{ head.rows|length }} linked</span>{% endif %}</summary>
     {% if head.type == "scenario" %}
 {{ settings_form() }}

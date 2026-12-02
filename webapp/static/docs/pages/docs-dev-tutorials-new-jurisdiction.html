@@ -103,7 +103,7 @@ class UnitedKingdom(unittest.TestCase):
 if __name__ == &quot;__main__&quot;:
     unittest.main()</code></pre>
 <h2 id="test-it">Test it</h2>
-<pre><code>.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_docs
+<pre><code>.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_timeline_builder test_docs
 .venv/bin/python -m unittest discover -s state_machine/tests -t .
 .venv/bin/python state_machine/tools/update_golden.py --check</code></pre>
 <p>The last command now lists three sets: <code>CA</code>, <code>GB</code> and <code>US</code>, each with <code>0 changed/new</code>.</p>

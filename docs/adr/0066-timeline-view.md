@@ -55,3 +55,8 @@ separate rows; the owner asked for a picture of the scenario over time.
 ## Consequences
 - A read-only view; no input is changed. Hover shows dates, click finds the item.
 - Many items starting at retirement give a bundle of arrows on its guide line.
+
+## Amendment (2026-12-02): replaced by the Timeline tab of ADR-0075
+The read-only drawings (graph, time axis) and their page are removed; the Timeline tab
+is now the builder of ADR-0075. The model (`timeline.py` `layout`, `POST /api/timeline`)
+stays as its base.

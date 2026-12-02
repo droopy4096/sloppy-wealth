@@ -26,6 +26,7 @@ Views of a scenario or a run answer ``{schemaVersion, ok, messages, ...}``:
     POST /api/view/break-even {scenario, property}  a property's break-even (ADR-0073)
     POST /api/view/vehicle-cost {scenario, vehicle}  a vehicle's cost of ownership (ADR-0074)
     POST /api/timeline   {scenario}          the timeline model (ADR-0066)
+    POST /api/view/timeline-builder {scenario}  the timeline builder's model (ADR-0075)
     POST /api/compare    {a, b}              both runs' rows (same horizon, ADR-0028)
 
 Limits (decision 6): a body over 1 MB is refused (413); a scenario over the item or
@@ -40,6 +41,7 @@ from flask import Blueprint, Response, request
 
 import schema
 import timeline
+import timeline_builder
 from state_machine import break_even, engine, jurisdictions, ops, vehicle_cost, views
 
 api = Blueprint("api", __name__, url_prefix="/api")
@@ -296,6 +298,20 @@ def timeline_model():
         model = timeline.layout(s)
     except (ValueError, KeyError, TypeError) as e:
         return reply({"ok": False, "messages": [str(e)]})
+    return reply(dict(model, ok=True, messages=[]))
+
+
+@api.post("/view/timeline-builder")
+def timeline_builder_view():
+    s = scenario_of(body())
+    try:
+        model = timeline_builder.model(s)
+    except (ValueError, KeyError, TypeError) as e:
+        return reply({"ok": False, "messages": [str(e)]})
+    except RecursionError:      # items whose hosts loop, in a file that was not validated;
+                                # a stopgap until validation rejects such loops (issue #18)
+        return reply({"ok": False, "messages": ["items are linked in a loop (an item is "
+                                                "its own host, through others)"]})
     return reply(dict(model, ok=True, messages=[]))
 
 

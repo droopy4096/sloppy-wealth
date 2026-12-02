@@ -10,3 +10,5 @@
 <ul><li><strong>Mermaid <code>gitGraph</code></strong>: branch/merge look, but no time scale (commits evenly spaced).</li><li><strong>Mermaid <code>gantt</code></strong>: time scale, but no arrows or branches.</li><li><strong>A JavaScript charting library</strong>: interactive, but a new dependency for a PoC.</li></ul>
 <h2 id="consequences">Consequences</h2>
 <ul><li>A read-only view; no input is changed. Hover shows dates, click finds the item.</li><li>Many items starting at retirement give a bundle of arrows on its guide line.</li></ul>
+<h2 id="amendment-2026-12-02-replaced-by-the-timeline-tab-of-adr-0075">Amendment (2026-12-02): replaced by the Timeline tab of ADR-0075</h2>
+<p>The read-only drawings (graph, time axis) and their page are removed; the Timeline tab is now the builder of ADR-0075. The model (<code>timeline.py</code> <code>layout</code>, <code>POST /api/timeline</code>) stays as its base.</p>

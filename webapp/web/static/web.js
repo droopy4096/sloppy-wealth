@@ -6,6 +6,8 @@
 // since the last save or load.
 (() => {
   const KEY = "wealthPlanner.scenario";
+  // The builder view each page is (pages.VIEWS): actions render the one sent from.
+  const VIEWS = { "/flat": "flat", "/timeline": "timeline" };
   const DIRTY = "wealthPlanner.unsaved";
   const stored = () => sessionStorage.getItem(KEY) || "";
 
@@ -22,26 +24,52 @@
     else if (before && text !== before) sessionStorage.setItem(DIRTY, "1");
   }
 
+  // A spinner while the server answers; only after a moment, so quick answers do not
+  // flicker. Returns the function that takes it away.
+  let waiting = 0;
+  function busy() {
+    waiting += 1;
+    const timer = setTimeout(() => {
+      const el = document.getElementById("busy");
+      if (el && waiting) { el.hidden = false; document.body.classList.add("waiting"); }
+    }, 150);
+    return () => {
+      clearTimeout(timer);
+      waiting = Math.max(0, waiting - 1);
+      if (waiting) return;
+      const el = document.getElementById("busy");
+      if (el) el.hidden = true;
+      document.body.classList.remove("waiting");
+    };
+  }
+
   async function show(url, form, action, again) {
     const body = form || new FormData();
     body.set("scenario", stored());
+    // The Timeline tab's view state (expanded cards, switched-off lines shown), so the
+    // server draws it as it was (ADR-0075).
+    body.set("view", sessionStorage.getItem("wealthPlanner.tbView") || "");
     let html;
+    const done = busy();
     try {
       // Actions render the builder view they were sent from (ADR-0070 amendment).
-      const view = location.pathname === "/flat" ? "flat" : "cards";
+      const view = VIEWS[location.pathname] || "cards";
       const response = await fetch(url, { method: "POST", body,
                                           headers: { "X-Builder-View": view } });
       html = await response.text();
     } catch (e) {
+      done();
       alert("The server could not be reached: " + e);
       return;
     }
+    done();
     const page = new DOMParser().parseFromString(html, "text/html");
     const main = page.querySelector("main");
     if (!main) { document.open(); document.write(html); document.close(); return; }
     keep(main, action);
     document.querySelector("main").replaceWith(main);
     document.title = page.title;
+    if (window.TimelineBuilder) window.TimelineBuilder.mount(main);
     restoreOpen();
     wire();
     if (again && main.hasAttribute("data-refused") && again(main)) return;
@@ -279,6 +307,11 @@
     go(a.href, true);
   });
 
+  // For page scripts that insert forms (the timeline builder's overlay, ADR-0075).
+  // For the Timeline tab's script (ADR-0075): wire inserted forms; the stored scenario;
+  // show the page again (it posts the view state).
+  window.WebApp = { wire, scenario: stored, reload: () => show(location.pathname + location.search) };
+
   window.addEventListener("popstate", () => go(location.href, false));
 
   window.addEventListener("beforeunload", event => {
@@ -291,5 +324,9 @@
     if (!stored() && !FREE.includes(location.pathname)) history.replaceState(null, "", "/new");
     show(location.pathname + location.search);
   }
-  else { if (main) keep(main); restoreOpen(); wire(); }
+  else {
+    if (main) keep(main);
+    if (main && window.TimelineBuilder) window.TimelineBuilder.mount(main);
+    restoreOpen(); wire();
+  }
 })();

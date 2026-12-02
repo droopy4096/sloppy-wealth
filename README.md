@@ -91,7 +91,7 @@ data must be synthetic.
 git clone https://github.com/droopy4096/sloppy-wealth.git && cd sloppy-wealth/webapp
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # once
 .venv/bin/python app.py                                              # http://127.0.0.1:5000
-.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_docs
+.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_timeline_builder test_docs
 .venv/bin/python -m unittest discover -s state_machine/tests -t .    # engine + golden suite
 ```
 The app has a **Help** tab (`/docs`) with the user guide and tutorials; the developer

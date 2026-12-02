@@ -501,7 +501,7 @@ no `legacy` kind appears in the event log. Old name → new: phase → `Order` n
 Before each commit, from `webapp/`:
 
 ```
-.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_docs  # OK
+.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_timeline_builder test_docs  # OK
 .venv/bin/python -m unittest discover -s state_machine/tests -t .   # OK, incl. test_golden
 ```
 

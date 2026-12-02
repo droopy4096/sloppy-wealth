@@ -120,12 +120,12 @@ if __name__ == &quot;__main__&quot;:
 <p>An item with an <code>endDate</code> also goes into <code>RECURRING</code>. An item with no dates at all (like <code>person</code>) goes into <code>SKIPPED</code> in <code>timeline.py</code> instead. If you forget, <code>test_ui_emitters.EveryItemTypeIsWired</code> fails and names the type.</p>
 <h2 id="test-it">Test it</h2>
 <p>Run the three gates:</p>
-<pre><code>.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_docs
+<pre><code>.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_timeline_builder test_docs
 .venv/bin/python -m unittest discover -s state_machine/tests -t .
 .venv/bin/python state_machine/tools/update_golden.py --check</code></pre>
 <p>The golden check must print <code>0 changed/new</code> for every set. A new item type is not in any existing scenario, so no existing result changes. If one does, you changed behaviour by accident.</p>
 <p>To see it in the app: <code>.venv/bin/python app.py</code>, open http://127.0.0.1:5000, click "+ Add", pick <code>gift</code> under "Income &amp; pensions", then Run. The ledger page for that month shows a <code>GIFT</code> line and a <code>GiftReceived</code> event.</p>
 <h2 id="optional-polish">Optional polish</h2>
-<ul><li>Show it in the builder card's estimate column: <code>cards.py</code> <code>_estimate()</code>.</li><li>A colour on the timeline: <code>web/timeline_draw.py</code>.</li></ul>
+<ul><li>Show it in the builder card's estimate column: <code>cards.py</code> <code>_estimate()</code>.</li><li>An icon on the Timeline tab: an SVG file in <code>web/static/icons/</code>, named in <code>web/icons.py</code> (a type without one shows a dot).</li></ul>
 <h2 id="where-to-go-next">Where to go next</h2>
 <ul><li>Every item type and its fields: <a href="/docs/docs-dev-reference-items">items.md</a>.</li><li>Movement kinds: <a href="/docs/docs-dev-reference-ledger">ledger.md</a>.</li><li>An item that depends on balances: compute the amount in <code>apply()</code>, as <code>events/cash_balance.py</code> does.</li><li>A tax effect: <a href="/docs/docs-dev-tutorials-add-rule">add-rule.md</a>.</li><li>Conventions and the golden suite: <code>CLAUDE.md</code> at the repository root.</li></ul>

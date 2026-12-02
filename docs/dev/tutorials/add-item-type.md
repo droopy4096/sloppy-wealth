@@ -192,7 +192,7 @@ An item with an `endDate` also goes into `RECURRING`. An item with no dates at a
 Run the three gates:
 
 ```
-.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_docs
+.venv/bin/python -m unittest -q test_engine test_keep_payment test_ui_emitters test_api test_timeline_builder test_docs
 .venv/bin/python -m unittest discover -s state_machine/tests -t .
 .venv/bin/python state_machine/tools/update_golden.py --check
 ```
@@ -207,7 +207,7 @@ month shows a `GIFT` line and a `GiftReceived` event.
 
 ## Optional polish
 - Show it in the builder card's estimate column: `cards.py` `_estimate()`.
-- A colour on the timeline: `web/timeline_draw.py`.
+- An icon on the Timeline tab: an SVG file in `web/static/icons/`, named in `web/icons.py` (a type without one shows a dot).
 
 ## Where to go next
 - Every item type and its fields: [items.md](../reference/items.md).

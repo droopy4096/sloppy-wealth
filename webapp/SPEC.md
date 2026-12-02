@@ -12,8 +12,9 @@ webapp/
   api.py             # the JSON API (/api/...): the only part that uses the engine
   schema.py          # the item-type schema (fields, choices, hints) served by /api/schema
   timeline.py        # the timeline model (ADR-0066), served by /api/timeline
+  timeline_builder.py  # the timeline builder's model (ADR-0075), /api/view/timeline-builder
   web/               # the pages: a client of the API (pages.py, client.py,
-                     #   timeline_draw.py, templates/, static/web.js); no engine imports
+                     #   templates/, static/web.js, static/tb_*.js); no engine imports
   state_machine/     # the engine (iteration 2): api.py/engine.py facade, compiler, runner,
                      #   emitters, household, holdings/, events/, flows/, rules/, results,
                      #   ops.py (scenario commands), views.py (derived views),
@@ -525,8 +526,12 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
   {scenario}` (starts, display order, off items, trigger-set dates, choices);
   `POST /api/run {scenario}` -> `{scenario (as sent), result: {rows, holdings, ledger,
   tax, events}, summary: {dollarsOf, retirement, retirements}}`; `POST /api/view/ledger {scenario, month}`; `POST /api/timeline
-  {scenario}` (the model, ADR-0066); `POST /api/compare {a, b}` (rows of both, same
-  horizon).
+  {scenario}` (the model, ADR-0066); `POST /api/view/timeline-builder {scenario}` (the
+  timeline builder's model, ADR-0075: main, person and item timelines with their parents
+  and months, one-off nodes, cards with estimates, totals of everything under them and
+  what their "(+)" adds, "⚡" on dates set by triggers, triggers with their two ends;
+  amounts as decimal strings); `POST
+  /api/compare {a, b}` (rows of both, same horizon).
 - Limits: a body over 1 MB is refused (413); a scenario with more than 1,000 items or a
   horizon over 100 years is refused with a message (400). Responses are gzip-compressed
   when the client accepts it.
@@ -561,6 +566,29 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    at the top grouped by category (People & settings, Income & pensions, Accounts,
    Properties & mortgages, Vehicles, Expenses, Triggers). Actions return to the view they were sent from. Both views share their
    building blocks (`web/templates/_items.html`).
+1b. `/timeline` "Timeline" (ADR-0075): the scenario on its timelines, built and edited
+   there; drawn by the server (`web/timeline_view.py`, `templates/_timeline.html`) from
+   `POST /api/view/timeline-builder`. Time runs down in order with a mark every 5 years
+   and a "before" band; the main timeline and each person's (headers: the Scenario and
+   person cards), items that last as branches off what they belong to, one-offs as nodes;
+   one-line cards on the right (left edge = expand handle, tick, icon, name, estimate,
+   dates with ⚡), indented by depth, with brackets joining an expanded card to its
+   children. A collapsed card hides what is under it and shows Σ their total. The page is
+   the fully expanded picture as rows, each piece tagged with the items it sits under;
+   expanding and collapsing hide or show pieces in the browser, with no request. Switched-
+   off items get no line or column unless shown (a redraw, like every command). The view
+   state (`wealthPlanner.tbView`) is sent by web.js with every page so the server draws
+   it the same way; pages are gzip-compressed. Cards take the width the page leaves (up
+   to 650px) and go to two lines when narrow.
+   A click on a card, node, line or header opens an overlay with the
+   card view's details, switch, edit, delete and "+ Add", and mini-cards for what it
+   belongs to, its linked items and its triggers; a timeline's "(+)" opens what it adds.
+   A branch's "(+)" at its start, and a second one where it ends, add a trigger whose
+   event is that start or end (`event` and `on` filled in); the overlay's "+ Add" trigger
+   has the card as its `target`, its "triggers…" buttons the card as its `event`.
+   Ticks switch items at once; switched-off items keep their card but lose their line
+   unless "Show switched-off items on the timelines" is ticked. Hover shows a card's
+   connector, node and trigger arrows, and a line's tooltip. Actions return to this view.
 2. `/run`: plays the current scenario, showing a table with one row per month and the
    columns Month | Cash | Assets | Debts | Net worth. Negative values in red.
    `/run/break-even?property=<id>` (ADR-0073; `POST /api/view/break-even {scenario,
