@@ -1,6 +1,6 @@
 # ADR-0075: A builder on the timeline
 
-- **Status:** Proposed (owner request 2026-12-01, Q-52; design in progress)
+- **Status:** Proposed (design agreed 2026-12-01, Q-52; implementation on `feature/timeline-builder`)
 - **Date:** 2026-12-01
 - **Relates to:** ADR-0066 (timeline view), ADR-0070 (builder cards), ADR-0069 (pages as
   an API client), ADR-0061 (persons), ADR-0067 / ADR-0068 (associated items)
@@ -114,10 +114,39 @@ The owner's request (2026-12-01):
    page, as in the card view. This departs from the server-rendered pages for this one
    view, and its layout code is in JavaScript, outside the Python tests.
 
-Further decisions are added as the rest of Q-52 is answered.
+10. **A new tab, built in steps (Q-52j, owner 2026-12-01).** "Builder (timeline)" at
+    `/timeline-builder`, next to Builder and Builder (flat); the read-only Timeline tab
+    stays. One pull request, one commit per step: (1) the API model and its Python
+    tests; (2) the page drawing the graph and the card column, read-only; (3) expand and
+    collapse; (4) the overlay: details, edit, delete, switch; (5) adding through "(+)";
+    (6) ⚡ and the trigger arrows on focus; (7) Help tab, SPEC, IMPLEMENTATION_STATUS.
+    The layout is a pure JavaScript function, tested with `node --test` (Node is
+    already used to render the Mermaid diagrams).
 
 ## Alternatives considered
-To be completed.
+- **Time axis** strictly to scale (cards on leader lines; busy years crowd), or one row
+  per month as the Timeline tab's graph (no year scale).
+- **Adds**: incomes, pensions and accounts on the main timeline with an owner field; or
+  every type offered on every "(+)".
+- **Branches** only for items that can hold others, or for every item including
+  one-offs.
+- **Cards** beside each node (wide graph), or name labels with the card on hover.
+- **Collapse** showing only the card's own figure, or only folding lines while the
+  children's cards stay.
+- **Overlay** as a docked side panel, or "(+)" as a drop-down with inline forms.
+- **Triggers** always drawn as arrows (as the Timeline tab), or ⚡ only.
+- **Items before the horizon** drawn at its first row, without a band.
+- **Server-side layout** for the set of expanded cards sent with each request
+  (consistent with ADR-0069, testable in Python; a round trip per expand or collapse).
+- **Replacing the Timeline tab**; or one pull request per step with the tab hidden
+  until adding works.
 
 ## Consequences
-To be completed.
+- A third builder over the same scenario, API commands and forms; the scenario, the
+  engine and the golden suite are unchanged.
+- The API gains a builder view for the timeline (the model the page draws); its
+  estimates are those of the card view, so the two builders show the same figures.
+- The first page whose layout runs in the browser: a JavaScript layout module with its
+  own tests (`node --test`), which the gates will have to include.
+- The card view's building blocks (forms in `<template>`s, the refused-form reopening,
+  the open-state memory) are reused by the overlay; `web.js` gains the dialog.
