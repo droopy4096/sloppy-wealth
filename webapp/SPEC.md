@@ -12,6 +12,7 @@ webapp/
   api.py             # the JSON API (/api/...): the only part that uses the engine
   schema.py          # the item-type schema (fields, choices, hints) served by /api/schema
   timeline.py        # the timeline model (ADR-0066), served by /api/timeline
+  timeline_builder.py  # the timeline builder's model (ADR-0075), /api/view/timeline-builder
   web/               # the pages: a client of the API (pages.py, client.py,
                      #   timeline_draw.py, templates/, static/web.js); no engine imports
   state_machine/     # the engine (iteration 2): api.py/engine.py facade, compiler, runner,
@@ -525,8 +526,11 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
   {scenario}` (starts, display order, off items, trigger-set dates, choices);
   `POST /api/run {scenario}` -> `{scenario (as sent), result: {rows, holdings, ledger,
   tax, events}, summary: {dollarsOf, retirement, retirements}}`; `POST /api/view/ledger {scenario, month}`; `POST /api/timeline
-  {scenario}` (the model, ADR-0066); `POST /api/compare {a, b}` (rows of both, same
-  horizon).
+  {scenario}` (the model, ADR-0066); `POST /api/view/timeline-builder {scenario}` (the
+  timeline builder's model, ADR-0075: main, person and item timelines with their parents
+  and months, one-off nodes, cards with estimates, totals of everything under them and
+  what their "(+)" adds, trigger end points; amounts as decimal strings); `POST
+  /api/compare {a, b}` (rows of both, same horizon).
 - Limits: a body over 1 MB is refused (413); a scenario with more than 1,000 items or a
   horizon over 100 years is refused with a message (400). Responses are gzip-compressed
   when the client accepts it.
@@ -561,6 +565,19 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    at the top grouped by category (People & settings, Income & pensions, Accounts,
    Properties & mortgages, Vehicles, Expenses, Triggers). Actions return to the view they were sent from. Both views share their
    building blocks (`web/templates/_items.html`).
+1b. `/timeline-builder` "Builder (timeline)" (ADR-0075): the timeline builder's model,
+   laid out and drawn in the browser (`web/static/tb_layout.js`, `tb_page.js`). Time runs
+   down in order (not to scale) with a mark every 5 years; a "before" band holds items
+   that start before the horizon or have no date in it. Columns: the main timeline (its
+   header is the Scenario card), then each person's (header: the person card), each
+   followed by the branches of the items that belong to it; a branch takes the first free
+   column right of its parent's and merges back where it ends. Each shown item has a
+   one-line card in a column on the right (switch, ▸/▾, name, figure, dates with ⚡ where
+   a trigger sets them). A collapsed card hides its descendants and shows Σ their total;
+   which are expanded is kept in sessionStorage (`wealthPlanner.tbOpen`). A trigger's
+   arrow is drawn while one of its cards is hovered or open. Clicking a card or header
+   opens a modal overlay with the card view's details, switch, edit, delete and "+ Add"
+   buttons; a timeline's "(+)" opens the types it adds. Actions return to this view.
 2. `/run`: plays the current scenario, showing a table with one row per month and the
    columns Month | Cash | Assets | Debts | Net worth. Negative values in red.
    `/run/break-even?property=<id>` (ADR-0073; `POST /api/view/break-even {scenario,

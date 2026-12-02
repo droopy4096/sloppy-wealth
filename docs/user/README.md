@@ -30,6 +30,7 @@ about unsaved changes.
 | **New** | Start an empty scenario, choosing its jurisdiction. |
 | **Builder** | Your scenario as cards, grouped by person and by category. |
 | **Builder (flat)** | The same items as one list, with all the "add" forms grouped by category. |
+| **Builder (timeline)** | The same items on their timelines: the household's, each person's, and a branch for each item that lasts, with a one-line card for each. |
 | **Timeline** | When each item starts and ends, and what is tied to what. |
 | **Run** | The month-by-month results: cash, investments, property and vehicles, debts and net worth, also in today's dollars. |
 | **Save** / **Load** | Download the scenario as a file; open a saved one. |
@@ -49,6 +50,22 @@ about unsaved changes.
   can compare setups by switching them back on: no need to delete anything.
 - **Estimates.** Cards show a greyed figure per month, a quick estimate from the item's
   own amounts. **Run** gives the exact figures.
+- **On the timeline.** **Builder (timeline)** shows time running down the page, with a
+  mark every 5 years. The household's timeline is on the left, then one per person; an
+  item that lasts (an income, a house, a mortgage, an account) branches off the timeline
+  it belongs to, and a one-off item (a retirement, a sale) is a diamond on it. Items
+  that started before the plan's first month are in the "before" band at the top. Each
+  item has a one-line card on the right: its checkmark, its figure and its dates (⚡ marks
+  a date set by a trigger; hover the card to see the trigger's arrow).
+  - **▸ / ▾** shows or hides what belongs to an item (or to a whole person); while hidden,
+    the card shows **Σ**, the total of the item and everything under it.
+  - **+** on a timeline adds an item there: on a person's, an income, a pension, an
+    account or their retirement; on the household's, a person, a house, a vehicle or an
+    expense; on an item's branch, what belongs to it (a mortgage on a house, a bonus on
+    an income).
+  - **Click a card** (or a timeline's name at the top) for everything about it in a
+    window over the page: its details, edit, delete, switch it off, or add to it. **Esc**
+    closes it.
 
 ## Calculators
 The purple chart icon opens a calculator for that item:

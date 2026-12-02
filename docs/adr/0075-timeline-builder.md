@@ -123,6 +123,15 @@ The owner's request (2026-12-01):
     The layout is a pure JavaScript function, tested with `node --test` (Node is
     already used to render the Mermaid diagrams).
 
+## Implementation notes (2026-12-01)
+- Settled while building: the main and person timelines start expanded (so a new item
+  is visible at once), item cards collapsed. A collapsed card's Σ counts the items under
+  it that are on; the Scenario header's Σ is the whole household. An item without a date
+  in the horizon (e.g. a contribution room, a cost at the end of an asset kept past the
+  horizon) sits in the "before" band with "no date in the horizon". A "(+)" is drawn
+  under each branch's start node and in each header. Branches that end merge back where
+  their end month begins; ones still running at the horizon end get an arrowhead.
+
 ## Alternatives considered
 - **Time axis** strictly to scale (cards on leader lines; busy years crowd), or one row
   per month as the Timeline tab's graph (no year scale).
