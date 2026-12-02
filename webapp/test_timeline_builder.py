@@ -4,6 +4,7 @@
 """
 import json
 import pathlib
+import re
 import unittest
 
 import app
@@ -87,6 +88,35 @@ class Model(unittest.TestCase):
                                           "end": True, "from": 2035 * 12, "to": 2035 * 12}])
         self.assertEqual(m["cards"]["pay"]["dates"], "2027-01 → 2034-12")
 
+    def test_hosts_that_loop_or_are_not_drawn(self):
+        # Two associated expenses naming each other (a file that was not validated): the
+        # API answers with the reason instead of failing (the engine cannot run it).
+        a = {"type": "associatedExpense", "id": "a", "name": "A", "parent": "b",
+             "amount": "10", "per": "month"}
+        b = dict(a, id="b", name="B", parent="a")
+        r = app.app.test_client().post("/api/view/timeline-builder",
+                                       json={"scenario": scenario(a, b)})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(r.get_json()["ok"])
+        self.assertIn("loop", r.get_json()["messages"][0])
+        # A host that is not drawn (a trigger) is not a parent: the item goes to main.
+        c = dict(a, id="c", name="C", parent="t")
+        m = timeline_builder.model(scenario(SALARY, RETIRE, ENDS, c))
+        self.assertEqual(m["cards"]["c"]["parent"], "scenario")
+
+    def test_switched_off_items_are_not_in_totals(self):
+        m = timeline_builder.model(scenario(SALARY, dict(BONUS, enabled=False)))
+        self.assertEqual(m["cards"]["pay"]["total"], 6000)
+        self.assertTrue(m["cards"]["bonus"]["off"])
+
+    def test_a_dated_item_outside_the_horizon(self):
+        late = {"type": "sale", "id": "late", "name": "Sold late", "property": "h",
+                "saleDate": "2050-01-01"}
+        m = timeline_builder.model(scenario(HOUSE, late))
+        node = next(n for n in m["nodes"] if n["id"] == "late")
+        self.assertEqual((node["month"], node["before"]), (None, True))
+        self.assertEqual(m["cards"]["late"]["dates"], "2050-01")
+
     def test_samples_and_api(self):
         client = app.app.test_client()
         for path in sorted((HERE / "samples").glob("*.json")):
@@ -127,13 +157,15 @@ class Page(unittest.TestCase):
         self.assertIn("/items/pay/toggle", detail)
         self.assertIn('data-kind="associatedIncome"', detail)
         # Linked items as mini-cards that open their own overlay.
-        self.assertIn('class="tb-mini" data-open="bonus"', detail)
+        self.assertIn('class="tb-mini-open" data-open="bonus"', detail)
         # And back up: the bonus belongs to the salary, the salary to Alex, the house to
         # the household (the Scenario card).
         bonus = html.split('<template id="tb-detail-bonus">')[1].split("</template>")[0]
-        up = '<div class="muted">Belongs to</div>\n  <div class="tb-minis"><button type="button" class="tb-mini" data-open="{}"'
-        self.assertIn(up.format("pay"), bonus)
-        self.assertIn(up.format("alex"), detail)
+        up = ('<div class="muted">Belongs to</div><div class="tb-minis"><div class="tb-mini">'
+              '<button type="button" class="tb-mini-open" data-open="{}"')
+        tight = lambda html: re.sub(r">\s+<", "><", html)
+        self.assertIn(up.format("pay"), tight(bonus))
+        self.assertIn(up.format("alex"), tight(detail))
         house = html.split('<template id="tb-detail-h">')[1].split("</template>")[0]
         self.assertIn('data-open="scenario"', house)
         self.assertIn('<template id="form-income">', html)
@@ -157,9 +189,18 @@ class Page(unittest.TestCase):
         ret = html.split('<template id="tb-detail-ret">')[1].split("</template>")[0]
         self.assertIn('data-open="ret"', pay)
         # The trigger's mini-card opens the other end and switches the trigger itself.
-        self.assertIn('title="open Retirement" data-type="trigger" data-item="t"><span '
-                      'class="tb-mini-name">Ends at retirement → Retirement</span>', pay)
+        self.assertIn('<div class="tb-mini trigger" data-type="trigger" data-item="t"><button '
+                      'type="button" class="tb-mini-open" data-open="ret" title="open Retirement">'
+                      '<span class="tb-mini-name">Ends at retirement → Retirement</span>', pay)
         self.assertIn('data-open="pay"', ret)
+
+    def test_page_when_the_model_fails(self):
+        client = app.app.test_client()
+        s = scenario(SALARY)
+        s["horizon"]["start"] = "not a date"
+        html = client.post("/timeline-builder", data={"scenario": json.dumps(s)}).data.decode()
+        self.assertIn('class="flash"', html)
+        self.assertNotIn('id="tb-root"', html)
 
     def test_actions_from_the_page_come_back_to_it(self):
         client = app.app.test_client()

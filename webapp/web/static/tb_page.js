@@ -127,7 +127,7 @@
 
   function plus(g, x, y, id, name) {
     const button = svgEl("g", { class: "tb-plus-node", "data-add": id, role: "button",
-                                "aria-label": `add to ${name}` }, g);
+                                tabindex: 0, "aria-label": `add to ${name}` }, g);
     svgEl("title", { text: `add to ${name}` }, button);
     svgEl("circle", { cx: x, cy: y, r: 5.5 }, button);
     svgEl("path", { d: `M${x - 3},${y} H${x + 3} M${x},${y - 3} V${y + 3}` }, button);
@@ -206,11 +206,9 @@
     // Headers: the Scenario card and each person card (decision 8).
     for (const h of L.heads) {
       const card = model.cards[h.card];
-      const head = el("div", { class: "tb-head", "data-id": h.card, title: card.name,
+      const head = el("div", { class: "tb-head", "data-id": h.card, title: card.name, tabindex: 0,
                                style: `left:${GUTTER + h.x}px;width:${h.w}px;height:${L.headH - 8}px` }, root);
-      el("span", { class: "tb-toggle", text: card.children.length ? (h.open ? "▾" : "▸") : "",
-                   "data-toggle": card.children.length ? h.id : "",
-                   title: h.open ? "collapse: hide everything on this timeline" : "expand" }, head);
+      if (card.children.length) toggler(head, h.id, h.open, card.name, "everything on this timeline");
       typeIcon(head, card.type, CARD_ICON);
       el("b", { text: card.name }, head);
       if ((card.adds || []).length)
@@ -241,15 +239,13 @@
       const card = model.cards[c.id];
       // A child card is indented by its depth (owner's request), its right edge in line.
       const indent = c.depth * INDENT;
-      const box = el("div", { class: "tb-card" + (card.off ? " off" : ""), "data-id": c.id,
+      const box = el("div", { class: "tb-card" + (card.off ? " off" : ""), "data-id": c.id, tabindex: 0,
                               style: `left:${GUTTER + c.x + indent}px;top:${c.y + 4}px;height:${c.h - 8}px;` +
                                      `line-height:${c.h - 12}px;width:${cardWidth - indent}px;` +
                                      `border-color:${colorOf(c.id)}` }, root);
       tick(box, c.id, card.off, card.name);
-      el("span", { class: "tb-toggle", text: c.hasChildren ? (c.open ? "▾" : "▸") : "",
-                   "data-toggle": c.hasChildren ? c.id : "",
-                   title: c.hasChildren ? (c.open ? "collapse: hide what belongs to it"
-                                                  : "expand: show what belongs to it") : "" }, box);
+      if (c.hasChildren) toggler(box, c.id, c.open, card.name, "what belongs to it");
+      else el("span", { class: "tb-toggle" }, box);              // keeps the names in line
       typeIcon(box, card.type, CARD_ICON);
       el("b", { text: card.name }, box);
       const f = figure(card, c.hasChildren && !c.open);
@@ -365,13 +361,22 @@
   // The on/off tick of a card or mini-card (owner's request): clicking it switches the
   // item (ADR-0064) without opening it.
   function tick(parent, id, off, name) {
-    const t = el("span", { class: "tb-tick" + (off ? " off" : ""), "data-switch": id,
-                           role: "checkbox", "aria-checked": off ? "false" : "true",
-                           "aria-label": `${name} on`, text: off ? "☐" : "✓",
-                           title: off ? `switched off: click to switch ${name} on`
-                                      : `on: click to switch ${name} off (what belongs to it follows)` }, null);
+    const t = el("button", { type: "button", class: "tb-tick" + (off ? " off" : ""),
+                             "data-switch": id, "aria-pressed": off ? "false" : "true",
+                             "aria-label": `switch ${name}`, text: off ? "☐" : "✓",
+                             title: off ? `switched off: click to switch ${name} on`
+                                        : `on: click to switch ${name} off (what belongs to it follows)` }, null);
     parent.prepend(t);
     return t;
+  }
+
+  // ▸ / ▾: expand or collapse ``what`` (decision 5).
+  function toggler(parent, id, open, name, what) {
+    return el("button", { type: "button", class: "tb-toggle", "data-toggle": id,
+                          "aria-expanded": open ? "true" : "false",
+                          "aria-label": `${open ? "collapse" : "expand"} ${name}`,
+                          title: `${open ? "collapse: hide" : "expand: show"} ${what}`,
+                          text: open ? "▾" : "▸" }, parent);
   }
 
   // Switch an item on or off; ``reopen``: the overlay to show again on the new page.
@@ -384,7 +389,8 @@
   // Linked items in the overlay as mini-cards: tick, icon, name, figure, the card's colour.
   function miniCards(body, tb) {
     body.querySelectorAll(".tb-mini").forEach(mini => {
-      const id = mini.dataset.open;
+      const button = mini.querySelector(".tb-mini-open");
+      const id = button.dataset.open;
       const card = tb.model.cards[id];
       // The item it switches: the trigger itself, or the linked item (not a person or
       // the household, which have no switch).
@@ -393,11 +399,11 @@
       if (off) mini.classList.add("off");
       if (!mini.classList.contains("trigger") && card) {
         const f = figure(card, true);
-        if (f.text) el("span", { class: "estimate", text: f.text }, mini);
+        if (f.text) el("span", { class: "estimate", text: f.text }, button);
       }
       if (id) mini.style.borderColor = tb.colorOf(id);
       const svg = typeIcon(document.createDocumentFragment(), mini.dataset.type || (card && card.type));
-      if (svg) mini.prepend(svg);
+      if (svg) button.prepend(svg);
       const name = (mini.querySelector(".tb-mini-name") || mini).textContent.trim();
       if (item) tick(mini, item, off, name);
     });
@@ -433,7 +439,7 @@
       if (event.target.closest(".tb-close")) { closeDialog(dialog); return; }
       const sw = event.target.closest("[data-switch]");
       if (sw) { event.preventDefault(); switchItem(sw.dataset.switch, store.get(DIALOG)); return; }
-      const mini = event.target.closest(".tb-mini[data-open]");
+      const mini = event.target.closest(".tb-mini-open[data-open]");
       if (mini) { openDialog(main, mini.dataset.open); return; }   // replaces this one
       // The title line is not a switch here: the card stays open.
       const summary = event.target.closest("summary");
@@ -451,7 +457,14 @@
     const root = main && main.querySelector("#tb-root");
     if (!data || !root) return;
     const model = JSON.parse(data.textContent);
+    // Expanded state of ids this scenario no longer has is dropped (another scenario
+    // loaded in the tab may reuse ids).
+    const state = readOpen();
+    const known = new Set(Object.keys(model.cards).concat(model.timelines.map(t => t.id)));
+    store.set(OPEN, JSON.stringify(Object.fromEntries(
+      Object.entries(state).filter(([id]) => known.has(id)))));
     draw(root, model);
+    current = { root, model };
     wireDialog(main);
     const toggleOff = main.querySelector("#tb-show-off");
     if (toggleOff) {
@@ -477,6 +490,21 @@
       const card = event.target.closest(".tb-card, .tb-head, .tb-node, .tb-hit");
       if (card) openDialog(main, card.dataset.id);
     });
+    // Keyboard: Enter or Space on a focused card, header or "(+)" acts as a click.
+    root.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const target = event.target.closest(".tb-card, .tb-head, .tb-plus-node");
+      if (!target || event.target !== target) return;        // its own buttons do their part
+      event.preventDefault();
+      if (target.dataset.add) openDialog(main, "add:" + target.dataset.add);
+      else openDialog(main, target.dataset.id);
+    });
+    // Focusing a card shows what hovering does (decision 7: the arrows on focus).
+    root.addEventListener("focusin", event => {
+      const card = event.target.closest(".tb-card");
+      if (card) { highlight(root, card.dataset.id); showArrows(root, card.dataset.id); }
+    });
+    root.addEventListener("focusout", () => { highlight(root, null); clearArrows(root); });
     // Hovering a card or its node highlights both and the connector between them.
     const hovered = target => target.closest && target.closest(".tb-card, .tb-node");
     // The timelines' tooltip: right away, next to the pointer, with the item's icon.
@@ -523,5 +551,18 @@
     else store.remove(DIALOG);
   }
 
-  window.TimelineBuilder = { mount };
+  // The page shown; drawn again when the window is resized (the cards fit its width).
+  let current = null;
+  let resizing = null;
+  if (typeof window !== "undefined") {
+    window.addEventListener("resize", () => {
+      clearTimeout(resizing);
+      resizing = setTimeout(() => {
+        if (current && current.root.isConnected) draw(current.root, current.model);
+      }, 150);
+    });
+    window.TimelineBuilder = { mount };
+  }
+  // The pure helpers, for the tests (node --test web/js_tests).
+  if (typeof module !== "undefined" && module.exports) module.exports = { figure, withTriggers, money };
 })();

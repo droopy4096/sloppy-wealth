@@ -78,9 +78,12 @@ def model(scenario):
     heads = {s["head"]["id"]: s["head"] for s in view["sections"]}
     off = set(off_items(raw))         # switched off, or with something off above
 
+    placed = [i for i in items if i["type"] not in ("person", "trigger")]
+    drawn = {i["id"] for i in placed}
+
     def parent(item):
         host = item.get(LINK.get(item["type"], ""))
-        if host in by_id and host != item["id"]:
+        if host in drawn and host != item["id"]:          # a host that is drawn itself
             return host
         if persons and (item["type"] in ("income", "pension", "account", "retirement")
                         or item["type"] in own_types):
@@ -90,7 +93,6 @@ def model(scenario):
 
     lanes = {ln["id"]: ln for ln in picture["lanes"] if ln["id"]}
     dots = {d["id"]: d for d in picture["dots"]}
-    placed = [i for i in items if i["type"] not in ("person", "trigger")]
     parents = {i["id"]: parent(i) for i in placed}
 
     def first_month(item):
@@ -102,14 +104,16 @@ def model(scenario):
 
     def before(item):
         lane = lanes.get(item["id"])
-        if lane:
+        if lane:                  # an account without an opening date is there at the start
             return lane["first"] < h0 or (item["type"] == "account"
-                                          and not item.get("openedDate"))
+                                          and not item.get(START_FIELD["account"]))
         return item["id"] not in dots
 
     order = {i["id"]: n for n, i in enumerate(items)}
-    by_start = lambda iid: (first_month(by_id[iid]) if first_month(by_id[iid]) is not None
-                            else -1, order[iid])
+
+    def by_start(iid):
+        first = first_month(by_id[iid])
+        return (first if first is not None else -1, order[iid])
     children = {}
     for iid, p in parents.items():
         children.setdefault(p, []).append(iid)

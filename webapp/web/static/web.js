@@ -6,6 +6,8 @@
 // since the last save or load.
 (() => {
   const KEY = "wealthPlanner.scenario";
+  // The builder view each page is (pages.VIEWS): actions render the one sent from.
+  const VIEWS = { "/flat": "flat", "/timeline-builder": "timeline" };
   const DIRTY = "wealthPlanner.unsaved";
   const stored = () => sessionStorage.getItem(KEY) || "";
 
@@ -28,7 +30,7 @@
     let html;
     try {
       // Actions render the builder view they were sent from (ADR-0070 amendment).
-      const view = { "/flat": "flat", "/timeline-builder": "timeline" }[location.pathname] || "cards";
+      const view = VIEWS[location.pathname] || "cards";
       const response = await fetch(url, { method: "POST", body,
                                           headers: { "X-Builder-View": view } });
       html = await response.text();

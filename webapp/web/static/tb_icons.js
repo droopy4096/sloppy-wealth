@@ -59,7 +59,8 @@
     svg.setAttribute("width", size || 16);
     svg.setAttribute("height", size || 16);
     svg.setAttribute("class", "tb-icon");
-    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", type || "item");
     const path = document.createElementNS(SVG, "path");
     path.setAttribute("d", PATHS[type] || "M12,8A4,4 0 1,1 12,16A4,4 0 1,1 12,8Z");
     path.setAttribute("fill", colourOf(type));

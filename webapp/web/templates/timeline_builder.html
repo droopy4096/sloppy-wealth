@@ -8,7 +8,9 @@
 {% block title %}Builder (timeline){% endblock %}
 
 {% macro mini(id, name, type=none, opens=none, item=none) -%}
-<button type="button" class="tb-mini{% if type == 'trigger' %} trigger{% endif %}"{% if id %} data-open="{{ id }}" title="open {{ opens or name }}"{% else %} disabled{% endif %}{% if type %} data-type="{{ type }}"{% endif %}{% if item %} data-item="{{ item.id }}"{% if item.off %} data-off{% endif %}{% endif %}><span class="tb-mini-name">{{ name }}</span></button>
+{# A box holding the button that opens the card; tb_page.js adds the on/off tick beside
+   it (not inside it: no button inside a button). #}
+<div class="tb-mini{% if type == 'trigger' %} trigger{% endif %}"{% if type %} data-type="{{ type }}"{% endif %}{% if item %} data-item="{{ item.id }}"{% if item.off %} data-off{% endif %}{% endif %}><button type="button" class="tb-mini-open"{% if id %} data-open="{{ id }}" title="open {{ opens or name }}"{% else %} disabled{% endif %}><span class="tb-mini-name">{{ name }}</span></button></div>
 {%- endmacro %}
 
 {% macro linked(card) -%}
@@ -80,9 +82,6 @@ it or add to it. Figures per month are estimates for {{ layout.base }} (greyed);
 gives the exact amounts.
 &middot; <a href="{{ url_for('web.builder') }}">cards</a> &middot; <a href="{{ url_for('web.flat') }}">flat list</a></p>
 {% if tb_model %}
-{# This view needs the window's width: timelines, cards and their brackets side by side.
-   Inside <main>, so it goes away with the page when another one is shown. #}
-<style>body { max-width: none; }</style>
 <p class="tb-options"><label title="switched-off items always keep their card; this also draws their timelines, greyed"><input type="checkbox" id="tb-show-off"> Show switched-off items on the timelines</label></p>
 <div class="tb-scroll"><div id="tb-root"></div></div>
 <script type="application/json" id="tb-model">{{ tb_model|state_json }}</script>

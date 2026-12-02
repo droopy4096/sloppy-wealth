@@ -308,6 +308,9 @@ def timeline_builder_view():
         model = timeline_builder.model(s)
     except (ValueError, KeyError, TypeError) as e:
         return reply({"ok": False, "messages": [str(e)]})
+    except RecursionError:      # items whose hosts loop, in a file that was not validated
+        return reply({"ok": False, "messages": ["items are linked in a loop (an item is "
+                                                "its own host, through others)"]})
     return reply(dict(model, ok=True, messages=[]))
 
 
