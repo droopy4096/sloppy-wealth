@@ -418,8 +418,8 @@ def picture(model, view):
     return {"rows": rows, "heads": L["heads"], "graph_w": L["cards_x"], "gutter": GUTTER,
             "head_h": HEAD_H, "card_min": CARD_MIN, "card_max": CARD_MAX,
             "bracket_w": bracket_w, "colour": colour, "tops": tops,
-            # lane id -> [tooltip, icon type, card id], for the page's tooltip and clicks
-            "tip_map": {i: [ln["tip"], ln["type"], ln["card"]] for i, ln in tips.items()},
+            # lane id -> [tooltip, icon type, card id, colour], for the tooltip and clicks
+            "tip_map": {i: [ln["tip"], ln["type"], ln["card"], col(i)] for i, ln in tips.items()},
             "triggers": model["triggers"], "view": state, "is_open": is_open,
             "hidden": hidden}
 

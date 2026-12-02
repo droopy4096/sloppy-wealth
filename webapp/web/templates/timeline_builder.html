@@ -98,7 +98,7 @@ gives the exact amounts.
 {% if card.adds %}<template id="tb-add-{{ card.id }}" data-colour="{{ colour }}">{{ add_panel(card) }}</template>{% endif %}
 {% endfor %}
 <dialog id="tb-dialog"><div class="tb-dialog-body"></div></dialog>
-<div id="tb-tip" class="tb-tip" role="tooltip" hidden><svg class="tb-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href=""/></svg><span></span></div>
+<div id="tb-tip" class="tb-tip" role="tooltip" hidden><span class="tb-tip-dot"></span><svg class="tb-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href=""/></svg><span class="tb-tip-text"></span></div>
 {% endif %}
 {{ form_templates() }}
 {% endblock %}

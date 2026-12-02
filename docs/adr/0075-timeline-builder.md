@@ -60,8 +60,8 @@ compact card, full details and editing in an overlay.
    the graph stays compact, unless "Show switched-off items on the timelines" is ticked
    (which draws the page again).
 10. **Hover.** Hovering or focusing a card or node highlights both and the connector
-    between them; hovering a line shows a tooltip at once (item, type, dates, what it
-    belongs to, with its icon). Cards, headers and "(+)" take keyboard focus.
+    between them; hovering a line shows a tooltip at once (a dot in the line's colour, the item's icon,
+    type, dates and what it belongs to). Cards, headers and "(+)" take keyboard focus.
 11. **Built on the server, toggled in the browser** (ADR-0069). The API's view
     `POST /api/view/timeline-builder` (`timeline_builder.py`) gives the model: timelines,
     nodes, cards with estimates and totals, triggers. The web module draws the fully

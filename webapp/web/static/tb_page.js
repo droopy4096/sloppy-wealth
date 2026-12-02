@@ -126,7 +126,7 @@
     // The server's view state (ids this scenario does not have are dropped).
     const state = Object.assign({ open: {} }, JSON.parse(root.dataset.view));
     sessionStorage.setItem(VIEW, JSON.stringify(state));
-    const lanes = JSON.parse(root.querySelector("#tb-tips").textContent);   // lane -> [tip, type, card]
+    const lanes = JSON.parse(root.querySelector("#tb-tips").textContent);   // lane -> [tip, type, card, colour]
     wireDialog(main, root);
     const showOff = main.querySelector("#tb-show-off");
     // Switched-off lines take columns when shown: the server draws the page again.
@@ -187,9 +187,10 @@
       root.classList.toggle("on-line", !!lane);
       if (!lane) { tip.hidden = true; return; }
       if (tip.dataset.for !== lane) {
-        const [text, type] = lanes[lane];
+        const [text, type, , colour] = lanes[lane];
+        tip.querySelector(".tb-tip-dot").style.background = colour;   // the line's colour
         tip.querySelector("use").setAttribute("href", `#tb-ic-${type}`);
-        tip.querySelector("span").textContent = text;
+        tip.querySelector(".tb-tip-text").textContent = text;
         tip.dataset.for = lane;
       }
       tip.style.left = `${event.clientX + 14}px`;
