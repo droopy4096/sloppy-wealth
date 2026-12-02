@@ -49,6 +49,16 @@
 </details>
 {%- endmacro %}
 
+{% macro add_panel(card) -%}
+{% set ctx = {} if card.type == "scenario" else ({"owner": card.id} if card.type == "person" else {"card": card.id, "type": card.type}) %}
+<div class="tb-add">
+  <span class="card-icons"><button type="button" class="icon tb-close" title="close" aria-label="close">&#10005;</button></span>
+  <h3>Add to {{ card.name }}</h3>
+  {% if addable(card.adds, ctx) %}{{ adders(card.adds, ctx, "Choose what to add:") }}
+  {% else %}<p class="muted">Nothing can be added here yet.</p>{% endif %}
+</div>
+{%- endmacro %}
+
 {% block content %}
 <h1>Scenario builder: timeline</h1>
 <p class="muted">Time runs down; a mark every 5 years. Each item that lasts branches off the
@@ -61,6 +71,7 @@ gives the exact amounts.
 <script type="application/json" id="tb-model">{{ tb_model|state_json }}</script>
 {% for card in tb_model.cards.values() %}
 <template id="tb-detail-{{ card.id }}">{{ detail(card) }}</template>
+{% if card.adds %}<template id="tb-add-{{ card.id }}">{{ add_panel(card) }}</template>{% endif %}
 {% endfor %}
 <dialog id="tb-dialog"><div class="tb-dialog-body"></div></dialog>
 {% endif %}

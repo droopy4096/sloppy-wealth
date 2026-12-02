@@ -126,6 +126,14 @@ class Page(unittest.TestCase):
         self.assertIn('data-kind="associatedIncome"', detail)
         self.assertIn("Linked: Bonus", detail)
         self.assertIn('<template id="form-income">', html)
+        # Decision 6: a timeline's "(+)" lists what it adds, with the owner or parent set.
+        add = html.split('<template id="tb-add-alex">')[1].split("</template>")[0]
+        self.assertIn("Add to Alex", add)
+        self.assertIn('data-kind="income"', add)
+        self.assertIn("&#34;owner&#34;: &#34;alex&#34;", add)
+        add = html.split('<template id="tb-add-pay">')[1].split("</template>")[0]
+        self.assertIn("&#34;parent&#34;: &#34;pay&#34;", add)
+        self.assertNotIn('<template id="tb-add-bonus">', html)        # adds nothing
         head = html.split('<template id="tb-detail-scenario">')[1].split("</template>")[0]
         self.assertIn('id="settings"', head)
         self.assertIn('data-kind="property"', head)

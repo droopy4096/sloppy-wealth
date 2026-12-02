@@ -46,6 +46,14 @@
     return { text: /^(from|until|no start)/.test(e.note || "") ? "" : (e.note || "") };
   }
 
+  function plus(g, x, y, id, name) {
+    const button = svgEl("g", { class: "tb-plus-node", "data-add": id, role: "button",
+                                "aria-label": `add to ${name}` }, g);
+    svgEl("title", { text: `add to ${name}` }, button);
+    svgEl("circle", { cx: x, cy: y, r: 5.5 }, button);
+    svgEl("path", { d: `M${x - 3},${y} H${x + 3} M${x},${y - 3} V${y + 3}` }, button);
+  }
+
   function draw(root, model) {
     const open = readOpen();
     const L = window.TBLayout.layout(model, open);
@@ -91,6 +99,8 @@
                       stroke: colorOf(card.type) };
       if (p.kind === "line") svgEl("circle", Object.assign({ cx: p.x, cy: p.y, r: 5, fill: colorOf(card.type) }, attrs), g);
       else svgEl("path", Object.assign({ d: `M${p.x},${p.y - 6} L${p.x + 6},${p.y} L${p.x},${p.y + 6} L${p.x - 6},${p.y} Z`, fill: "#fff" }, attrs), g);
+      // "(+)" on a timeline (decision 2), just under its start.
+      if (p.kind === "line" && (card.adds || []).length) plus(g, p.x, p.y + 13, p.id, card.name);
     }
     // Headers: the Scenario card and each person card (decision 8).
     for (const h of L.heads) {
@@ -102,6 +112,10 @@
                    "data-toggle": card.children.length ? h.id : "",
                    title: opened ? "collapse: hide everything on this timeline" : "expand" }, head);
       el("b", { text: card.name }, head);
+      if ((card.adds || []).length)
+        el("button", { type: "button", class: "icon add tb-plus", "data-add": h.card,
+                       title: `add to ${card.name}`, "aria-label": `add to ${card.name}`,
+                       text: "+" }, head);
       const f = figure(card, false);
       el("span", { class: "estimate", text: card.total !== null ? `Σ ${money(card.total)}/mo` : f.text,
                    title: "everything on this timeline, per month (estimate)" }, head);
@@ -143,7 +157,10 @@
 
   function openDialog(main, id) {
     const dialog = main.querySelector("#tb-dialog");
-    const template = main.querySelector(`#tb-detail-${CSS.escape(id)}`);
+    // "add:<id>": what that timeline's "(+)" adds; else the card's details.
+    const template = id.startsWith("add:")
+      ? main.querySelector(`#tb-add-${CSS.escape(id.slice(4))}`)
+      : main.querySelector(`#tb-detail-${CSS.escape(id)}`);
     if (!dialog || !template) return;
     const body = dialog.querySelector(".tb-dialog-body");
     body.textContent = "";
@@ -188,6 +205,8 @@
         draw(root, model);
         return;
       }
+      const add = event.target.closest("[data-add]");
+      if (add) { event.stopPropagation(); openDialog(main, "add:" + add.dataset.add); return; }
       const card = event.target.closest(".tb-card, .tb-head");
       if (card) openDialog(main, card.dataset.id);
     });
