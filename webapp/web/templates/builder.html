@@ -1,17 +1,19 @@
 {% extends "base.html" %}
 {% from "_items.html" import details, add_form, adders, figure, switch, delete, off_note,
    own_figure, settings_form, form_templates, edit, actions, add_icon, chart, card_title with context %}
+{% from "_timeline.html" import sprite, icon with context %}
 {# The builder as cards (ADR-0070): sections by person, then Household; categories
    stacked vertically; each section, category and card collapses (<details>); web.js
-   keeps which are open. Figures are estimates (greyed, with a tooltip). #}
+   keeps which are open. Figures are estimates (greyed, with a tooltip). Each item has
+   its type's icon and its timeline's colour, as on the Timeline tab (ADR-0076). #}
 
 {% macro rows_table(card) -%}
 {% if card.rows %}
 <table class="rows">
   {% for row in card.rows %}{% set item = by_id[row.id] %}
-  <tr id="item-{{ row.id }}" class="depth{{ row.depth }}{% if row.off %} off{% endif %}">
+  <tr id="item-{{ row.id }}" class="vis depth{{ row.depth }}{% if row.off %} off{% endif %}" style="--c:{{ colour_of(row.id) }}">
     <td>{{ switch(item) }}</td>
-    <td class="name">{% if row.type == "trigger" %}&#9889; {% endif %}{{ row.name }}{{ off_note(row.id) }}<br><span class="muted">{{ row.type }}{% if starts[row.id] %} &middot; {{ starts[row.id] }}{% endif %}</span></td>
+    <td class="name">{{ icon(row.type, 16) }} {{ row.name }}{{ off_note(row.id) }}<br><span class="muted">{{ row.type }}{% if starts[row.id] %} &middot; {{ starts[row.id] }}{% endif %}</span></td>
     <td class="num">{{ figure(row.estimate) }}</td>
     <td class="details">{{ details(item) }}</td>
     <td>{{ actions(item) }}</td>
@@ -24,10 +26,10 @@
 {% macro card_box(card, add_kinds) -%}
 {% set item = by_id.get(card.id) %}
 {% set dom = ("also-" if card.via else "item-") ~ card.id %}
-<details class="card{% if card.off %} off{% endif %}" id="{{ dom }}" data-key="card-{{ dom }}">
+<details class="card vis{% if card.off %} off{% endif %}" id="{{ dom }}" data-key="card-{{ dom }}" style="--c:{{ colour_of(card.id) }}">
   <summary>
     {% set plus %}{% if item and addable(add_kinds, {'card': card.id, 'type': card.type}) %}{{ add_icon(card.name) }}{% endif %}{% endset %}
-    {{ card_title(item, card.name, card.type ~ (" from " ~ card.via if card.via else ""), plus) }}<br>
+    {{ card_title(item, card.name, card.type ~ (" from " ~ card.via if card.via else ""), plus, "", icon(card.type, 20)) }}<br>
     {{ figure(card.estimate, card.total) }}
     {% if card.fact %}<br><span class="muted">{{ card.fact }}</span>{% endif %}
     {% if card.rows %}<br><span class="muted">&#9656; {{ card.rows|length }} linked</span>{% endif %}
@@ -46,12 +48,13 @@
 <p><a class="play" href="{{ url_for('web.run') }}">&#9654; Play scenario</a>
   <span class="muted" title="{{ estimate_tip }}">Figures per month are estimates for {{ layout.base }} (greyed); the run gives the exact amounts.</span></p>
 
+{{ sprite(sprite_types) }}
 {% for section in layout.sections %}
 <details class="section" open data-key="section-{{ section.key }}">
   <summary><h2>{{ section.title }} {{ figure({"monthly": none, "oneOff": none, "note": none}, section.total) }}</h2></summary>
   {% set head = section.head %}
   <details class="card head" id="item-{{ head.id }}" data-key="card-{{ head.id }}">
-    <summary>{{ card_title(by_id.get(head.id) if head.type == "person" else none, head.name, "settings" if head.type == "scenario" else "person", add_icon(head.name)) }}<br><span class="muted">{{ head.fact }}</span>
+    <summary>{{ card_title(by_id.get(head.id) if head.type == "person" else none, head.name, "settings" if head.type == "scenario" else "person", add_icon(head.name), "", icon(head.type, 20)) }}<br><span class="muted">{{ head.fact }}</span>
       {% if head.rows %}<br><span class="muted">&#9656; {{ head.rows|length }} linked</span>{% endif %}</summary>
     {% if head.type == "scenario" %}
 {{ settings_form() }}

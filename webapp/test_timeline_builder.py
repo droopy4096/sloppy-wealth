@@ -472,5 +472,44 @@ class Layout(unittest.TestCase):
         self.assertEqual(figure({"children": [], "estimate": {"note": "until 2024-05"}}, False)[0], "")
 
 
+class Visuals(unittest.TestCase):
+    """ADR-0076: the card and flat builders look like the Timeline tab."""
+
+    def pages(self):
+        client = app.app.test_client()
+        data = {"scenario": json.dumps(scenario(SALARY, BONUS, HOUSE, TAX, RETIRE, ENDS))}
+        return {url: client.post(url, data=data).data.decode() for url in ("/", "/flat", "/timeline")}
+
+    def test_items_have_the_timelines_colour_and_their_types_icon(self):
+        pages = self.pages()
+        client = app.app.test_client()
+        model = client.post("/api/view/timeline-builder", json={"scenario": scenario(
+            SALARY, BONUS, HOUSE, TAX, RETIRE, ENDS)}).get_json()
+        colour = timeline_view.colours(model)
+        self.assertNotEqual(colour["pay"], colour["h"])             # items differ
+        for url in ("/", "/flat"):
+            for iid in ("pay", "h"):
+                self.assertRegex(pages[url], rf'id="item-{iid}"[^>]*style="--c:{colour[iid]}"')
+            self.assertIn('<symbol id="tb-ic-income"', pages[url])    # the sprite
+            self.assertIn('<use href="#tb-ic-income"/>', pages[url])
+        # A card in the card builder has its colour; the one-off follows its line's.
+        self.assertRegex(pages["/"], rf'id="item-bonus"[^>]*style="--c:{colour["bonus"]}"')
+
+    def test_without_a_timeline_model_items_are_grey(self):
+        # If the timeline model cannot be made, the page still comes up, grey.
+        from unittest import mock
+        from web import pages
+        real = pages.client.call
+
+        def call(path, payload, **kw):
+            return {"ok": False, "messages": ["no model"]} if "timeline-builder" in path \
+                else real(path, payload, **kw)
+        with mock.patch.object(pages.client, "call", call):
+            html = app.app.test_client().post(
+                "/", data={"scenario": json.dumps(scenario(SALARY))}).data.decode()
+        self.assertRegex(html, r'id="item-pay"[^>]*style="--c:#555"')
+        self.assertIn('<symbol id="tb-ic-income"', html)
+
+
 if __name__ == "__main__":
     unittest.main()

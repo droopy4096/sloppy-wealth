@@ -2334,8 +2334,8 @@ class TriggersInTheApp(unittest.TestCase):
         # On the car's card, the sale's row is followed by its trigger, one level deeper.
         car = page[page.index('id="item-car"'):]
         car = car[:car.index("</details>")]
-        rows = re.findall(r'<tr id="item-[^"]*" class="depth(\d)[^"]*">\s*<td>.*?</td>\s*'
-                          r'<td class="name">(?:&#9889; )?([^<]+)', car, re.S)
+        rows = re.findall(r'<tr id="item-[^"]*" class="vis depth(\d)[^"]*"[^>]*>\s*<td>.*?</td>\s*'
+                          r'<td class="name">(?:<svg.*?</svg> )?([^<]+)', car, re.S)
         names = [name for _, name in rows]
         sale = names.index("Sell car")
         self.assertEqual(rows[sale + 1], (str(int(rows[sale][0]) + 1), "At Retirement"))

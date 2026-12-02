@@ -167,12 +167,24 @@ def builder_page(scenario, messages=(), view=None, refused=False):
         extra, error = _timeline_model(scenario)
         if error:
             messages = list(messages) + [error]
+    else:
+        extra = _visuals(scenario)
     answer = client.call("/view/builder", {"scenario": scenario})
     if not answer.get("ok"):
         return page(template, scenario, list(messages) + answer["messages"], refused=refused,
                     **_builder_context(scenario, None), **extra)
     return page(template, scenario, messages, refused=refused,
                 **_builder_context(scenario, answer), **extra)
+
+
+def _visuals(scenario):
+    """The card and flat builders' icons and colours (ADR-0076): each item has the colour
+    of its timeline on the Timeline tab (grey if that model cannot be made)."""
+    answer = client.call("/view/timeline-builder", {"scenario": scenario}, convert=False)
+    colour = timeline_view.colours(answer) if answer.get("ok") else {}
+    types = {i.get("type") for i in scenario.get("items", [])} | {"scenario", "person", "trigger"}
+    return {"icon_sprite": icons.sprite, "sprite_types": sorted(t for t in types if t),
+            "colour_of": lambda iid: colour.get(iid, timeline_view.TOP_COLOUR)}
 
 
 def _timeline_model(scenario):

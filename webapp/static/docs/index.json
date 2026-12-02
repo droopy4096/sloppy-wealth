@@ -589,6 +589,11 @@
      "slug": "docs-adr-0075-timeline-builder",
      "title": "ADR-0075: The Timeline tab: building the scenario on its timelines",
      "path": "docs/adr/0075-timeline-builder.md"
+    },
+    {
+     "slug": "docs-adr-0076-builder-visuals",
+     "title": "ADR-0076: Icons and colours in the card and flat builders",
+     "path": "docs/adr/0076-builder-visuals.md"
     }
    ]
   },

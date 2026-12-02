@@ -28,8 +28,8 @@ about unsaved changes.
 |---|---|
 | Canada / United States | The scenario's jurisdiction: tax rules, account types and limits. Click it to change it in the scenario's settings. |
 | **New** | Start an empty scenario, choosing its jurisdiction. |
-| **Builder** | Your scenario as cards, grouped by person and by category. |
-| **Builder (flat)** | The same items as one list, with all the "add" forms grouped by category. |
+| **Builder** | Your scenario as cards, grouped by person and by category. Each item has the icon of its type and the colour of its timeline, as on the Timeline tab. |
+| **Builder (flat)** | The same items as one list, with all the "add" forms grouped by category (icon and colour as a small mark on each row). |
 | **Timeline** | The same items on their timelines: the household's, each person's, and a branch for each item that lasts, with a one-line card for each. Build and edit the scenario there too. |
 | **Run** | The month-by-month results: cash, investments, property and vehicles, debts and net worth, also in today's dollars. |
 | **Save** / **Load** | Download the scenario as a file; open a saved one. |
