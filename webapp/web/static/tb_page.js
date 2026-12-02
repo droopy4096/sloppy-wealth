@@ -228,9 +228,10 @@
 
   // The hovered card's connector and node stand out (owner's request).
   function highlight(root, id) {
-    root.querySelectorAll(".tb-guide.hot, .tb-node.hot").forEach(e => e.classList.remove("hot"));
+    root.querySelectorAll(".hot").forEach(e => e.classList.remove("hot"));
     if (!id) return;
-    root.querySelectorAll(`.tb-guide[data-id="${CSS.escape(id)}"], .tb-node[data-id="${CSS.escape(id)}"]`)
+    const sel = `[data-id="${CSS.escape(id)}"]`;
+    root.querySelectorAll(`.tb-guide${sel}, .tb-node${sel}, .tb-card${sel}`)
       .forEach(e => e.classList.add("hot"));
   }
 
@@ -294,20 +295,22 @@
       }
       const add = event.target.closest("[data-add]");
       if (add) { event.stopPropagation(); openDialog(main, "add:" + add.dataset.add); return; }
-      const card = event.target.closest(".tb-card, .tb-head");
+      const card = event.target.closest(".tb-card, .tb-head, .tb-node");
       if (card) openDialog(main, card.dataset.id);
     });
+    // Hovering a card or its node highlights both and the connector between them.
+    const hovered = target => target.closest && target.closest(".tb-card, .tb-node");
     root.addEventListener("mouseover", event => {
-      const card = event.target.closest(".tb-card");
-      if (card && card.dataset.id !== root._hover) {
-        root._hover = card.dataset.id;
-        highlight(root, card.dataset.id);
-        showArrows(root, card.dataset.id);
+      const thing = hovered(event.target);
+      if (thing && thing.dataset.id !== root._hover) {
+        root._hover = thing.dataset.id;
+        highlight(root, thing.dataset.id);
+        showArrows(root, thing.dataset.id);
       }
     });
     root.addEventListener("mouseout", event => {
-      const card = event.target.closest(".tb-card");
-      if (card && !card.contains(event.relatedTarget)) {
+      const thing = hovered(event.target);
+      if (thing && !(event.relatedTarget && thing.contains(event.relatedTarget))) {
         root._hover = null;
         highlight(root, null);
         clearArrows(root);

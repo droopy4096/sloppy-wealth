@@ -84,3 +84,30 @@ test("a node sits on its parent's line", () => {
   assert.strictEqual(ret.x, out.lanes.find(l => l.id === "alex").x);
   assert.strictEqual(ret.kind, "node");
 });
+
+test("in one month, an event comes before what it starts", () => {
+  const m = model();
+  // A pension starting the month Alex retires (e.g. set by a trigger).
+  m.timelines.push({ id: "pension", kind: "item", parent: "alex", first: Y(2035),
+                     last: Y(2040) + 11, before: false, card: "pension" });
+  m.cards.pension = card();
+  m.cards.alex.children.splice(1, 0, "pension");      // before ret in tree order
+  const order = entries(layout(m, {}));
+  assert.ok(order.indexOf("ret") < order.indexOf("pension"), order.join(","));
+  // The salary that ends at retirement merges back before the retirement row (here at
+  // the 2035 mark, where that month begins), not after it.
+  const out = layout(m, {});
+  const ret = out.rows.find(r => r.id === "ret");
+  const pay = out.lanes.find(l => l.id === "pay");
+  assert.strictEqual(pay.y2, out.yMonth(Y(2035)));
+  assert.ok(pay.y2 <= ret.y);
+});
+
+test("a one-off on a line that starts the same month comes after the line", () => {
+  const m = model();
+  m.nodes.push({ id: "closing", parent: "car", month: Y(2030), before: false });
+  m.cards.closing = card();
+  m.cards.car.children.push("closing");
+  const order = entries(layout(m, { car: true }));
+  assert.ok(order.indexOf("car") < order.indexOf("closing"), order.join(","));
+});

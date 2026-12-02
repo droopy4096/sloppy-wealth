@@ -70,8 +70,16 @@
     }
     const key = e => seq.has(e.id) ? seq.get(e.id) : 1e9;
     const early = entries.filter(e => e.before).sort((a, b) => key(a) - key(b));
+    // Within a month, one-off events (a retirement, a sale) come first, so what they
+    // start or end that month is drawn after them; then the starts of lines; then
+    // one-offs on a line that starts that same month (e.g. a cost at a purchase).
+    const rank = e => {
+      if (e.kind === "line") return 1;
+      const host = lines.get(lineOf(e.id));
+      return host && host.kind === "item" && host.first !== undefined && host.first >= e.month ? 2 : 0;
+    };
     const later = entries.filter(e => !e.before)
-      .sort((a, b) => (a.month - b.month) || (key(a) - key(b)));
+      .sort((a, b) => (a.month - b.month) || (rank(a) - rank(b)) || (key(a) - key(b)));
 
     // Rows.
     const rows = [];

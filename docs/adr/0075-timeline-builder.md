@@ -143,6 +143,13 @@ Owner's requests after the first review:
 - **A card's border has its timeline's colour** (a thicker left edge).
 - **Hovering a card highlights its connector** to the timeline (solid, in the timeline's
   colour) and its node.
+- **And the reverse** (owner's request): hovering a node highlights its connector and its
+  card; clicking a node opens its card in the overlay.
+- **Fix: order within a month** (owner's report: items starting at retirement looked as
+  if they came before it). Within one month, one-off events come first, then the starts
+  of lines, then one-offs on a line that starts that month (e.g. a cost at a purchase);
+  so a pension or expense starting at retirement is drawn under the retirement, and a
+  salary ending at retirement merges back above it.
 
 ## Alternatives considered
 - **Time axis** strictly to scale (cards on leader lines; busy years crowd), or one row
