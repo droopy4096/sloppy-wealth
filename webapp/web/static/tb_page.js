@@ -12,6 +12,7 @@
     associatedExpense: "#d0675a", associatedIncome: "#6cbf84", transfer: "#6a4fb0" };
   const colorOf = type => COLOR[type] || "#888";
   const SVG = "http://www.w3.org/2000/svg";
+  const TRIGGER = "#d4a000";
 
   function readOpen() {
     try { return JSON.parse(sessionStorage.getItem(OPEN) || "{}"); } catch (e) { return {}; }
@@ -64,6 +65,12 @@
     const svg = svgEl("svg", { width: L.width + GUTTER, height: L.height, class: "tb-graph" }, root);
     const g = svgEl("g", { transform: `translate(${GUTTER},0)` }, svg);
     const right = L.cardsX - 8;
+    root._tb = { L, g, model };
+    const defs = svgEl("defs", {}, svg);
+    const marker = svgEl("marker", { id: "tb-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5,
+                                     markerWidth: 7, markerHeight: 7,
+                                     orient: "auto-start-reverse" }, defs);
+    svgEl("path", { d: "M0,0 L10,5 L0,10 z", fill: TRIGGER }, marker);
 
     // Year marks and the "before" band.
     for (const r of L.rows) {
@@ -134,8 +141,12 @@
       el("b", { text: card.name }, box);
       const f = figure(card, c.hasChildren && !c.open);
       el("span", { class: "estimate", text: f.text, title: f.tip || "estimate per month; the run gives the exact amounts" }, box);
-      el("span", { class: "muted tb-dates", text: card.dates }, box);
-      box.title = `${card.name} · ${card.type} · ${f.text ? f.text + " · " : ""}${card.dates}`;
+      const dates = withTriggers(card);
+      el("span", { class: "muted tb-dates", text: dates }, box);
+      const set = [card.starts_by && `starts: ⚡ ${card.starts_by}`,
+                   card.ends_by && `ends: ⚡ ${card.ends_by}`].filter(Boolean).join("; ");
+      box.title = `${card.name} · ${card.type} · ${f.text ? f.text + " · " : ""}${dates}` +
+                  (set ? ` (${set})` : "");
     }
   }
 
@@ -155,6 +166,47 @@
   // dialog reopened, so web.js can put back what was typed (ADR-0070 amendment).
   const DIALOG = "wealthPlanner.tbDialog";
 
+  // Decision 7: "⚡" on a date a trigger sets; the trigger's arrow only while one of
+  // its two cards is hovered or open in the overlay.
+  function withTriggers(card) {
+    const parts = card.dates.split(" → ");
+    if (card.starts_by && parts[0]) parts[0] = "⚡" + parts[0];
+    if (card.ends_by && parts.length > 1) parts[1] = "⚡" + parts[1];
+    return parts.join(" → ");
+  }
+
+  function showArrows(root, id) {
+    const tb = root._tb;
+    if (!tb) return;
+    clearArrows(root);
+    const group = svgEl("g", { class: "tb-arrows" }, tb.g);
+    const at = (item, end) => {
+      if (end) {
+        const lane = tb.L.lanes.find(l => l.id === item && !l.top);
+        if (lane) return { x: lane.x, y: lane.y2 };
+      }
+      const p = tb.L.points.find(p => p.id === item);
+      return p ? { x: p.x, y: p.y } : null;
+    };
+    for (const t of tb.model.triggers) {
+      if (t.event !== id && t.target !== id) continue;
+      // From the event's end when the trigger fires on it (e.g. "when the loan ends").
+      const event = tb.model.timelines.find(l => l.id === t.event && l.kind === "item");
+      const from = at(t.event, !!event && t.from === event.last + 1);
+      const to = at(t.target, t.end);
+      if (!from || !to) continue;                      // one end is hidden (collapsed)
+      const bend = Math.max(30, Math.abs(to.x - from.x) / 2);
+      const path = svgEl("path", { d: `M${from.x},${from.y} C${from.x + bend},${from.y} ${to.x + bend},${to.y} ${to.x},${to.y}`,
+                                   class: "tb-trigger" + (t.off ? " off" : ""),
+                                   "marker-end": "url(#tb-arrow)" }, group);
+      svgEl("title", { text: `⚡ ${t.name}` }, path);
+    }
+  }
+
+  function clearArrows(root) {
+    root.querySelectorAll(".tb-arrows").forEach(a => a.remove());
+  }
+
   function openDialog(main, id) {
     const dialog = main.querySelector("#tb-dialog");
     // "add:<id>": what that timeline's "(+)" adds; else the card's details.
@@ -168,6 +220,8 @@
     try { sessionStorage.setItem(DIALOG, id); } catch (e) { /* private mode */ }
     if (!dialog.open) dialog.showModal();
     if (window.WebApp) window.WebApp.wire();
+    const root = main.querySelector("#tb-root");
+    if (root && !id.startsWith("add:")) showArrows(root, id);
   }
 
   function closeDialog(dialog) {
@@ -179,6 +233,8 @@
     if (!dialog) return;
     dialog.addEventListener("close", () => {
       dialog.querySelector(".tb-dialog-body").textContent = "";
+      const root = main.querySelector("#tb-root");
+      if (root) clearArrows(root);
       try { sessionStorage.removeItem(DIALOG); } catch (e) { /* private mode */ }
     });
     dialog.addEventListener("click", event => {
@@ -209,6 +265,17 @@
       if (add) { event.stopPropagation(); openDialog(main, "add:" + add.dataset.add); return; }
       const card = event.target.closest(".tb-card, .tb-head");
       if (card) openDialog(main, card.dataset.id);
+    });
+    root.addEventListener("mouseover", event => {
+      const card = event.target.closest(".tb-card");
+      if (card && card.dataset.id !== root._hover) {
+        root._hover = card.dataset.id;
+        showArrows(root, card.dataset.id);
+      }
+    });
+    root.addEventListener("mouseout", event => {
+      const card = event.target.closest(".tb-card");
+      if (card && !card.contains(event.relatedTarget)) { root._hover = null; clearArrows(root); }
     });
     let last = null;
     try { last = sessionStorage.getItem(DIALOG); } catch (e) { /* private mode */ }
