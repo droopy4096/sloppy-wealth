@@ -66,9 +66,9 @@
     <circle cx="{{ p.x }}" cy="{{ cy }}" r="5" class="tb-node" data-id="{{ r.id }}" data-node="{{ r.id }}" stroke="{{ r.colour }}" fill="{{ r.colour }}"/>
     {% if p.adds %}{{ plus(p.x, cy + 16, r.id, p.name, "start") }}{% endif %}
     {% else %}
-    {% set d = 10 if p.fires else 6 %}
+    {% set d = 11 if p.fires else 6.6 %}
     <path d="M{{ p.x }},{{ cy - d }} L{{ p.x + d }},{{ cy }} L{{ p.x }},{{ cy + d }} L{{ p.x - d }},{{ cy }} Z" class="tb-node" data-id="{{ r.id }}" data-node="{{ r.id }}" stroke="{{ r.colour }}" fill="#fff"/>
-    {% if p.fires %}{{ plus(p.x, cy, r.id, p.name, "point", 5.2) }}{% endif %}
+    {% if p.fires %}{{ plus(p.x, cy, r.id, p.name, "point", 5.7) }}{% endif %}
     {% endif %}
     </g>
     {% endif %}
