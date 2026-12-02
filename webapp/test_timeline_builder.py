@@ -136,17 +136,17 @@ class Page(unittest.TestCase):
     def test_page_carries_the_model_and_the_nav_link(self):
         client = app.app.test_client()
         s = scenario(SALARY, BONUS, HOUSE)
-        html = client.post("/timeline-builder", data={"scenario": json.dumps(s)}).data.decode()
+        html = client.post("/timeline", data={"scenario": json.dumps(s)}).data.decode()
         self.assertIn('id="tb-root"', html)
         model = json.loads(html.split('id="tb-model">')[1].split("</script>")[0])
         self.assertEqual(model["cards"]["pay"]["total"], "6100.00")     # amounts as strings
-        self.assertIn('href="/timeline-builder"', html)
+        self.assertIn('href="/timeline"', html)
         self.assertIn("tb_layout.js", html)
 
     def test_overlay_contents(self):
         client = app.app.test_client()
         s = scenario(SALARY, BONUS, HOUSE, TAX)
-        html = client.post("/timeline-builder", data={"scenario": json.dumps(s)}).data.decode()
+        html = client.post("/timeline", data={"scenario": json.dumps(s)}).data.decode()
         self.assertIn('<dialog id="tb-dialog">', html)
         for cid in ("scenario", "alex", "sam", "pay", "bonus", "h", "ptax"):
             self.assertIn(f'<template id="tb-detail-{cid}">', html)
@@ -184,7 +184,7 @@ class Page(unittest.TestCase):
     def test_trigger_mini_cards_open_the_other_end(self):
         client = app.app.test_client()
         s = scenario(SALARY, RETIRE, ENDS)
-        html = client.post("/timeline-builder", data={"scenario": json.dumps(s)}).data.decode()
+        html = client.post("/timeline", data={"scenario": json.dumps(s)}).data.decode()
         pay = html.split('<template id="tb-detail-pay">')[1].split("</template>")[0]
         ret = html.split('<template id="tb-detail-ret">')[1].split("</template>")[0]
         self.assertIn('data-open="ret"', pay)
@@ -198,7 +198,7 @@ class Page(unittest.TestCase):
         client = app.app.test_client()
         s = scenario(SALARY)
         s["horizon"]["start"] = "not a date"
-        html = client.post("/timeline-builder", data={"scenario": json.dumps(s)}).data.decode()
+        html = client.post("/timeline", data={"scenario": json.dumps(s)}).data.decode()
         self.assertIn('class="flash"', html)
         self.assertNotIn('id="tb-root"', html)
 

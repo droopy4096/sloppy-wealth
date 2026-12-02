@@ -5,7 +5,7 @@
    (positions from tb_layout.js): timelines on the left, one-line cards on the right.
    Each card's full contents are a <template> that the overlay (decision 6) shows; they
    reuse the card view's building blocks, so editing works as there. #}
-{% block title %}Builder (timeline){% endblock %}
+{% block title %}Timeline{% endblock %}
 
 {% macro mini(id, name, type=none, opens=none, item=none) -%}
 {# A box holding the button that opens the card; tb_page.js adds the on/off tick beside
@@ -74,7 +74,7 @@
 {%- endmacro %}
 
 {% block content %}
-<h1>Scenario builder: timeline</h1>
+<h1>Timeline: {{ scenario.name }}</h1>
 <p class="muted">Time runs down; a mark every 5 years. Each item that lasts branches off the
 timeline it belongs to; one-off items are diamonds. Click a card for its details, to edit
 it or add to it. Figures per month are estimates for {{ layout.base }} (greyed); the run

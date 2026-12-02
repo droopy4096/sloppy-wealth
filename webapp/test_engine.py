@@ -2090,8 +2090,9 @@ class AttachedExpenseInTheApp(unittest.TestCase):
         self.assertEqual(starts[end_trigger["id"]], "2028-06")
 
 
-class TimelinePage(unittest.TestCase):
-    """The Timeline tab: lanes branch off their host, triggers as links and arrows."""
+class TimelineModel(unittest.TestCase):
+    """The timeline model (ADR-0066), which the Timeline tab (ADR-0075) is built on:
+    lanes branch off their host, triggers as links and arrows."""
 
     def scenario(self):
         s = plain()
@@ -2113,7 +2114,6 @@ class TimelinePage(unittest.TestCase):
 
     def test_layout(self):
         import timeline
-        from web import timeline_draw
         m = timeline.layout(self.scenario())
         lanes = {ln["id"]: ln for ln in m["lanes"]}
         from state_machine.dates import month_label as label
@@ -2137,26 +2137,10 @@ class TimelinePage(unittest.TestCase):
         self.assertEqual([g["name"] for g in m["guides"]], ["Retire"])
         # An off item is drawn, greyed.
         self.assertTrue(lanes["boat"]["off"])
-
-    def test_graph_rows_and_columns(self):
-        import timeline
-        from web import timeline_draw
-        m = timeline.layout(self.scenario())
-        rows = timeline_draw.graph_rows(m)
-        from state_machine.dates import month_label as label
-        text = [(label(mo), kind, thing["id"]) for mo, kind, thing in rows]
-        # In time order; in the sale month the sale, then the tax ends before its house.
-        self.assertEqual(text[-3:], [("2029-06", "dot", "s"), ("2029-06", "end", "ptax"),
-                                     ("2029-06", "end", "h")])
-        self.assertLess(text.index(("2027-03", "start", "h")), text.index(("2027-03", "start", "ptax")))
-        col = timeline_draw.columns(m, rows)
-        self.assertGreater(col["ptax"], col["h"])
         self.assertEqual(m["set_by"]["ptax:start"], "With House")
-        self.assertIn("timeline-graph", timeline_draw.graph(m, newest_first=True))
 
     def test_associated_items(self):
         import timeline
-        from web import timeline_draw
         from state_machine.dates import month_label as label
         s = self.scenario()
         s["items"] += [
@@ -2177,7 +2161,6 @@ class TimelinePage(unittest.TestCase):
 
     def test_associated_income(self):
         import timeline
-        from web import timeline_draw
         from state_machine.dates import month_label as label
         s = self.scenario()
         job = next(i for i in s["items"] if i["id"] == "job")
@@ -2194,77 +2177,18 @@ class TimelinePage(unittest.TestCase):
         dots = {d["id"]: (label(d["month"]), d["row"]) for d in m["dots"]}
         self.assertEqual(dots["sign"], (job["startDate"][:7], lanes["job"]["row"]))
 
-    def test_graph_one_row_per_month(self):
-        import timeline
-        from web import timeline_draw
-        graph = timeline_draw.graph(timeline.layout(self.scenario()))
-        dates = re.findall(r'fill="#b58900">([\d-]+)</tspan>', graph)
-        self.assertEqual(len(dates), len(set(dates)))
-        # The sale month: the sale, then the ends, comma-separated, on one line.
-        line = re.search(r'fill="#b58900">2029-06</tspan></text>\s*<text [^>]*>(.*?)</text>',
-                         graph).group(1)
-        self.assertEqual(re.sub(r"<title>.*?</title>|<[^>]+>", "", line).strip(),
-                         "Sell · ends: Property tax ⚡, House")
-        # Its nodes share one height.
-        ys = {re.search(r'<title>([^<]*)</title><circle cx="[\d.]+" cy="([\d.]+)"', g).groups()
-              for g in re.findall(r"<g><title>[^<]*</title><circle[^>]*/>", graph)}
-        sale_month = {y for t, y in ys if t.startswith(("Sell (sale", "End of Property tax",
-                                                         "End of House"))}
-        self.assertEqual(len(sale_month), 1)
-
-    def test_graph_links_reach_their_parent(self):
-        import timeline
-        from web import timeline_draw
-        graph = timeline_draw.graph(timeline.layout(self.scenario()))
-        paths = {t: (d, s) for t, d, s in re.findall(
-            r'<g><title>([^<]*)</title><path d="([^"]*)" fill="none" stroke="([^"]*)"', graph)}
-        # Property tax starts and ends with House: straight across to House's own nodes,
-        # not curving to a row where House is not drawn.
-        start = paths["Property tax starts in 2027-03, branching off House "
-                      "(⚡ trigger With House)."][0]
-        end = paths["Property tax ends after 2029-05, merging back into House "
-                    "(⚡ trigger Ends with House)."][0]
-        self.assertRegex(start, r"^M[\d.]+,([\d.]+) L[\d.]+,\1$")
-        self.assertRegex(end, r"^M[\d.]+,([\d.]+) L[\d.]+,\1$")
-        # House's own branch is not drawn as a trigger link because its child's is.
-        self.assertEqual(paths["House starts in 2027-03, branching off the household."][1],
-                         "#ccc")
-
-    def test_mouse_over_tips(self):
-        import timeline
-        from web import timeline_draw
-        m = timeline.layout(self.scenario())
-        for picture in (timeline_draw.graph(m), timeline_draw.svg(m)):
-            self.assertIn("<title>Property tax (expense): runs 2027-03 to 2029-05; belongs to "
-                          "House.</title>", picture)
-            self.assertIn("<title>Property tax ends after 2029-05, merging back into House "
-                          "(\u26a1 trigger Ends with House).</title>", picture)
-            self.assertIn("<title>Sell (sale, one-off) in 2029-06, on House.</title>", picture)
-            self.assertIn("Switched off: not in the run.", picture)
-            self.assertIn('stroke="transparent" stroke-width="10"', picture)   # easy to hover
-        graph = timeline_draw.graph(m)
-        self.assertIn("<title>Start of Property tax (expense) in 2027-03 "
-                      "(\u26a1 trigger With House).</title>", graph)
-        self.assertIn("<title>End of Job (income): last month 2028-12 "
-                      "(\u26a1 trigger Ends at Retire).</title>", graph)
-
     def test_page(self):
+        # The Timeline tab is the builder on the timeline (ADR-0075); the old read-only
+        # drawings (graph, time axis) are gone.
         client = Browser()
         client.get("/")
         client.scenario = self.scenario()
-        page = client.get("/timeline?view=axis").data.decode()
-        self.assertIn('<a href="/timeline">Timeline</a>', page)
-        self.assertIn('<svg xmlns="http://www.w3.org/2000/svg" class="timeline"', page)
-        self.assertIn("Property tax (expense): runs 2027-03 to 2029-05", page)
-        self.assertIn('<a href="/#item-ptax">', page)
-        # The default: the vertical graph, oldest first; newest first on request.
         page = client.get("/timeline").data.decode()
-        self.assertIn('class="timeline-graph"', page)
-        rows = re.findall(r'<tspan font-family="monospace" fill="#b58900">([\d-]+)</tspan>', page)
-        self.assertEqual(rows, sorted(rows))
-        newest = client.get("/timeline?order=newest").data.decode()
-        self.assertEqual(re.findall(r'<tspan font-family="monospace" fill="#b58900">([\d-]+)</tspan>',
-                                    newest), rows[::-1])
+        self.assertIn('<a href="/timeline"', page)
+        self.assertIn('id="tb-model"', page)
+        self.assertIn('<template id="tb-detail-ptax">', page)
+        self.assertNotIn("Builder (timeline)", page)
+        self.assertEqual(client.get("/timeline-builder").status_code, 404)
         self.assertIn('id="item-ptax"', client.get("/").data.decode())
 
 

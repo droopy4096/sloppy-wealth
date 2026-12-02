@@ -4,17 +4,17 @@
 <pre><code>browser (web/static/web.js, sessionStorage)
    │  form posts
    ▼
-web/  (pages.py, client.py, timeline_draw.py, templates/)   no engine imports
+web/  (pages.py, client.py, templates/, static/)   no engine imports
    │  client.call / client.get  (in-process or WEB_API_URL)
    ▼
-api.py  (/api/...)  + schema.py, timeline.py
+api.py  (/api/...)  + schema.py, timeline.py, timeline_builder.py
    │
    ▼
 state_machine/  (engine: ops, views, engine facade, compiler, runner, ...)
    │
    ▼
 state_machine/jurisdictions/&lt;code&gt;/  (country rules, plug-ins)</code></pre>
-<p><code>web/</code> talks only to the API. <code>api.py</code>, <code>schema.py</code> and <code>timeline.py</code> import the engine. Inside the engine, plug-in modules (<code>holdings/</code>, <code>flows/</code>, <code>events/</code>, <code>rules/</code>, <code>jurisdictions/</code>) import the core; the core never imports a plug-in by name (they are found by <code>compiler.discover()</code>).</p>
+<p><code>web/</code> talks only to the API. <code>api.py</code>, <code>schema.py</code>, <code>timeline.py</code> and <code>timeline_builder.py</code> import the engine. Inside the engine, plug-in modules (<code>holdings/</code>, <code>flows/</code>, <code>events/</code>, <code>rules/</code>, <code>jurisdictions/</code>) import the core; the core never imports a plug-in by name (they are found by <code>compiler.discover()</code>).</p>
 <h2 id="webapp">webapp/</h2>
 <table>
 <tr><th>Module</th><th>Responsibility</th></tr>
@@ -22,6 +22,7 @@ state_machine/jurisdictions/&lt;code&gt;/  (country rules, plug-ins)</code></pre
 <tr><td><code>api.py</code></td><td>The JSON API (<a href="/docs/docs-dev-reference-api">api.md</a>): commands, runs, views; error handling, limits, gzip.</td></tr>
 <tr><td><code>schema.py</code></td><td>Item-type form schema: <code>FIELDS</code>, <code>LEGENDS</code>, <code>HINTS</code>, <code>SELECTS</code>, <code>PERCENT_FIELDS</code>, groups; <code>merged(code)</code> and <code>describe(code)</code> add a jurisdiction's own types and wording.</td></tr>
 <tr><td><code>timeline.py</code></td><td>Timeline model (<code>layout</code>, ADR-0066) served by <code>/api/timeline</code>.</td></tr>
+<tr><td><code>timeline_builder.py</code></td><td>The Timeline tab's model (<code>model</code>, ADR-0075): timelines, nodes, cards with totals, triggers; served by <code>/api/view/timeline-builder</code>.</td></tr>
 <tr><td><code>browser.py</code></td><td>Test stand-in for a browser tab: keeps the scenario and posts it with each request.</td></tr>
 <tr><td><code>build_docs.py</code></td><td>Pre-compiles <code>docs/</code> Markdown and Mermaid into <code>static/docs/</code> for the Help tab and <code>/docs/dev</code>.</td></tr>
 <tr><td><code>samples/</code></td><td>Sample scenario files.</td></tr>
@@ -32,7 +33,7 @@ state_machine/jurisdictions/&lt;code&gt;/  (country rules, plug-ins)</code></pre
 <tr><th>Module</th><th>Responsibility</th></tr>
 <tr><td><code>pages.py</code></td><td>Flask blueprint with the pages (builder, flat builder, run, holdings, ledger, break-even, vehicle cost, timeline, load, new, compare, docs); converts form text to JSON values.</td></tr>
 <tr><td><code>client.py</code></td><td>The only way to the engine: calls the API, converts numeric strings to <code>Decimal</code>.</td></tr>
-<tr><td><code>timeline_draw.py</code></td><td>Draws the timeline model as SVG (horizontal) or a git-graph style list.</td></tr>
+<tr><td><code>static/tb_layout.js</code>, <code>static/tb_page.js</code>, <code>static/tb_icons.js</code></td><td>The Timeline tab in the browser (ADR-0075): layout (pure, tested with <code>node --test web/js_tests</code>), drawing and overlay, item-type icons.</td></tr>
 <tr><td><code>templates/</code></td><td>Jinja templates (<code>_items.html</code> shared by both builders).</td></tr>
 <tr><td><code>static/web.js</code></td><td>Keeps the scenario in sessionStorage, posts it, swaps in the returned page.</td></tr>
 </table>

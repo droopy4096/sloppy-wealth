@@ -207,7 +207,7 @@ month shows a `GIFT` line and a `GiftReceived` event.
 
 ## Optional polish
 - Show it in the builder card's estimate column: `cards.py` `_estimate()`.
-- A colour on the timeline: `web/timeline_draw.py`.
+- An icon on the Timeline tab: `web/static/tb_icons.js` (a type without one shows a dot).
 
 ## Where to go next
 - Every item type and its fields: [items.md](../reference/items.md).

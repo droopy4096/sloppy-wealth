@@ -1,6 +1,6 @@
 # ADR-0075: A builder on the timeline
 
-- **Status:** Proposed (design agreed 2026-12-01, Q-52; implementation on `feature/timeline-builder`)
+- **Status:** Proposed (design agreed 2026-12-01, Q-52; implementation on `feature/timeline-builder`; it became the Timeline tab 2026-12-02)
 - **Date:** 2026-12-01
 - **Relates to:** ADR-0066 (timeline view), ADR-0070 (builder cards), ADR-0069 (pages as
   an API client), ADR-0061 (persons), ADR-0067 / ADR-0068 (associated items)
@@ -246,3 +246,23 @@ Owner's requests after the first review:
   own tests (`node --test`), which the gates will have to include.
 - The card view's building blocks (forms in `<template>`s, the refused-form reopening,
   the open-state memory) are reused by the overlay; `web.js` gains the dialog.
+
+## Amendment (2026-12-02): it is the Timeline tab; review clean-up
+- **The Timeline tab** (owner's decision, amending decision 10): the old read-only
+  Timeline tab (ADR-0066's graph and time axis) is removed and this builder takes its
+  place, as "Timeline" at `/timeline` (it was "Builder (timeline)" at
+  `/timeline-builder`). Its API view keeps its name, `POST /api/view/timeline-builder`.
+- **Review of the PR** (owner's request: one sub-agent for dead or redundant code, one
+  for quality and consistency), each batch its own commit:
+  1. dead and redundant code removed (unused layout outputs, a sessionStorage helper,
+     id maps instead of searches in loops, merged CSS rules);
+  2. quality fixes: a file whose items host each other in a loop gets an error answer
+     instead of a server error; only drawn items host others; ticks and ▸/▾ are
+     buttons, cards and headers take keyboard focus (Enter/Space open them, focus shows
+     the trigger arrows as hover does); no button inside a button in the mini-cards;
+     stale expanded state is pruned; the page redraws on resize; more tests, including
+     `web/js_tests/tb_page.test.js`;
+  3. one card title line (`_items.html` `card_title`) shared by the card view and this
+     overlay.
+- Found, not changed here: the engine itself recurses without end on such a loop of
+  hosts (also on Run); validation does not reject it. Worth an engine fix of its own.

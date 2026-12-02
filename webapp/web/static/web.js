@@ -7,7 +7,7 @@
 (() => {
   const KEY = "wealthPlanner.scenario";
   // The builder view each page is (pages.VIEWS): actions render the one sent from.
-  const VIEWS = { "/flat": "flat", "/timeline-builder": "timeline" };
+  const VIEWS = { "/flat": "flat", "/timeline": "timeline" };
   const DIRTY = "wealthPlanner.unsaved";
   const stored = () => sessionStorage.getItem(KEY) || "";
 

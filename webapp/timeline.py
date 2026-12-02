@@ -2,8 +2,8 @@
 
 ``layout(scenario)`` returns the picture as data (lanes, dots, links, arrows, guides),
 from the scenario with its triggers resolved (ADR-0065), so the dates are the ones the
-engine uses. The API serves it (``POST /api/timeline``); the web module draws it
-(``web/timeline_draw.py``: ``svg`` horizontal, ``graph`` vertical).
+engine uses. The API serves it (``POST /api/timeline``); the Timeline tab's model
+(``timeline_builder.py``, ADR-0075) is built on it.
 
 - A **lane** is an item that lasts: a recurring flow, an asset, a mortgage, an account.
   It runs from its first to its last month (clipped to the horizon).
@@ -264,5 +264,3 @@ def _mortgage_ends(scenario, items):
             ends[mid] = max(ends.get(mid, m), m)
     return ends
 
-
-# ---------------------------------------------------------------- drawing

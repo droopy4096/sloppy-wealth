@@ -14,7 +14,7 @@ webapp/
   timeline.py        # the timeline model (ADR-0066), served by /api/timeline
   timeline_builder.py  # the timeline builder's model (ADR-0075), /api/view/timeline-builder
   web/               # the pages: a client of the API (pages.py, client.py,
-                     #   timeline_draw.py, templates/, static/web.js); no engine imports
+                     #   templates/, static/web.js, static/tb_*.js); no engine imports
   state_machine/     # the engine (iteration 2): api.py/engine.py facade, compiler, runner,
                      #   emitters, household, holdings/, events/, flows/, rules/, results,
                      #   ops.py (scenario commands), views.py (derived views),
@@ -565,7 +565,8 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    at the top grouped by category (People & settings, Income & pensions, Accounts,
    Properties & mortgages, Vehicles, Expenses, Triggers). Actions return to the view they were sent from. Both views share their
    building blocks (`web/templates/_items.html`).
-1b. `/timeline-builder` "Builder (timeline)" (ADR-0075): the timeline builder's model,
+1b. `/timeline` "Timeline" (ADR-0075; it replaced the read-only timeline drawings of
+   ADR-0066): the timeline builder's model,
    laid out and drawn in the browser (`web/static/tb_layout.js`, `tb_page.js`). Time runs
    down in order (not to scale) with a mark every 5 years; a "before" band holds items
    that start before the horizon or have no date in it. Columns: the main timeline (its

@@ -30,8 +30,7 @@ about unsaved changes.
 | **New** | Start an empty scenario, choosing its jurisdiction. |
 | **Builder** | Your scenario as cards, grouped by person and by category. |
 | **Builder (flat)** | The same items as one list, with all the "add" forms grouped by category. |
-| **Builder (timeline)** | The same items on their timelines: the household's, each person's, and a branch for each item that lasts, with a one-line card for each. |
-| **Timeline** | When each item starts and ends, and what is tied to what. |
+| **Timeline** | The same items on their timelines: the household's, each person's, and a branch for each item that lasts, with a one-line card for each. Build and edit the scenario there too. |
 | **Run** | The month-by-month results: cash, investments, property and vehicles, debts and net worth, also in today's dollars. |
 | **Save** / **Load** | Download the scenario as a file; open a saved one. |
 | **Compare** | Run two saved scenarios side by side. |
@@ -50,7 +49,7 @@ about unsaved changes.
   can compare setups by switching them back on: no need to delete anything.
 - **Estimates.** Cards show a greyed figure per month, a quick estimate from the item's
   own amounts. **Run** gives the exact figures.
-- **On the timeline.** **Builder (timeline)** shows time running down the page, with a
+- **On the timeline.** **Timeline** shows time running down the page, with a
   mark every 5 years. The household's timeline is on the left, then one per person; an
   item that lasts (an income, a house, a mortgage, an account) branches off the timeline
   it belongs to, and a one-off item (a retirement, a sale) is a diamond on it. Items

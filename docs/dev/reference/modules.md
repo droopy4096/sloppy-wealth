@@ -9,10 +9,10 @@ Python 3, standard library plus Flask (`webapp/requirements.txt`). All code is u
 browser (web/static/web.js, sessionStorage)
    │  form posts
    ▼
-web/  (pages.py, client.py, timeline_draw.py, templates/)   no engine imports
+web/  (pages.py, client.py, templates/, static/)   no engine imports
    │  client.call / client.get  (in-process or WEB_API_URL)
    ▼
-api.py  (/api/...)  + schema.py, timeline.py
+api.py  (/api/...)  + schema.py, timeline.py, timeline_builder.py
    │
    ▼
 state_machine/  (engine: ops, views, engine facade, compiler, runner, ...)
@@ -21,7 +21,7 @@ state_machine/  (engine: ops, views, engine facade, compiler, runner, ...)
 state_machine/jurisdictions/<code>/  (country rules, plug-ins)
 ```
 
-`web/` talks only to the API. `api.py`, `schema.py` and `timeline.py` import the engine.
+`web/` talks only to the API. `api.py`, `schema.py`, `timeline.py` and `timeline_builder.py` import the engine.
 Inside the engine, plug-in modules (`holdings/`, `flows/`, `events/`, `rules/`,
 `jurisdictions/`) import the core; the core never imports a plug-in by name (they are
 found by `compiler.discover()`).
@@ -34,6 +34,7 @@ found by `compiler.discover()`).
 | `api.py` | The JSON API ([api.md](api.md)): commands, runs, views; error handling, limits, gzip. |
 | `schema.py` | Item-type form schema: `FIELDS`, `LEGENDS`, `HINTS`, `SELECTS`, `PERCENT_FIELDS`, groups; `merged(code)` and `describe(code)` add a jurisdiction's own types and wording. |
 | `timeline.py` | Timeline model (`layout`, ADR-0066) served by `/api/timeline`. |
+| `timeline_builder.py` | The Timeline tab's model (`model`, ADR-0075): timelines, nodes, cards with totals, triggers; served by `/api/view/timeline-builder`. |
 | `browser.py` | Test stand-in for a browser tab: keeps the scenario and posts it with each request. |
 | `build_docs.py` | Pre-compiles `docs/` Markdown and Mermaid into `static/docs/` for the Help tab and `/docs/dev`. |
 | `samples/` | Sample scenario files. |
@@ -45,7 +46,7 @@ found by `compiler.discover()`).
 |---|---|
 | `pages.py` | Flask blueprint with the pages (builder, flat builder, run, holdings, ledger, break-even, vehicle cost, timeline, load, new, compare, docs); converts form text to JSON values. |
 | `client.py` | The only way to the engine: calls the API, converts numeric strings to `Decimal`. |
-| `timeline_draw.py` | Draws the timeline model as SVG (horizontal) or a git-graph style list. |
+| `static/tb_layout.js`, `static/tb_page.js`, `static/tb_icons.js` | The Timeline tab in the browser (ADR-0075): layout (pure, tested with `node --test web/js_tests`), drawing and overlay, item-type icons. |
 | `templates/` | Jinja templates (`_items.html` shared by both builders). |
 | `static/web.js` | Keeps the scenario in sessionStorage, posts it, swaps in the returned page. |
 

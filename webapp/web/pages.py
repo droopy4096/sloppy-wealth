@@ -24,7 +24,7 @@ from pathlib import Path
 from flask import Blueprint, abort, render_template, request
 from markupsafe import Markup
 
-from . import client, timeline_draw
+from . import client
 
 web = Blueprint("web", __name__, template_folder="templates", static_folder="static",
                 static_url_path="/web/static")
@@ -245,9 +245,10 @@ def builder():
     return builder_page(scenario, messages, view="cards")
 
 
-@web.route("/timeline-builder", methods=["GET", "POST"])
-def timeline_builder():
-    """The builder on the timeline (ADR-0075)."""
+@web.route("/timeline", methods=["GET", "POST"])
+def timeline_page():
+    """The Timeline tab: the builder on the timeline (ADR-0075; it replaced the read-only
+    timeline drawings of ADR-0066)."""
     if request.method == "GET":
         return shell()
     scenario, messages = posted_scenario()
@@ -552,28 +553,6 @@ def run_ledger():
                                               for m in e["movements"]])
                            for e in month["events"]]
     return page("ledger.html", scenario, messages, **month)
-
-
-@web.route("/timeline", methods=["GET", "POST"])
-def timeline_page():
-    """The scenario over time (ADR-0066): ``view=graph`` (default) or ``view=axis``;
-    ``order=newest`` puts the latest month on top of the graph."""
-    if request.method == "GET":
-        return shell()
-    scenario, messages = posted_scenario()
-    view = "axis" if request.args.get("view") == "axis" else "graph"
-    newest = request.args.get("order") == "newest"
-    answer = client.call("/timeline", {"scenario": scenario})
-    picture, error = None, None
-    if answer["ok"]:
-        model = {k: v for k, v in answer.items() if k not in ("ok", "messages", "schemaVersion")}
-        # JSON object keys are strings; the drawing looks lanes up by id (None: trunk).
-        picture = Markup(timeline_draw.svg(model) if view == "axis"
-                         else timeline_draw.graph(model, newest_first=newest))
-    else:
-        error = answer["messages"][0]
-    return page("timeline.html", scenario, messages, picture=picture, error=error,
-                view=view, newest=newest)
 
 
 # ---------------------------------------------------------------- documentation
