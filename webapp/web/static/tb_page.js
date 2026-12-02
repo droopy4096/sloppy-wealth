@@ -19,7 +19,7 @@
     "#bd9e39", "#a55194", "#3182bd", "#637939", "#ce6dbd", "#b5452b", "#5254a3", "#d6616b",
     "#31a354", "#8ca252"];
   const TOP_COLOR = "#555";
-  const BRACKET = 56;                        // px right of the cards for the group brackets
+  const BRACKET_GAP = 9;                     // px between bracket columns right of the cards
   const CARD_ICON = 23;                      // px; icons on cards and headers (owner's request)
 
   function colours(model) {
@@ -93,6 +93,33 @@
            (parent ? ` · belongs to ${parent.name}` : "") + (card.off ? " · switched off" : "");
   }
 
+  // An expanded card is joined to its shown children by a bracket on the right of the
+  // card column (owner's request; a line through the middle of the column, tried first,
+  // ran behind unrelated cards): a vertical line in the card's colour with a short tie
+  // from the right edge of the card and of each child. Brackets whose spans overlap get
+  // separate columns (owner's report: Dalcastle's and Tundra's lay on top of each other);
+  // taken in order of their top, so an enclosing group is left of the groups inside it.
+  function groupBrackets(model, L) {
+    const shown = new Map(L.cards.map(c => [c.id, c]));
+    const mid = c => c.y + c.h / 2;
+    const list = [];
+    for (const c of L.cards) {
+      const kids = ((model.cards[c.id] || {}).children || []).map(k => shown.get(k)).filter(Boolean);
+      if (!c.open || !kids.length) continue;
+      const ties = kids.map(mid);
+      list.push({ id: c.id, top: mid(c), bottom: Math.max(...ties), ties });
+    }
+    list.sort((a, b) => a.top - b.top);
+    const used = [];                            // per column: [[top, bottom], ...]
+    for (const b of list) {
+      let col = 0;
+      while ((used[col] || []).some(([t, e]) => b.top <= e + 6 && b.bottom >= t - 6)) col++;
+      (used[col] = used[col] || []).push([b.top, b.bottom]);
+      b.column = col;
+    }
+    return { list, columns: used.length };
+  }
+
   function plus(g, x, y, id, name) {
     const button = svgEl("g", { class: "tb-plus-node", "data-add": id, role: "button",
                                 "aria-label": `add to ${name}` }, g);
@@ -108,8 +135,10 @@
     root.textContent = "";
     root.style.position = "relative";
     root.style.height = L.height + "px";
-    root.style.minWidth = (L.width + GUTTER + BRACKET) + "px";
-    const svg = svgEl("svg", { width: L.width + GUTTER + BRACKET, height: L.height, class: "tb-graph" }, root);
+    const brackets = groupBrackets(model, L);
+    const bracketW = 16 + brackets.columns * BRACKET_GAP;
+    root.style.minWidth = (L.width + GUTTER + bracketW) + "px";
+    const svg = svgEl("svg", { width: L.width + GUTTER + bracketW, height: L.height, class: "tb-graph" }, root);
     const g = svgEl("g", { transform: `translate(${GUTTER},0)` }, svg);
     const right = L.cardsX - 8;
     const colorOf = colours(model);
@@ -188,33 +217,19 @@
     }
     // Cards (decision 4): as wide as the page leaves room for, 430-650px.
     const room = (root.parentElement ? root.parentElement.clientWidth : 0) - GUTTER - L.cardsX
-                 - BRACKET - 4;
+                 - bracketW - 4;
     const cardWidth = Math.max(430, Math.min(650, room || 650));
-    // An expanded card is joined to its shown children by a bracket on the right of the
-    // card column (owner's request; the line through the middle of the column, tried
-    // first, ran behind unrelated cards): a vertical line in the card's colour, with a
-    // short tie from the right edge of the card and of each child. A deeper card's
-    // bracket is further right, so nested groups do not overlap.
-    const shown = new Map(L.cards.map(c => [c.id, c]));
-    const depth = id => {
-      let n = 0;
-      for (let p = (model.cards[id] || {}).parent; p && model.cards[p] && !model.cards[p].head; p = model.cards[p].parent) n++;
-      return n;
-    };
+    // Brackets (groupBrackets): each in its own column right of the cards.
     const edge = L.cardsX + cardWidth;
-    for (const c of L.cards) {
-      const kids = ((model.cards[c.id] || {}).children || []).map(k => shown.get(k)).filter(Boolean);
-      if (!c.open || !kids.length) continue;
-      const x = edge + 10 + depth(c.id) * 12;
-      const mid = k => k.y + k.h / 2;
-      const colour = colorOf(c.id);
+    for (const b of brackets.list) {
+      const x = edge + 8 + b.column * BRACKET_GAP;
+      const colour = colorOf(b.id);
       const attrs = { stroke: colour, fill: "none", class: "tb-family" };
-      svgEl("line", Object.assign({ x1: x, x2: x, y1: mid(c), y2: Math.max(...kids.map(mid)) }, attrs), g);
-      svgEl("line", Object.assign({ x1: edge, x2: x, y1: mid(c), y2: mid(c) }, attrs), g);
-      for (const k of kids) {
-        svgEl("line", Object.assign({ x1: edge, x2: x, y1: mid(k), y2: mid(k) }, attrs), g);
-        svgEl("circle", { cx: edge + 2, cy: mid(k), r: 3, fill: colour, class: "tb-family" }, g);
+      svgEl("line", Object.assign({ x1: x, x2: x, y1: b.top, y2: b.bottom }, attrs), g);
+      for (const y of [b.top].concat(b.ties)) {
+        svgEl("line", Object.assign({ x1: edge, x2: x, y1: y, y2: y }, attrs), g);
       }
+      for (const y of b.ties) svgEl("circle", { cx: edge + 2, cy: y, r: 3, fill: colour, class: "tb-family" }, g);
     }
     for (const c of L.cards) {
       const card = model.cards[c.id];

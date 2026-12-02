@@ -143,8 +143,11 @@ Owner's requests after the first review:
   (about 14px on cards, 9px on headers) so it stands clear of the name.
 - **Grouping hint for an expanded card (owner's request)**: a bracket on the right of
   the card column: a vertical line in the card's colour, with a short tie from the right
-  edge of the expanded card and of each of its shown children (a dot at each child);
-  a deeper card's bracket is 12px further right, so nested groups do not overlap. Tried
+  edge of the expanded card and of each of its shown children (a dot at each child).
+  Brackets whose spans overlap get separate columns, 9px apart (owner's report:
+  Dalcastle's and Tundra's lay on top of each other), assigned in order of their top so
+  an enclosing group is left of the groups inside it; the space right of the cards grows
+  with the number of columns. Tried
   first and dropped: a line through the middle of the card column, behind the cards,
   which ran behind unrelated cards when the children are far apart in time. The page
   uses the window's full width (not the site's 70rem) so timelines, cards and brackets
