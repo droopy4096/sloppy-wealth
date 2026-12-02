@@ -149,8 +149,15 @@ Owner's requests after the first review:
   and person headers), also when it is opened from a timeline's "(+)".
 - **An icon per item type** (owner's request, on trial: may be rolled back after review):
   cards, timeline headers and the overlay's title show the item type's icon (Material
-  Design Icons 7.4.47, Apache-2.0, inlined in `web/static/tb_icons.js`), in the
-  timeline's colour; a type without one shows a dot.
+  Design Icons 7.4.47, Apache-2.0, inlined in `web/static/tb_icons.js`); a type without
+  one shows a dot. Icon colours are the same on every card, by what the item does
+  (owner's follow-up): money in green (income, pension, associated income and one-offs,
+  withdrawal, sale), money out red (expenses, associated expenses and costs, mortgage and
+  its payments, improvement), accounts and limits blue, assets brown, events amber,
+  people and settings grey.
+- **Each timeline has a tooltip** (owner's request): its item, type, dates and what it
+  belongs to; for the main and person timelines, whose they are. A plain browser
+  tooltip, without the icon (kept simple), on a 12px invisible stroke for easy hovering.
 - **Fix: order within a month** (owner's report: items starting at retirement looked as
   if they came before it). Within one month, one-off events come first, then the starts
   of lines, then one-offs on a line that starts that month (e.g. a cost at a purchase);

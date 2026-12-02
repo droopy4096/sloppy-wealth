@@ -35,7 +35,24 @@
   };
   const SVG = "http://www.w3.org/2000/svg";
 
-  // An <svg> icon for an item type (a dot for a type without one), in currentColor.
+  // Icon colours by what the item does, the same on every card (owner's request):
+  // money coming in green, going out red, accounts and limits blue, assets brown,
+  // people, settings and events grey or amber.
+  const GROUPS = {
+    "#2e7d32": ["income", "pension", "associatedIncome", "associatedOneOff", "withdrawal", "sale"],
+    "#c62828": ["expense", "associatedExpense", "associatedCost", "mortgage", "renewal",
+                "extraPayment", "lumpSum", "improvement"],
+    "#1565c0": ["account", "contribution", "transfer", "cashBalance", "contributionRoom",
+                "contributionLimit"],
+    "#795548": ["property", "vehicle", "marketAdjustment"],
+    "#b8860b": ["retirement", "trigger", "adjustment"],
+    "#555555": ["person", "scenario"],
+  };
+  const COLOUR = {};
+  for (const [colour, types] of Object.entries(GROUPS)) for (const t of types) COLOUR[t] = colour;
+  const colourOf = type => COLOUR[type] || "#555555";
+
+  // An <svg> icon for an item type (a dot for a type without one), in its group's colour.
   function icon(type, size) {
     const svg = document.createElementNS(SVG, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
@@ -45,10 +62,10 @@
     svg.setAttribute("aria-hidden", "true");
     const path = document.createElementNS(SVG, "path");
     path.setAttribute("d", PATHS[type] || "M12,8A4,4 0 1,1 12,16A4,4 0 1,1 12,8Z");
-    path.setAttribute("fill", "currentColor");
+    path.setAttribute("fill", colourOf(type));
     svg.appendChild(path);
     return svg;
   }
 
-  root.TBIcons = { icon, PATHS };
+  root.TBIcons = { icon, colourOf, PATHS };
 })(typeof window !== "undefined" ? window : globalThis);

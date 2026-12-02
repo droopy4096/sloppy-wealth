@@ -64,16 +64,25 @@
     return { text: /^(from|until|no start)/.test(e.note || "") ? "" : (e.note || "") };
   }
 
-  // The item type's icon (tb_icons.js), in the timeline's colour, titled with the type.
-  function typeIcon(parent, type, colour) {
+  // The item type's icon (tb_icons.js, coloured by what the item does), titled with the type.
+  function typeIcon(parent, type) {
     if (!window.TBIcons) return null;
     const svg = window.TBIcons.icon(type, 16);
-    svg.style.color = colour;
     const title = document.createElementNS(SVG, "title");
     title.textContent = type;
     svg.appendChild(title);
     parent.appendChild(svg);
     return svg;
+  }
+
+  function laneTip(model, lane) {
+    const t = model.timelines.find(x => x.id === lane.id) || {};
+    const card = model.cards[t.card] || {};
+    if (t.kind === "main") return `${card.name}: the household's timeline (shared items)`;
+    if (t.kind === "person") return `${card.name}'s timeline (their own items)`;
+    const parent = model.cards[(model.timelines.find(x => x.id === t.parent) || {}).card || t.parent];
+    return `${card.name} (${card.type}) · ${card.dates}` +
+           (parent ? ` · belongs to ${parent.name}` : "") + (card.off ? " · switched off" : "");
   }
 
   function plus(g, x, y, id, name) {
@@ -113,16 +122,22 @@
       svgEl("title", { text: r.label }, t);
     }
     // Lines: top-level straight down; branches curve off their parent and back.
+    // Each line has a tooltip saying whose timeline it is (owner's request), on a wider
+    // invisible stroke so a thin line is easy to hover.
     for (const lane of L.lanes) {
       const attrs = { class: "tb-lane" + (lane.off ? " off" : ""), stroke: colorOf(lane.id), fill: "none" };
+      const tip = laneTip(model, lane);
       if (lane.top) {
         svgEl("line", Object.assign({ x1: lane.x, x2: lane.x, y1: lane.y1, y2: lane.y2 }, attrs), g);
+        const hit = svgEl("line", { x1: lane.x, x2: lane.x, y1: lane.y1, y2: lane.y2, class: "tb-hit" }, g);
+        svgEl("title", { text: tip }, hit);
         continue;
       }
       let d = `M${lane.px},${lane.y1 - 12} C${lane.px},${lane.y1} ${lane.x},${lane.y1 - 12} ${lane.x},${lane.y1}`;
       d += ` L${lane.x},${lane.merge ? lane.y2 - 12 : lane.y2}`;
       if (lane.merge) d += ` C${lane.x},${lane.y2} ${lane.px},${lane.y2 - 12} ${lane.px},${lane.y2}`;
       svgEl("path", Object.assign({ d }, attrs), g);
+      svgEl("title", { text: tip }, svgEl("path", { d, class: "tb-hit" }, g));
       if (lane.open)
         svgEl("path", { d: `M${lane.x - 4},${lane.y2 - 6} L${lane.x},${lane.y2} L${lane.x + 4},${lane.y2 - 6}`,
                         class: "tb-lane" + (lane.off ? " off" : ""), stroke: colorOf(lane.id), fill: "none" }, g);
@@ -149,7 +164,7 @@
       el("span", { class: "tb-toggle", text: card.children.length ? (opened ? "▾" : "▸") : "",
                    "data-toggle": card.children.length ? h.id : "",
                    title: opened ? "collapse: hide everything on this timeline" : "expand" }, head);
-      typeIcon(head, card.type, TOP_COLOR);
+      typeIcon(head, card.type);
       el("b", { text: card.name }, head);
       if ((card.adds || []).length)
         el("button", { type: "button", class: "icon add tb-plus", "data-add": h.card,
@@ -174,7 +189,7 @@
                    "data-toggle": c.hasChildren ? c.id : "",
                    title: c.hasChildren ? (c.open ? "collapse: hide what belongs to it"
                                                   : "expand: show what belongs to it") : "" }, box);
-      typeIcon(box, card.type, colorOf(c.id));
+      typeIcon(box, card.type);
       el("b", { text: card.name }, box);
       const f = figure(card, c.hasChildren && !c.open);
       el("span", { class: "estimate", text: f.text, title: f.tip || "estimate per month; the run gives the exact amounts" }, box);
@@ -273,7 +288,7 @@
     const title = body.querySelector("summary > b, .tb-add h3");
     const info = root && root._tb && root._tb.model.cards[card];
     if (title && info) {
-      const svg = typeIcon(document.createDocumentFragment(), info.type, dialog.style.borderColor);
+      const svg = typeIcon(document.createDocumentFragment(), info.type);
       if (svg) title.before(svg);
     }
     if (!dialog.open) dialog.showModal();
