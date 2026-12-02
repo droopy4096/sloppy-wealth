@@ -17,7 +17,9 @@ compact card, full details and editing in an overlay.
 2. **Time runs down, elastic.** Rows in time order with a mark every 5 years; a year
    stretches to fit its cards and an empty year shrinks to its mark (not to scale). A
    "before" band at the top holds items that start before the horizon or have no date in
-   it (the card shows the real date). Within a month: one-off events first, then the
+   it (the card shows the real date); an "after" band at the bottom holds one-offs with
+   no date in it that sit on an item's own line (e.g. selling costs of a house kept past
+   the horizon), so they stay on that line. Within a month: one-off events first, then the
    starts of items that last, then one-offs on an item that starts that month.
 3. **Timelines.** The main (household) timeline, then one per person; their headers are
    the Scenario card and the person cards. Every item that lasts is a branch off what it

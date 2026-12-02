@@ -46,7 +46,7 @@
 <div class="tb-row tb-{{ r.kind }}"{{ under(r.under) }} style="height:{{ r.h }}px">
   <span class="tb-year">{% if r.text %}{{ r.text }}{% endif %}</span>
   <svg class="tb-g" width="{{ pic.graph_w }}" height="{{ r.h }}">
-    {% if r.kind in ("mark", "band", "end") %}<line x1="0" x2="{{ pic.graph_w }}" y1="{{ r.h / 2 }}" y2="{{ r.h / 2 }}" class="tb-mark{% if r.kind == 'band' %} band{% endif %}"/>{% endif %}
+    {% if r.kind in ("mark", "band", "after", "end") %}<line x1="0" x2="{{ pic.graph_w }}" y1="{{ r.h / 2 }}" y2="{{ r.h / 2 }}" class="tb-mark{% if r.kind in ('band', 'after') %} band{% endif %}"/>{% endif %}
     {%- for s in r.segs %}<g class="p{% if s.off %} off-line{% endif %}" stroke="{{ s.colour }}" data-lane="{{ s.id }}" data-x="{{ s.x }}"{{ under(s.under) }}><path d="{{ s.d }}"/>{% if s.anchor %}<circle cx="{{ s.anchor[0] }}" cy="{{ s.anchor[1] }}" r="0" data-end-of="{{ s.id }}"/>{% endif %}</g>{% endfor %}
     {% if r.kind == "entry" and r.node %}{% set p = r.node %}
     <g class="{{ 'off-line' if r.off }}">

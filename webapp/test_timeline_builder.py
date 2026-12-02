@@ -395,6 +395,19 @@ class Layout(unittest.TestCase):
         self.assertEqual(next(ln for ln in collapsed["lanes"] if ln["id"] == "car")["y2"],
                          collapsed["y_month"](Y(2034) + 1))
 
+    def test_undated_one_offs_on_an_items_line_go_after_the_horizon(self):
+        # A selling cost of a house kept past the horizon: on the house's line, at the
+        # bottom, not hanging in the "before" band above where that line starts.
+        m = small_model()
+        m["nodes"].append({"id": "fee", "parent": "car", "month": None})
+        m["nodes"].append({"id": "room", "parent": "alex", "month": None})
+        m["cards"].update(fee=card(), room=card())
+        m["cards"]["car"]["children"].append("fee")
+        m["cards"]["alex"]["children"].append("room")
+        kinds = [r["id"] if r["kind"] == "entry" else r["kind"] for r in layout(m, {"car": True})["rows"]]
+        self.assertLess(kinds.index("room"), kinds.index("mark"))     # before band: a person's
+        self.assertEqual(kinds[-3:], ["after", "fee", "end"])         # after band: the car's
+
     def test_cards_carry_their_depth(self):
         out = layout(small_model(), {"house": True, "pay": True})
         depth = {c["id"]: c["depth"] for c in out["cards"]}

@@ -107,7 +107,13 @@ def layout(model, open_state=None, hide_off=True):
             return 1
         host = lines.get(line_of(e["id"]))
         return 2 if host and host["kind"] == "item" and host["first"] >= e["month"] else 0
-    early = sorted((e for e in entries if e["before"]), key=key)
+    # An undated one-off on an item's own line (e.g. a cost when a house kept past the
+    # horizon is sold) goes to an "after" band at the bottom, where that line still runs;
+    # other undated or early items to the "before" band at the top.
+    after = lambda e: (e["kind"] == "node" and e["month"] is None
+                       and (lines.get(line_of(e["id"])) or {}).get("kind") == "item")
+    late = sorted((e for e in entries if after(e)), key=key)
+    early = sorted((e for e in entries if e["before"] and not after(e)), key=key)
     later = sorted((e for e in entries if not e["before"]),
                    key=lambda e: (e["month"], rank(e), key(e)))
 
@@ -132,6 +138,10 @@ def layout(model, open_state=None, hide_off=True):
         push(kind="entry", h=ROW_H, id=e["id"], month=e["month"], entry=e)
     for mark in marks[m:]:
         push(kind="mark", h=MARK_H, month=max(mark * 12, model["start"]), label=str(mark))
+    if late:
+        push(kind="after", h=MARK_H, label=f"after {label(model['end'])}")
+        for e in late:
+            push(kind="entry", h=ROW_H, id=e["id"], entry=e)
     bottom = y
     push(kind="end", h=MARK_H, month=model["end"] + 1, label=f"{label(model['end'])} (end)")
 
@@ -375,7 +385,8 @@ def picture(model, view):
                             f"{card['dates']}" + (f" ({set_by})" if set_by else "")))
         else:
             r["under"] = []
-            r["text"] = {"end": "end", "band": "before"}.get(r["kind"], r.get("label", ""))
+            r["text"] = {"end": "end", "band": "before", "after": "after"}.get(
+                r["kind"], r.get("label", ""))
 
     # Brackets: an expanded card tied to its children right of the cards; overlapping
     # ones in separate columns, in order of their top.
