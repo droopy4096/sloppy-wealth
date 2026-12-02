@@ -265,4 +265,10 @@ Owner's requests after the first review:
   3. one card title line (`_items.html` `card_title`) shared by the card view and this
      overlay.
 - Found, not changed here: the engine itself recurses without end on such a loop of
-  hosts (also on Run); validation does not reject it. Worth an engine fix of its own.
+  hosts (also on Run); validation does not reject it. Filed as issue #18.
+
+## Amendment (2026-12-02): the card's left edge expands it
+Owner's report: the ▸/▾ toggle sat right next to the on/off tick and was easy to hit
+instead of it. A card's left edge is now an 18px strip in its timeline's colour; on a
+card with children it is the expand / collapse button, showing ▸ / ▾. The separate
+toggle on the card is gone; timeline headers keep their ▸ / ▾.

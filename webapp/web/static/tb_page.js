@@ -244,8 +244,9 @@
                                      `line-height:${c.h - 12}px;width:${cardWidth - indent}px;` +
                                      `border-color:${colorOf(c.id)}` }, root);
       tick(box, c.id, card.off, card.name);
-      if (c.hasChildren) toggler(box, c.id, c.open, card.name, "what belongs to it");
-      else el("span", { class: "tb-toggle" }, box);              // keeps the names in line
+      // The card's left edge, in its timeline's colour, is its expand / collapse handle
+      // (owner's request: the ▸ next to the tick was too easy to miss-hit).
+      box.prepend(grip(c.id, c.hasChildren, c.open, card.name, colorOf(c.id)));
       typeIcon(box, card.type, CARD_ICON);
       el("b", { text: card.name }, box);
       const f = figure(card, c.hasChildren && !c.open);
@@ -368,6 +369,17 @@
                                         : `on: click to switch ${name} off (what belongs to it follows)` }, null);
     parent.prepend(t);
     return t;
+  }
+
+  // A card's left edge: a strip in its timeline's colour; for a card with children a
+  // button showing ▸ / ▾ that expands or collapses it (decision 5).
+  function grip(id, hasChildren, open, name, colour) {
+    if (!hasChildren) return el("span", { class: "tb-grip", style: `background:${colour}` }, null);
+    return el("button", { type: "button", class: "tb-grip", "data-toggle": id,
+                          style: `background:${colour}`, "aria-expanded": open ? "true" : "false",
+                          "aria-label": `${open ? "collapse" : "expand"} ${name}`,
+                          title: open ? "collapse: hide what belongs to it" : "expand: show what belongs to it",
+                          text: open ? "▾" : "▸" }, null);
   }
 
   // ▸ / ▾: expand or collapse ``what`` (decision 5).

@@ -129,8 +129,8 @@
                border: 1.5px solid #555; border-radius: 5px; background: #f6f6f6;
                font-size: 15.1px; overflow: hidden; white-space: nowrap; cursor: pointer; }
     .tb-head .estimate { display: block; font-size: 13px; }
-    .tb-card { position: absolute; box-sizing: border-box; padding: 0 16px 0 14px;
-               border: 1.5px solid #ccc; border-left-width: 5px; border-radius: 5px;
+    .tb-card { position: absolute; box-sizing: border-box; padding: 0 16px 0 30px;
+               border: 1.5px solid #ccc; border-radius: 5px;
                background: #fff; font-size: 15.1px; white-space: nowrap; overflow: hidden;
                text-overflow: ellipsis; cursor: pointer; }
     .tb-card:hover, .tb-head:hover, .tb-card.hot { box-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
@@ -147,6 +147,12 @@
     .tb-tick.off { color: #999; }
     .tb-mini.off { color: #999; }
     .tb-toggle { width: .8rem; color: #555; }
+    /* A card's left edge: its expand / collapse handle when it has children. */
+    .tb-grip { position: absolute; left: 0; top: 0; bottom: 0; width: 18px; padding: 0;
+               border: 0; border-radius: 3px 0 0 3px; color: #fff; font-size: 12px;
+               line-height: 1; display: flex; align-items: center; justify-content: center; }
+    button.tb-grip { cursor: pointer; }
+    button.tb-grip:hover { filter: brightness(1.15); }
     .tb-card:focus-visible, .tb-head:focus-visible, .tb-plus-node:focus-visible { outline: 2px solid #1a56b0; outline-offset: 1px; }
     .tb-head .tb-toggle { margin-right: .2rem; }
     .tb-dates { font-size: 14px; }

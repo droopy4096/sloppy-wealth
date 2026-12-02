@@ -56,8 +56,10 @@ about unsaved changes.
   that started before the plan's first month are in the "before" band at the top. Each
   item has a one-line card on the right: its checkmark, its figure and its dates (⚡ marks
   a date set by a trigger; hover the card to see the trigger's arrow).
-  - **▸ / ▾** shows or hides what belongs to an item (or to a whole person); while hidden,
-    the card shows **Σ**, the total of the item and everything under it.
+  - **The coloured left edge of a card** (with ▸ / ▾ on it) shows or hides what belongs
+    to that item; **▸ / ▾** on a timeline's name at the top does the same for a whole
+    person or the household. While hidden, the card shows **Σ**, the total of the item and
+    everything under it.
   - **+** on a timeline adds an item there: on a person's, an income, a pension, an
     account or their retirement; on the household's, a person, a house, a vehicle or an
     expense; on an item's branch, what belongs to it (a mortgage on a house, a bonus on
