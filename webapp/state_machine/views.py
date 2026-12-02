@@ -30,7 +30,7 @@ ADJUSTABLE_FLOWS = ("income", "expense", "contribution", "associatedExpense",
                     "associatedIncome")
 
 
-def effective_start(item, scenario):
+def effective_start(item, scenario, seen=()):
     """The month an item takes effect, 'YYYY-MM', or '' if it never starts. ``scenario``
     has its triggers resolved (dates set by triggers are in place). Mortgages without a
     date start with their property; pensions and withdrawals without a date start at the
@@ -53,7 +53,9 @@ def effective_start(item, scenario):
             kind in ("associatedCost", "associatedOneOff")
             and (item.get("at") or "start") == "start"):
         parent = items.get(item.get("parent"))
-        return effective_start(parent, scenario) if parent else ""
+        if not parent or parent.get("id") in seen:          # none, or a loop (issue #18)
+            return ""
+        return effective_start(parent, scenario, (*seen, item.get("id")))
     if kind in ("associatedCost", "associatedOneOff") and item.get("at") == "end":
         parent = items.get(item.get("parent"), {})
         sale = next((i for i in scenario["items"] if i.get("type") == "sale"

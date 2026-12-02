@@ -110,5 +110,5 @@ compact card, full details and editing in an overlay.
   89 items). The graph is as wide as the fully expanded picture.
 - The page carries every row and every card's overlay: about 1 MB for 89 items, about
   70 KB gzip-compressed.
-- Items whose hosts loop make the engine recurse without end (issue #18); the timeline
-  view answers with an error instead of failing until validation rejects them.
+- Items whose parents loop (issue #18) are refused by validation; the timeline still
+  draws them, on the main timeline, so they can be fixed.

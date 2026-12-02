@@ -96,16 +96,14 @@ class Model(unittest.TestCase):
         self.assertEqual(m["cards"]["pay"]["dates"], "2027-01 → ⚡2034-12")
 
     def test_hosts_that_loop_or_are_not_drawn(self):
-        # Two associated expenses naming each other (a file that was not validated): the
-        # API answers with the reason instead of failing (the engine cannot run it).
+        # Two associated expenses naming each other (refused by validation, issue #18):
+        # still drawn, so they can be fixed, on the main timeline, as the tree has no cycle.
         a = {"type": "associatedExpense", "id": "a", "name": "A", "parent": "b",
              "amount": "10", "per": "month"}
         b = dict(a, id="b", name="B", parent="a")
-        r = app.app.test_client().post("/api/view/timeline-builder",
-                                       json={"scenario": scenario(a, b)})
-        self.assertEqual(r.status_code, 200)
-        self.assertFalse(r.get_json()["ok"])
-        self.assertIn("loop", r.get_json()["messages"][0])
+        m = timeline_builder.model(scenario(a, b))
+        self.assertEqual((m["cards"]["a"]["parent"], m["cards"]["b"]["parent"]),
+                         ("scenario", "scenario"))
         # A host that is not drawn (a trigger) is not a parent: the item goes to main.
         c = dict(a, id="c", name="C", parent="t")
         m = timeline_builder.model(scenario(SALARY, RETIRE, ENDS, c))

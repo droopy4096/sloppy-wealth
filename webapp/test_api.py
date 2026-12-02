@@ -32,6 +32,25 @@ class Api(unittest.TestCase):
         self.assertEqual(data["schemaVersion"], 1)
         return data
 
+    def test_a_loop_of_hosts_is_refused_not_a_crash(self):
+        # Issue #18: two associated expenses naming each other as parent.
+        loop = [{"type": "associatedExpense", "id": "a", "name": "A", "parent": "b",
+                 "amount": "10", "per": "month"},
+                {"type": "associatedExpense", "id": "b", "name": "B", "parent": "a",
+                 "amount": "10", "per": "month"}]
+        s = scenario(*loop)
+        for url in ("/api/validate", "/api/run", "/api/view/ledger"):
+            data = self.post(url, {"scenario": s})
+            self.assertFalse(data["ok"])
+            self.assertIn("go round in a loop (A → B → A)", data["messages"][0])
+        # Views that show the scenario for editing still draw it.
+        for url in ("/api/view/builder", "/api/timeline", "/api/view/timeline-builder"):
+            self.post(url, {"scenario": s})
+        model = self.post("/api/view/timeline-builder", {"scenario": s})
+        self.assertTrue(model["ok"])
+        self.assertEqual({n["id"]: n["parent"] for n in model["timelines"] + model["nodes"]
+                          if n["id"] in ("a", "b")}, {"a": "main", "b": "main"})
+
     def test_no_server_state(self):
         s = scenario()
         self.post("/api/items/add", {"scenario": s, "item": HOUSE})

@@ -467,11 +467,17 @@ def validate(scenario):
 
 def check_associated(item, kind, where, items, start, end):
     """An associated expense or cost (ADR-0067)."""
-    from .flows.associated import AT, BASES, PARENTS, parent_of
+    from .flows.associated import AT, BASES, PARENTS, host_loop, parent_of
     parent = parent_of(item, items)
     if parent is None or parent.get("type") not in PARENTS:
         raise ValueError(f"{where}: parent refers to unknown item {item.get('parent')!r} (a "
                          "property, vehicle, account, mortgage or recurring item)")
+    loop = host_loop(item, items)
+    if loop:                                    # issue #18: the engine would never stop
+        names = {i.get("id"): i.get("name") or i.get("id") for i in items}
+        chain = " → ".join(names.get(i, i) for i in loop)
+        raise ValueError(f"{where}: its parent links go round in a loop ({chain}); "
+                         "an item cannot belong to itself, directly or through others")
     rate_field = "annualRate" if kind == "associatedExpense" else "rate"
     if bool(item.get("amount")) == bool(item.get(rate_field)):
         raise ValueError(f"{where}: give either an amount or a {rate_field}, not both")
