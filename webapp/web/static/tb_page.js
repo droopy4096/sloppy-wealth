@@ -19,7 +19,7 @@
     "#bd9e39", "#a55194", "#3182bd", "#637939", "#ce6dbd", "#b5452b", "#5254a3", "#d6616b",
     "#31a354", "#8ca252"];
   const TOP_COLOR = "#555";
-  const CARD_ICON = 19;                      // px; text and icons on cards 20% larger
+  const CARD_ICON = 23;                      // px; icons on cards and headers (owner's request)
 
   function colours(model) {
     const colour = new Map();
@@ -191,8 +191,8 @@
     for (const c of L.cards) {
       const card = model.cards[c.id];
       const box = el("div", { class: "tb-card" + (card.off ? " off" : ""), "data-id": c.id,
-                              style: `left:${GUTTER + c.x}px;top:${c.y + 3}px;height:${c.h - 6}px;` +
-                                     `line-height:${c.h - 10}px;width:${cardWidth}px;` +
+                              style: `left:${GUTTER + c.x}px;top:${c.y + 4}px;height:${c.h - 8}px;` +
+                                     `line-height:${c.h - 12}px;width:${cardWidth}px;` +
                                      `border-color:${colorOf(c.id)}` }, root);
       tick(box, c.id, card.off, card.name);
       el("span", { class: "tb-toggle", text: c.hasChildren ? (c.open ? "▾" : "▸") : "",

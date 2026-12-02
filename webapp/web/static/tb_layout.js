@@ -16,7 +16,7 @@
 (function (root) {
   "use strict";
 
-  const DEFAULTS = { rowH: 40, markH: 22, headH: 58, colW: 20, groupMin: 156, gap: 24,
+  const DEFAULTS = { rowH: 50, markH: 22, headH: 58, colW: 20, groupMin: 156, gap: 24,
                      cardW: 650, bottomPad: 24 };
 
   function label(month) {
