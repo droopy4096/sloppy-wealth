@@ -145,6 +145,8 @@ Owner's requests after the first review:
   colour) and its node.
 - **And the reverse** (owner's request): hovering a node highlights its connector and its
   card; clicking a node opens its card in the overlay.
+- **The overlay's border has its card's colour** (owner's request; grey for the Scenario
+  and person headers), also when it is opened from a timeline's "(+)".
 - **Fix: order within a month** (owner's report: items starting at retirement looked as
   if they came before it). Within one month, one-off events come first, then the starts
   of lines, then one-offs on a line that starts that month (e.g. a cost at a purchase);

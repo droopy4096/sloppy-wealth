@@ -83,7 +83,7 @@
     const g = svgEl("g", { transform: `translate(${GUTTER},0)` }, svg);
     const right = L.cardsX - 8;
     const colorOf = colours(model);
-    root._tb = { L, g, model };
+    root._tb = { L, g, model, colorOf };
     const defs = svgEl("defs", {}, svg);
     const marker = svgEl("marker", { id: "tb-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5,
                                      markerWidth: 7, markerHeight: 7,
@@ -250,9 +250,14 @@
     body.textContent = "";
     body.appendChild(template.content.cloneNode(true));
     try { sessionStorage.setItem(DIALOG, id); } catch (e) { /* private mode */ }
+    // The overlay's border has its card's colour (owner's request); a header's is grey.
+    const root = main.querySelector("#tb-root");
+    const card = id.startsWith("add:") ? id.slice(4) : id;
+    const timeline = root && root._tb && root._tb.model.timelines.find(t => t.card === card);
+    dialog.style.borderColor = root && root._tb
+      ? root._tb.colorOf(timeline ? timeline.id : card) : "";
     if (!dialog.open) dialog.showModal();
     if (window.WebApp) window.WebApp.wire();
-    const root = main.querySelector("#tb-root");
     if (root && !id.startsWith("add:")) showArrows(root, id);
   }
 
