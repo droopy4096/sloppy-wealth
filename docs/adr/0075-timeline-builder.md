@@ -132,6 +132,18 @@ The owner's request (2026-12-01):
   under each branch's start node and in each header. Branches that end merge back where
   their end month begins; ones still running at the horizon end get an arrowhead.
 
+## Amendment (2026-12-01): larger cards, colours, hover
+Owner's requests after the first review:
+- **Larger cards**: taller rows (40px) and cards up to 540px wide, narrower when the page
+  leaves less room (not under 360px); 14px text.
+- **Each item timeline has its own colour** from a palette of 24, given in the model's
+  tree order (so it does not change when cards are expanded or collapsed); the main and
+  person timelines are dark grey, and a one-off takes the colour of the timeline it sits
+  on. This replaces colours by item type, which repeated (every income green).
+- **A card's border has its timeline's colour** (a thicker left edge).
+- **Hovering a card highlights its connector** to the timeline (solid, in the timeline's
+  colour) and its node.
+
 ## Alternatives considered
 - **Time axis** strictly to scale (cards on leader lines; busy years crowd), or one row
   per month as the Timeline tab's graph (no year scale).

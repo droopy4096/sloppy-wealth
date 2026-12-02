@@ -573,7 +573,9 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    followed by the branches of the items that belong to it; a branch takes the first free
    column right of its parent's and merges back where it ends. Each shown item has a
    one-line card in a column on the right (switch, ▸/▾, name, figure, dates with ⚡ where
-   a trigger sets them). A collapsed card hides its descendants and shows Σ their total;
+   a trigger sets them); each item timeline has its own colour (24-colour palette, in tree
+   order), used for its card's border; hovering a card highlights its connector and node.
+   A collapsed card hides its descendants and shows Σ their total;
    which are expanded is kept in sessionStorage (`wealthPlanner.tbOpen`). A trigger's
    arrow is drawn while one of its cards is hovered or open. Clicking a card or header
    opens a modal overlay with the card view's details, switch, edit, delete and "+ Add"

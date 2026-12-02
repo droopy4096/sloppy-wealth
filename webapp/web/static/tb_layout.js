@@ -16,8 +16,8 @@
 (function (root) {
   "use strict";
 
-  const DEFAULTS = { rowH: 28, markH: 20, headH: 44, colW: 18, groupMin: 110, gap: 20,
-                     cardW: 440, bottomPad: 24 };
+  const DEFAULTS = { rowH: 40, markH: 22, headH: 50, colW: 20, groupMin: 130, gap: 24,
+                     cardW: 540, bottomPad: 24 };
 
   function label(month) {
     return `${Math.floor(month / 12)}-${String((month % 12) + 1).padStart(2, "0")}`;

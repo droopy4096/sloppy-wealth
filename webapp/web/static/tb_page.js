@@ -6,11 +6,28 @@
   "use strict";
   const GUTTER = 64;                         // the year labels, left of the timelines
   const OPEN = "wealthPlanner.tbOpen";       // which cards are expanded (decision 5)
-  const COLOR = { scenario: "#555", person: "#555", income: "#2a8a4a", pension: "#3a9a8a",
-    expense: "#c0392b", contribution: "#7a5cc0", withdrawal: "#a05cc0", property: "#2f6fc0",
-    vehicle: "#4a88d0", mortgage: "#e08a00", account: "#6a4fb0", retirement: "#d4a000",
-    associatedExpense: "#d0675a", associatedIncome: "#6cbf84", transfer: "#6a4fb0" };
-  const colorOf = type => COLOR[type] || "#888";
+  // Each item timeline gets its own colour (owner's request: no repeats side by side), in
+  // the model's tree order so it stays the same when cards are expanded or collapsed;
+  // the main and person timelines are dark grey. A one-off takes its timeline's colour.
+  const PALETTE = ["#1f77b4", "#d62728", "#2ca02c", "#ff7f0e", "#9467bd", "#17becf",
+    "#8c564b", "#e377c2", "#7f7f00", "#393b79", "#e6550d", "#00876c", "#843c39", "#6b6ecf",
+    "#bd9e39", "#a55194", "#3182bd", "#637939", "#ce6dbd", "#b5452b", "#5254a3", "#d6616b",
+    "#31a354", "#8ca252"];
+  const TOP_COLOR = "#555";
+
+  function colours(model) {
+    const colour = new Map();
+    let n = 0;
+    for (const t of model.timelines)
+      colour.set(t.id, t.kind === "item" ? PALETTE[n++ % PALETTE.length] : TOP_COLOR);
+    const parent = new Map(model.nodes.map(x => [x.id, x.parent]));
+    for (const x of model.nodes) {
+      let p = x.parent;
+      while (p && !colour.has(p)) p = parent.get(p);
+      colour.set(x.id, colour.get(p) || TOP_COLOR);
+    }
+    return id => colour.get(id) || TOP_COLOR;
+  }
   const SVG = "http://www.w3.org/2000/svg";
   const TRIGGER = "#d4a000";
 
@@ -65,6 +82,7 @@
     const svg = svgEl("svg", { width: L.width + GUTTER, height: L.height, class: "tb-graph" }, root);
     const g = svgEl("g", { transform: `translate(${GUTTER},0)` }, svg);
     const right = L.cardsX - 8;
+    const colorOf = colours(model);
     root._tb = { L, g, model };
     const defs = svgEl("defs", {}, svg);
     const marker = svgEl("marker", { id: "tb-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5,
@@ -84,8 +102,7 @@
     }
     // Lines: top-level straight down; branches curve off their parent and back.
     for (const lane of L.lanes) {
-      const type = (model.cards[lane.top ? (model.timelines.find(t => t.id === lane.id) || {}).card : lane.id] || {}).type;
-      const attrs = { class: "tb-lane" + (lane.off ? " off" : ""), stroke: colorOf(type), fill: "none" };
+      const attrs = { class: "tb-lane" + (lane.off ? " off" : ""), stroke: colorOf(lane.id), fill: "none" };
       if (lane.top) {
         svgEl("line", Object.assign({ x1: lane.x, x2: lane.x, y1: lane.y1, y2: lane.y2 }, attrs), g);
         continue;
@@ -96,18 +113,20 @@
       svgEl("path", Object.assign({ d }, attrs), g);
       if (lane.open)
         svgEl("path", { d: `M${lane.x - 4},${lane.y2 - 6} L${lane.x},${lane.y2} L${lane.x + 4},${lane.y2 - 6}`,
-                        class: "tb-lane" + (lane.off ? " off" : ""), stroke: colorOf(type), fill: "none" }, g);
+                        class: "tb-lane" + (lane.off ? " off" : ""), stroke: colorOf(lane.id), fill: "none" }, g);
     }
     // Nodes, and a faint guide to their card.
     for (const p of L.points) {
       const card = model.cards[p.id] || {};
-      svgEl("line", { x1: p.x + 6, x2: L.cardsX, y1: p.y, y2: p.y, class: "tb-guide" }, g);
+      // The connector to the card, highlighted while the card is hovered.
+      svgEl("line", { x1: p.x + 6, x2: L.cardsX, y1: p.y, y2: p.y, class: "tb-guide",
+                      "data-id": p.id, stroke: colorOf(p.id) }, g);
       const attrs = { class: "tb-node" + (card.off ? " off" : ""), "data-id": p.id,
-                      stroke: colorOf(card.type) };
-      if (p.kind === "line") svgEl("circle", Object.assign({ cx: p.x, cy: p.y, r: 5, fill: colorOf(card.type) }, attrs), g);
+                      stroke: colorOf(p.id) };
+      if (p.kind === "line") svgEl("circle", Object.assign({ cx: p.x, cy: p.y, r: 5, fill: colorOf(p.id) }, attrs), g);
       else svgEl("path", Object.assign({ d: `M${p.x},${p.y - 6} L${p.x + 6},${p.y} L${p.x},${p.y + 6} L${p.x - 6},${p.y} Z`, fill: "#fff" }, attrs), g);
       // "(+)" on a timeline (decision 2), just under its start.
-      if (p.kind === "line" && (card.adds || []).length) plus(g, p.x, p.y + 13, p.id, card.name);
+      if (p.kind === "line" && (card.adds || []).length) plus(g, p.x, p.y + 15, p.id, card.name);
     }
     // Headers: the Scenario card and each person card (decision 8).
     for (const h of L.heads) {
@@ -127,11 +146,15 @@
       el("span", { class: "estimate", text: card.total !== null ? `Σ ${money(card.total)}/mo` : f.text,
                    title: "everything on this timeline, per month (estimate)" }, head);
     }
-    // Cards (decision 4).
+    // Cards (decision 4): as wide as the page leaves room for, 360-540px.
+    const room = (root.parentElement ? root.parentElement.clientWidth : 0) - GUTTER - L.cardsX - 4;
+    const cardWidth = Math.max(360, Math.min(540, room || 540));
     for (const c of L.cards) {
       const card = model.cards[c.id];
       const box = el("div", { class: "tb-card" + (card.off ? " off" : ""), "data-id": c.id,
-                              style: `left:${GUTTER + c.x}px;top:${c.y + 2}px;height:${c.h - 4}px;line-height:${c.h - 6}px` }, root);
+                              style: `left:${GUTTER + c.x}px;top:${c.y + 3}px;height:${c.h - 6}px;` +
+                                     `line-height:${c.h - 10}px;width:${cardWidth}px;` +
+                                     `border-color:${colorOf(c.id)}` }, root);
       el("span", { class: "tb-tick", text: card.off ? "☐" : "✓",
                    title: card.off ? "switched off" : "on" }, box);
       el("span", { class: "tb-toggle", text: c.hasChildren ? (c.open ? "▾" : "▸") : "",
@@ -203,6 +226,14 @@
     }
   }
 
+  // The hovered card's connector and node stand out (owner's request).
+  function highlight(root, id) {
+    root.querySelectorAll(".tb-guide.hot, .tb-node.hot").forEach(e => e.classList.remove("hot"));
+    if (!id) return;
+    root.querySelectorAll(`.tb-guide[data-id="${CSS.escape(id)}"], .tb-node[data-id="${CSS.escape(id)}"]`)
+      .forEach(e => e.classList.add("hot"));
+  }
+
   function clearArrows(root) {
     root.querySelectorAll(".tb-arrows").forEach(a => a.remove());
   }
@@ -270,12 +301,17 @@
       const card = event.target.closest(".tb-card");
       if (card && card.dataset.id !== root._hover) {
         root._hover = card.dataset.id;
+        highlight(root, card.dataset.id);
         showArrows(root, card.dataset.id);
       }
     });
     root.addEventListener("mouseout", event => {
       const card = event.target.closest(".tb-card");
-      if (card && !card.contains(event.relatedTarget)) { root._hover = null; clearArrows(root); }
+      if (card && !card.contains(event.relatedTarget)) {
+        root._hover = null;
+        highlight(root, null);
+        clearArrows(root);
+      }
     });
     let last = null;
     try { last = sessionStorage.getItem(DIALOG); } catch (e) { /* private mode */ }
