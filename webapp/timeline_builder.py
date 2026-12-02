@@ -24,6 +24,7 @@ triggers resolved) and the cards with their estimates (ADR-0070, ``cards.cards``
             "total": Decimal | None,       # the item and everything under it, per month
             "dates": str, "fact": str,
             "starts_by", "ends_by": trigger name | None,
+            "parent": card id of what it belongs to | None,   # "scenario" for main
             "children": [ids, in order of start], "adds": [item types its "(+)" adds]}
 
 A **parent** is the item's host (a mortgage's property, an associated item's parent, a
@@ -138,6 +139,7 @@ def model(scenario):
                 "dates": _dates(item, lanes.get(iid), dots.get(iid), h0, h1, first_month),
                 "fact": "", "starts_by": set_by.get(f"{iid}:start"),
                 "ends_by": set_by.get(f"{iid}:end"), "children": kids,
+                "parent": SCENARIO if parents[iid] == MAIN else parents[iid],
                 "adds": list(schema.CARD_ADDS.get(item["type"], []))}
 
     cards = {iid: card(iid, by_id[iid]) for iid in parents}
@@ -150,7 +152,8 @@ def model(scenario):
         "off": False, "head": True, "estimate": blank,
         "total": _sum([total(MAIN)] + [total(p) for p in persons]),   # the household
         "dates": "", "fact": scenario_head.get("fact", ""), "starts_by": None,
-        "ends_by": None, "children": children.get(MAIN, []), "adds": main_adds}
+        "ends_by": None, "children": children.get(MAIN, []), "adds": main_adds,
+        "parent": None}
     timelines = [{"id": MAIN, "kind": "main", "name": cards[SCENARIO]["name"],
                   "type": "scenario", "parent": None, "off": False, "first": None,
                   "last": None, "before": False, "card": SCENARIO}]
@@ -160,7 +163,7 @@ def model(scenario):
             "id": pid, "name": person.get("name") or pid, "type": "person",
             "off": pid in off, "head": True, "estimate": blank, "total": total(pid),
             "dates": "", "fact": heads.get(pid, {}).get("fact", ""), "starts_by": None,
-            "ends_by": None, "children": children.get(pid, []),
+            "ends_by": None, "children": children.get(pid, []), "parent": None,
             "adds": list(head_adds.get("person", [])) + PERSON_ADDS}
         timelines.append({"id": pid, "kind": "person", "name": cards[pid]["name"],
                           "type": "person", "parent": None, "off": pid in off,

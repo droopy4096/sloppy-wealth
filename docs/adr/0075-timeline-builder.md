@@ -159,6 +159,9 @@ Owner's requests after the first review:
   card, and each trigger on it, is a small card with its icon, name and figure, bordered
   in its timeline's colour; clicking one opens its card in the overlay in place of the
   current one (a trigger's mini-card opens the item at its other end).
+  A "Belongs to" mini-card opens what the card belongs to (its host item, its person, or
+  the Scenario card for the household), so the overlay can be walked down and back up
+  (owner's follow-up); the model's cards carry `parent` for it.
 - **Each timeline has a tooltip** (owner's request): its item, type, dates and what it
   belongs to; for the main and person timelines, whose they are. A plain browser
   tooltip, without the icon (kept simple), on an invisible stroke as wide as a column

@@ -62,6 +62,8 @@ class Model(unittest.TestCase):
         self.assertEqual(cards["alex"]["total"], 6100)
         self.assertEqual(cards["scenario"]["total"], 5800)
         self.assertEqual(cards["pay"]["children"], ["bonus"])
+        self.assertEqual((cards["bonus"]["parent"], cards["pay"]["parent"], cards["h"]["parent"],
+                          cards["alex"]["parent"]), ("pay", "alex", "scenario", None))
         # Decision 2: what each "(+)" adds, as the card view.
         self.assertIn("property", cards["scenario"]["adds"])
         self.assertNotIn("income", cards["scenario"]["adds"])
@@ -126,6 +128,13 @@ class Page(unittest.TestCase):
         self.assertIn('data-kind="associatedIncome"', detail)
         # Linked items as mini-cards that open their own overlay.
         self.assertIn('class="tb-mini" data-open="bonus"', detail)
+        # And back up: the bonus belongs to the salary, the salary to Alex, the house to
+        # the household (the Scenario card).
+        bonus = html.split('<template id="tb-detail-bonus">')[1].split("</template>")[0]
+        self.assertIn('Belongs to:</span>\n  <button type="button" class="tb-mini" data-open="pay"', bonus)
+        self.assertIn('Belongs to:</span>\n  <button type="button" class="tb-mini" data-open="alex"', detail)
+        house = html.split('<template id="tb-detail-h">')[1].split("</template>")[0]
+        self.assertIn('data-open="scenario"', house)
         self.assertIn('<template id="form-income">', html)
         # Decision 6: a timeline's "(+)" lists what it adds, with the owner or parent set.
         add = html.split('<template id="tb-add-alex">')[1].split("</template>")[0]
