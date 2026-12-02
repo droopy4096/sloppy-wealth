@@ -68,6 +68,13 @@ The owner's request (2026-12-01):
    (e.g. "2025 → 2037", "from 2025", or the month of a one-off). Clicking the card opens
    the overlay.
 
+5. **Collapsing hides the descendants; the card shows the total (Q-52e, owner
+   2026-12-01).** A collapsed card hides the branches, nodes and cards of everything
+   under it, and shows "Σ" the monthly total of itself and its descendants (as a card
+   total in the card view, ADR-0070). An expanded card shows its own figure, and each
+   child has its own card. Cards open collapsed; which ones are expanded is remembered in
+   the tab (sessionStorage), as in the card view.
+
 Further decisions are added as the rest of Q-52 is answered.
 
 ## Alternatives considered
