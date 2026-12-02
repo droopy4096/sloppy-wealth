@@ -136,6 +136,18 @@
               background: #fff; border: 1px solid #999; border-radius: 4px;
               box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
     .tb-tip[hidden] { display: none; }
+    /* Waiting on the server (web.js): a small wheel in the top right corner. */
+    .busy { position: fixed; top: 12px; right: 12px; z-index: 1000; padding: 6px;
+            background: #fff; border: 1px solid #ccc; border-radius: 50%;
+            box-shadow: 0 1px 4px rgba(0,0,0,.15); line-height: 0; }
+    .busy[hidden] { display: none; }
+    .busy-wheel { display: inline-block; width: 18px; height: 18px; border-radius: 50%;
+                  border: 2.5px solid #d0d7de; border-top-color: #0969da;
+                  animation: busy-spin .7s linear infinite; }
+    @keyframes busy-spin { to { transform: rotate(360deg); } }
+    body.waiting, body.waiting * { cursor: progress !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden;
+               clip: rect(0 0 0 0); white-space: nowrap; }
     .tb-tip-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
     .tb-tip .tb-icon, .tb-mini .tb-icon { margin-right: 0; }
     .tb-lane.off, .tb-node.off { opacity: .35; }
@@ -245,6 +257,8 @@
   {% block content %}{% endblock %}
   {% if scenario is defined and scenario %}<script type="application/json" id="scenario-state">{{ scenario|state_json }}</script>{% endif %}
   </main>
+  {# Shown by web.js while a request takes longer than a moment. #}
+  <div id="busy" class="busy" role="status" aria-live="polite" hidden><span class="busy-wheel"></span><span class="sr-only">Working&hellip;</span></div>
   <footer><a href="https://github.com/droopy4096/sloppy-wealth" target="_blank" rel="noopener"><img width=32 height=32 src="{{ url_for('web.static', filename='github.svg') }}" alt="Source on GitHub"/></a></footer>
   <script src="{{ url_for('web.static', filename='tb_page.js') }}"></script>
   <script src="{{ url_for('web.static', filename='web.js') }}"></script>

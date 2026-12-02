@@ -24,6 +24,25 @@
     else if (before && text !== before) sessionStorage.setItem(DIRTY, "1");
   }
 
+  // A spinner while the server answers; only after a moment, so quick answers do not
+  // flicker. Returns the function that takes it away.
+  let waiting = 0;
+  function busy() {
+    waiting += 1;
+    const timer = setTimeout(() => {
+      const el = document.getElementById("busy");
+      if (el && waiting) { el.hidden = false; document.body.classList.add("waiting"); }
+    }, 150);
+    return () => {
+      clearTimeout(timer);
+      waiting = Math.max(0, waiting - 1);
+      if (waiting) return;
+      const el = document.getElementById("busy");
+      if (el) el.hidden = true;
+      document.body.classList.remove("waiting");
+    };
+  }
+
   async function show(url, form, action, again) {
     const body = form || new FormData();
     body.set("scenario", stored());
@@ -31,6 +50,7 @@
     // server draws it as it was (ADR-0075).
     body.set("view", sessionStorage.getItem("wealthPlanner.tbView") || "");
     let html;
+    const done = busy();
     try {
       // Actions render the builder view they were sent from (ADR-0070 amendment).
       const view = VIEWS[location.pathname] || "cards";
@@ -38,9 +58,11 @@
                                           headers: { "X-Builder-View": view } });
       html = await response.text();
     } catch (e) {
+      done();
       alert("The server could not be reached: " + e);
       return;
     }
+    done();
     const page = new DOMParser().parseFromString(html, "text/html");
     const main = page.querySelector("main");
     if (!main) { document.open(); document.write(html); document.close(); return; }
