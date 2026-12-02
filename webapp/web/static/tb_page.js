@@ -19,6 +19,7 @@
     "#bd9e39", "#a55194", "#3182bd", "#637939", "#ce6dbd", "#b5452b", "#5254a3", "#d6616b",
     "#31a354", "#8ca252"];
   const TOP_COLOR = "#555";
+  const BRACKET = 56;                        // px right of the cards for the group brackets
   const CARD_ICON = 23;                      // px; icons on cards and headers (owner's request)
 
   function colours(model) {
@@ -107,8 +108,8 @@
     root.textContent = "";
     root.style.position = "relative";
     root.style.height = L.height + "px";
-    root.style.minWidth = (L.width + GUTTER) + "px";
-    const svg = svgEl("svg", { width: L.width + GUTTER, height: L.height, class: "tb-graph" }, root);
+    root.style.minWidth = (L.width + GUTTER + BRACKET) + "px";
+    const svg = svgEl("svg", { width: L.width + GUTTER + BRACKET, height: L.height, class: "tb-graph" }, root);
     const g = svgEl("g", { transform: `translate(${GUTTER},0)` }, svg);
     const right = L.cardsX - 8;
     const colorOf = colours(model);
@@ -186,27 +187,34 @@
                    title: "everything on this timeline, per month (estimate)" }, head);
     }
     // Cards (decision 4): as wide as the page leaves room for, 430-650px.
-    const room = (root.parentElement ? root.parentElement.clientWidth : 0) - GUTTER - L.cardsX - 4;
+    const room = (root.parentElement ? root.parentElement.clientWidth : 0) - GUTTER - L.cardsX
+                 - BRACKET - 4;
     const cardWidth = Math.max(430, Math.min(650, room || 650));
-    // An expanded card is joined to its shown children by a line through the middle of
-    // the card column, in its colour, behind the cards; a dot where it meets each child
-    // (owner's request: a visual hint of what belongs together, without nesting cards).
-    // A deeper card's line is a little to the right, so nested groups do not overlap.
+    // An expanded card is joined to its shown children by a bracket on the right of the
+    // card column (owner's request; the line through the middle of the column, tried
+    // first, ran behind unrelated cards): a vertical line in the card's colour, with a
+    // short tie from the right edge of the card and of each child. A deeper card's
+    // bracket is further right, so nested groups do not overlap.
     const shown = new Map(L.cards.map(c => [c.id, c]));
     const depth = id => {
       let n = 0;
       for (let p = (model.cards[id] || {}).parent; p && model.cards[p] && !model.cards[p].head; p = model.cards[p].parent) n++;
       return n;
     };
+    const edge = L.cardsX + cardWidth;
     for (const c of L.cards) {
       const kids = ((model.cards[c.id] || {}).children || []).map(k => shown.get(k)).filter(Boolean);
       if (!c.open || !kids.length) continue;
-      const x = L.cardsX + cardWidth / 2 + depth(c.id) * 10;
-      const top = c.y + c.h - 4, bottom = Math.max(...kids.map(k => k.y + 4));
+      const x = edge + 10 + depth(c.id) * 12;
+      const mid = k => k.y + k.h / 2;
       const colour = colorOf(c.id);
-      svgEl("line", { x1: x, x2: x, y1: top, y2: bottom, stroke: colour, class: "tb-family" }, g);
-      for (const k of kids)
-        svgEl("circle", { cx: x, cy: k.y + 4, r: 3.5, fill: colour, class: "tb-family" }, g);
+      const attrs = { stroke: colour, fill: "none", class: "tb-family" };
+      svgEl("line", Object.assign({ x1: x, x2: x, y1: mid(c), y2: Math.max(...kids.map(mid)) }, attrs), g);
+      svgEl("line", Object.assign({ x1: edge, x2: x, y1: mid(c), y2: mid(c) }, attrs), g);
+      for (const k of kids) {
+        svgEl("line", Object.assign({ x1: edge, x2: x, y1: mid(k), y2: mid(k) }, attrs), g);
+        svgEl("circle", { cx: edge + 2, cy: mid(k), r: 3, fill: colour, class: "tb-family" }, g);
+      }
     }
     for (const c of L.cards) {
       const card = model.cards[c.id];

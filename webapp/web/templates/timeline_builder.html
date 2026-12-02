@@ -80,6 +80,9 @@ it or add to it. Figures per month are estimates for {{ layout.base }} (greyed);
 gives the exact amounts.
 &middot; <a href="{{ url_for('web.builder') }}">cards</a> &middot; <a href="{{ url_for('web.flat') }}">flat list</a></p>
 {% if tb_model %}
+{# This view needs the window's width: timelines, cards and their brackets side by side.
+   Inside <main>, so it goes away with the page when another one is shown. #}
+<style>body { max-width: none; }</style>
 <p class="tb-options"><label title="switched-off items always keep their card; this also draws their timelines, greyed"><input type="checkbox" id="tb-show-off"> Show switched-off items on the timelines</label></p>
 <div class="tb-scroll"><div id="tb-root"></div></div>
 <script type="application/json" id="tb-model">{{ tb_model|state_json }}</script>

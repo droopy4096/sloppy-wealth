@@ -141,12 +141,14 @@ Owner's requests after the first review:
   follow-up) icons 23px on cards and headers, rows 50px tall, and more room inside a
   card (14-16px side padding, wider gaps between its parts); a wider gap after the icon
   (about 14px on cards, 9px on headers) so it stands clear of the name.
-- **Grouping hint for an expanded card (trial, owner's request)**: an expanded card is
-  joined to its shown children by a line through the middle of the card column, in the
-  card's colour, behind the cards (seen in the gaps between them), with a dot where it
-  meets each child; a deeper card's line is 10px to the right. First of the options to
-  try (others: a common border or background for the group, a line in the gutter left of
-  the cards).
+- **Grouping hint for an expanded card (owner's request)**: a bracket on the right of
+  the card column: a vertical line in the card's colour, with a short tie from the right
+  edge of the expanded card and of each of its shown children (a dot at each child);
+  a deeper card's bracket is 12px further right, so nested groups do not overlap. Tried
+  first and dropped: a line through the middle of the card column, behind the cards,
+  which ran behind unrelated cards when the children are far apart in time. The page
+  uses the window's full width (not the site's 70rem) so timelines, cards and brackets
+  fit side by side.
 - **Each item timeline has its own colour** from a palette of 24, given in the model's
   tree order (so it does not change when cards are expanded or collapsed); the main and
   person timelines are dark grey, and a one-off takes the colour of the timeline it sits
