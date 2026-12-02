@@ -147,6 +147,10 @@ Owner's requests after the first review:
   card; clicking a node opens its card in the overlay.
 - **The overlay's border has its card's colour** (owner's request; grey for the Scenario
   and person headers), also when it is opened from a timeline's "(+)".
+- **An icon per item type** (owner's request, on trial: may be rolled back after review):
+  cards, timeline headers and the overlay's title show the item type's icon (Material
+  Design Icons 7.4.47, Apache-2.0, inlined in `web/static/tb_icons.js`), in the
+  timeline's colour; a type without one shows a dot.
 - **Fix: order within a month** (owner's report: items starting at retirement looked as
   if they came before it). Within one month, one-off events come first, then the starts
   of lines, then one-offs on a line that starts that month (e.g. a cost at a purchase);

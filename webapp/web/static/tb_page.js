@@ -64,6 +64,18 @@
     return { text: /^(from|until|no start)/.test(e.note || "") ? "" : (e.note || "") };
   }
 
+  // The item type's icon (tb_icons.js), in the timeline's colour, titled with the type.
+  function typeIcon(parent, type, colour) {
+    if (!window.TBIcons) return null;
+    const svg = window.TBIcons.icon(type, 16);
+    svg.style.color = colour;
+    const title = document.createElementNS(SVG, "title");
+    title.textContent = type;
+    svg.appendChild(title);
+    parent.appendChild(svg);
+    return svg;
+  }
+
   function plus(g, x, y, id, name) {
     const button = svgEl("g", { class: "tb-plus-node", "data-add": id, role: "button",
                                 "aria-label": `add to ${name}` }, g);
@@ -137,6 +149,7 @@
       el("span", { class: "tb-toggle", text: card.children.length ? (opened ? "▾" : "▸") : "",
                    "data-toggle": card.children.length ? h.id : "",
                    title: opened ? "collapse: hide everything on this timeline" : "expand" }, head);
+      typeIcon(head, card.type, TOP_COLOR);
       el("b", { text: card.name }, head);
       if ((card.adds || []).length)
         el("button", { type: "button", class: "icon add tb-plus", "data-add": h.card,
@@ -161,6 +174,7 @@
                    "data-toggle": c.hasChildren ? c.id : "",
                    title: c.hasChildren ? (c.open ? "collapse: hide what belongs to it"
                                                   : "expand: show what belongs to it") : "" }, box);
+      typeIcon(box, card.type, colorOf(c.id));
       el("b", { text: card.name }, box);
       const f = figure(card, c.hasChildren && !c.open);
       el("span", { class: "estimate", text: f.text, title: f.tip || "estimate per month; the run gives the exact amounts" }, box);
@@ -256,6 +270,12 @@
     const timeline = root && root._tb && root._tb.model.timelines.find(t => t.card === card);
     dialog.style.borderColor = root && root._tb
       ? root._tb.colorOf(timeline ? timeline.id : card) : "";
+    const title = body.querySelector("summary > b, .tb-add h3");
+    const info = root && root._tb && root._tb.model.cards[card];
+    if (title && info) {
+      const svg = typeIcon(document.createDocumentFragment(), info.type, dialog.style.borderColor);
+      if (svg) title.before(svg);
+    }
     if (!dialog.open) dialog.showModal();
     if (window.WebApp) window.WebApp.wire();
     if (root && !id.startsWith("add:")) showArrows(root, id);
