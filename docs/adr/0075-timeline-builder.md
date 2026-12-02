@@ -51,6 +51,15 @@ The owner's request (2026-12-01):
    retirement), a mortgage off its property. Only the main timeline and the persons'
    timelines are top-level.
 
+3. **Every lasting item has its own branch; one-offs are nodes (Q-52c, owner
+   2026-12-01).** As on the Timeline tab (ADR-0066): every item that lasts (a recurring
+   flow, an asset, a mortgage, an account, an associated expense or income, a
+   contribution, a withdrawal) is a branch from its start to its end; a one-off item
+   (retirement, sale, renewal, lump sum, adjustment, associated one-off or cost, cash
+   balance) is a node on its parent's timeline. A branch is shown only while its
+   parent's card is **expanded**; while the parent is collapsed, its children's
+   branches are folded into the parent's timeline, which stands in for them.
+
 Further decisions are added as the rest of Q-52 is answered.
 
 ## Alternatives considered
