@@ -67,7 +67,8 @@ about unsaved changes.
     added there happens when the item starts or ends, and you choose what starts or
     ends then (e.g. at the end of a mortgage, a savings contribution starts). The
     **+ Add** trigger in a card's details works the other way round: another item's date
-    sets this card's start or end.
+    sets this card's start or end. A one-off such as a retirement has its **+** inside
+    its diamond; in a card's details, **triggers…** adds a trigger the card fires.
   - **Click a card**, a line, or a timeline's name at the top for everything about it in a
     window over the page: its details, edit, delete, switch it off, or add to it. What it
     belongs to, what belongs to it and its triggers are small cards there: click one to

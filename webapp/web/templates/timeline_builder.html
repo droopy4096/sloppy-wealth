@@ -62,7 +62,24 @@
   {% endif %}
   {{ linked(card) }}
   {{ card_adders(card) }}
+  {{ fires(card) }}
 </details>
+{%- endmacro %}
+
+{# "triggers…": a trigger this card fires (it is the event; the "+ Add" trigger above
+   has it as the target), as its "(+)" on the timeline adds (decision 6): on its date,
+   or for an item that lasts on its start or, if it ends in the horizon, its end. #}
+{% macro fires(card) -%}
+{% if card.fires and not card.head %}
+{% set lane = tb_model.timelines|selectattr("id", "equalto", card.id)|first %}
+{% set ends = lane and lane["last"] is not none and lane["last"] < tb_model.end %}
+<p class="adders"><span class="muted">This item</span>
+{% if lane %}{% set points = [("start", "triggers at its start…", "when it starts")] + ([("end", "triggers at its end…", "when it ends")] if ends else []) %}
+{% else %}{% set points = [("start", "triggers…", "on its date")] %}{% endif %}
+{% for at, text, what in points %}
+<button type="button" class="add-kind" data-kind="trigger" data-fixed="{{ fixed_for('trigger', {'card': card.id, 'type': card.type, 'at': at})|tojson|forceescape }}" title="add a trigger fired by {{ card.name }} {{ what }}: choose what starts or ends then">{{ text }}</button>{% endfor %}
+</p>
+{% endif %}
 {%- endmacro %}
 
 {# A card's "+ Add" buttons; what they fill in: nothing (the household), the person as

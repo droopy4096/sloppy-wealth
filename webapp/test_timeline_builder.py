@@ -214,6 +214,13 @@ class Page(unittest.TestCase):
         at = template(html, "tb-at-ret")
         self.assertIn("At Retirement", at)
         self.assertIn('data-kind="trigger" data-fixed="{&#34;event&#34;: &#34;ret&#34;, &#34;on&#34;: &#34;start&#34;}"', at)
+        # Its overlay offers the same, worded by direction: "triggers…".
+        self.assertRegex(template(html, "tb-detail-ret"),
+                         r'data-fixed="{&#34;event&#34;: &#34;ret&#34;, &#34;on&#34;: &#34;start&#34;}"[^>]*>triggers…<')
+        # An item that lasts: at its start; at its end only if it ends in the horizon.
+        pay = template(html, "tb-detail-pay")
+        self.assertIn(">triggers at its start…<", pay)
+        self.assertNotIn(">triggers at its end…<", pay)
 
     def test_trigger_mini_cards_open_the_other_end(self):
         client = app.app.test_client()
