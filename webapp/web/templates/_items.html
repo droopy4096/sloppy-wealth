@@ -94,6 +94,19 @@
    (not for persons and the Scenario), its name, "(off)" and ``kind`` (its type and
    anything after it, e.g. "income · 2026-08 → 2032-08"). ``item`` is the scenario item,
    or none for the Scenario card. #}
+{# The builder's three modes as a row of tabs (ADR-0077): ``active``: cards, flat or
+   timeline. Inside the page, so it follows web.js's swaps of <main>. #}
+{% macro builder_tabs(active) -%}
+<nav class="subtabs" aria-label="builder mode">
+  {% for key, endpoint, label, tip in [
+       ("cards", "web.builder", "Classic", "your scenario as cards, by person and category"),
+       ("flat", "web.flat", "Advanced", "every item in one list, with all the add forms"),
+       ("timeline", "web.timeline_page", "Timeline", "the scenario on its timelines: build and edit it there")] -%}
+  <a class="tab{% if key == active %} active{% endif %}" href="{{ url_for(endpoint) }}" title="{{ tip }}"{% if key == active %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor -%}
+</nav>
+{%- endmacro %}
+
 {% macro card_title(item, name, kind, before="", after="", lead="") -%}
 <span class="card-icons">{{ before }}{% if item %}{{ chart(item) }}{{ edit(item) }}{{ delete(item) }}{% endif %}{{ after }}</span>
 {% if item and item.type != "person" %}{{ switch(item) }}{% endif %}{{ lead }}<b>{{ name }}</b>{% if item %}{{ off_note(item.id) }}{% endif %} <span class="muted">&middot; {{ kind }}</span>

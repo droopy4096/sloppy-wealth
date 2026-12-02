@@ -4,13 +4,14 @@
    card builder (_items.html); only the arrangement differs. Dense, so the card builder's
    look (ADR-0076) is only the type's icon and a left edge in the item's colour. #}
 {% from "_items.html" import details, add_form, adders, figure, switch, delete, off_note,
-   own_figure, settings_form, form_templates, edit, actions, add_icon with context %}
+   own_figure, settings_form, form_templates, edit, actions, add_icon, builder_tabs with context %}
 {% from "_timeline.html" import sprite, icon with context %}
-{% block title %}Scenario builder (flat){% endblock %}
+{% block title %}Scenario builder (advanced){% endblock %}
 {% block content %}
-<h1>Scenario builder (flat)</h1>
+{{ builder_tabs("flat") }}
+<h1>Scenario builder (advanced)</h1>
 {{ sprite(sprite_types) }}
-<p class="muted">Every item in one list &middot; <a href="{{ url_for('web.builder') }}">cards</a></p>
+<p class="muted">Every item in one list</p>
 {{ settings_form() }}
 <p><a class="play" href="{{ url_for('web.run') }}">&#9654; Play scenario</a>
   <span class="muted" title="{{ estimate_tip }}">Figures per month are estimates for {{ layout.base }} (greyed); the run gives the exact amounts.</span></p>

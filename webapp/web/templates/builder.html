@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_items.html" import details, add_form, adders, figure, switch, delete, off_note,
-   own_figure, settings_form, form_templates, edit, actions, add_icon, chart, card_title with context %}
+   own_figure, settings_form, form_templates, edit, actions, add_icon, chart, card_title,
+   builder_tabs with context %}
 {% from "_timeline.html" import sprite, icon with context %}
 {# The builder as cards (ADR-0070): sections by person, then Household; categories
    stacked vertically; each section, category and card collapses (<details>); web.js
@@ -43,8 +44,9 @@
 {%- endmacro %}
 
 {% block content %}
+{{ builder_tabs("cards") }}
 <h1>Scenario builder</h1>
-<p class="muted">Cards by person and category &middot; <a href="{{ url_for('web.flat') }}">flat list</a></p>
+<p class="muted">Cards by person and category</p>
 <p><a class="play" href="{{ url_for('web.run') }}">&#9654; Play scenario</a>
   <span class="muted" title="{{ estimate_tip }}">Figures per month are estimates for {{ layout.base }} (greyed); the run gives the exact amounts.</span></p>
 

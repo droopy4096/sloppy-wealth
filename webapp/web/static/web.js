@@ -8,6 +8,9 @@
   const KEY = "wealthPlanner.scenario";
   // The builder view each page is (pages.VIEWS): actions render the one sent from.
   const VIEWS = { "/flat": "flat", "/timeline": "timeline" };
+  // The builder's three modes (ADR-0077): the Builder tab opens the one used last in this
+  // tab, and is the current tab on all of them.
+  const BUILDER = ["/", "/flat", "/timeline"], MODE = "wealthPlanner.builderMode";
   const DIRTY = "wealthPlanner.unsaved";
   const stored = () => sessionStorage.getItem(KEY) || "";
 
@@ -43,6 +46,18 @@
     };
   }
 
+  function markTabs() {
+    const path = location.pathname;
+    if (BUILDER.includes(path)) sessionStorage.setItem(MODE, path);
+    document.querySelectorAll("nav.tabs a.tab[href]").forEach(a => {
+      const own = a.hasAttribute("data-builder") ? BUILDER : [new URL(a.href).pathname];
+      const on = !a.hasAttribute("data-save")
+        && own.some(p => p === path || (p !== "/" && path.startsWith(p + "/")));
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+
   async function show(url, form, action, again) {
     const body = form || new FormData();
     body.set("scenario", stored());
@@ -72,6 +87,7 @@
     if (window.TimelineBuilder) window.TimelineBuilder.mount(main);
     restoreOpen();
     wire();
+    markTabs();
     if (again && main.hasAttribute("data-refused") && again(main)) return;
     if (main.querySelector(".flash")) window.scrollTo(0, 0);
     else if (!form) {
@@ -304,7 +320,8 @@
     if (a.hasAttribute("data-save")) { event.preventDefault(); save(); return; }
     if (!inApp(a)) return;
     event.preventDefault();
-    go(a.href, true);
+    // The Builder tab: the mode used last (it is the page's own address the first time).
+    go(a.hasAttribute("data-builder") && sessionStorage.getItem(MODE) || a.href, true);
   });
 
   // For page scripts that insert forms (the timeline builder's overlay, ADR-0075).
@@ -329,4 +346,5 @@
     if (main && window.TimelineBuilder) window.TimelineBuilder.mount(main);
     restoreOpen(); wire();
   }
+  markTabs();
 })();

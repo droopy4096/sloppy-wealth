@@ -594,6 +594,11 @@
      "slug": "docs-adr-0076-builder-visuals",
      "title": "ADR-0076: Icons and colours in the card and flat builders",
      "path": "docs/adr/0076-builder-visuals.md"
+    },
+    {
+     "slug": "docs-adr-0077-navigation-tabs",
+     "title": "ADR-0077: Navigation as tabs; one Builder tab with three modes",
+     "path": "docs/adr/0077-navigation-tabs.md"
     }
    ]
   },

@@ -74,7 +74,7 @@ tires and belts, and later the big repairs. Inflation alone doesn't capture that
 the maintenance up at the ages where it jumps, with **adjustments**. An adjustment gives a
 cost a new amount from a date, and inflation carries on from there.
 
-Open **Builder (flat)**, click **adjustment** under **Expenses**, choose the vehicle's
+Open **Builder** → **Advanced**, click **adjustment** under **Expenses**, choose the vehicle's
 **Maintenance and repairs** as the flow, and add one step at a time:
 
 | Name | Date | Amount per year |

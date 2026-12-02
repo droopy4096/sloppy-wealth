@@ -5,8 +5,19 @@
   <title>{% block title %}Wealth planner{% endblock %}</title>
   <style>
     body { font-family: system-ui, sans-serif; margin: 1.5rem; max-width: 70rem; }
-    nav { margin-bottom: 1rem; padding-bottom: .5rem; border-bottom: 1px solid #ccc; }
-    nav a { margin-right: 1rem; }
+    /* The menu as tabs (ADR-0077): the page's tab is highlighted (web.js); the builder's
+       three modes are a smaller row of tabs inside its pages. */
+    nav { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .2rem;
+          margin-bottom: 1rem; border-bottom: 1px solid #ccc; }
+    nav a { margin-right: .4rem; }
+    nav a.tab { margin: 0; padding: .35rem .95rem; border: 1px solid transparent;
+                border-bottom: none; border-radius: 6px 6px 0 0; text-decoration: none;
+                position: relative; top: 1px; }
+    nav a.tab:hover { background: #eef2fa; }
+    nav a.tab.active { background: #fff; border-color: #ccc; border-bottom: 1px solid #fff;
+                       color: #000; font-weight: 600; }
+    nav.subtabs { margin: -.2rem 0 1rem; border-bottom-color: #ddd; font-size: .95rem; }
+    nav.subtabs a.tab { padding: .25rem .8rem; }
     nav a.jurisdiction { text-decoration: none; font-weight: 600; color: #333;
       background: #e8eef7; border: 1px solid #b8c7de; border-radius: 4px;
       padding: .1rem .5rem; }
@@ -251,17 +262,15 @@
   </style>
 </head>
 <body>
-  <nav>
+  <nav class="tabs">
     <a id="jurisdiction-name" class="jurisdiction" href="{{ url_for('web.builder') }}#settings" title="the scenario's jurisdiction: tax rules, account types and limits (ADR-0071); change it in the Scenario settings, or start a new scenario">{% if jurisdiction is defined and jurisdiction and not shell %}{{ jurisdiction.name }}{% endif %}</a>
-    <a href="{{ url_for('web.new') }}" title="start an empty scenario, choosing its jurisdiction">New</a>
-    <a href="{{ url_for('web.builder') }}">Builder</a>
-    <a href="{{ url_for('web.flat') }}">Builder (flat)</a>
-    <a href="{{ url_for('web.timeline_page') }}" title="the scenario on its timelines: build and edit it there (ADR-0075)">Timeline</a>
-    <a href="{{ url_for('web.run') }}">Run</a>
-    <a href="#save" data-save title="download the scenario as a JSON file">Save</a>
-    <a href="{{ url_for('web.load') }}">Load</a>
-    <a href="{{ url_for('web.compare') }}">Compare</a>
-    <a href="{{ url_for('web.docs') }}" title="user guide and tutorials">Help</a>
+    <a class="tab" href="{{ url_for('web.new') }}" title="start an empty scenario, choosing its jurisdiction">New</a>
+    <a class="tab" href="#save" data-save title="download the scenario as a JSON file">Save</a>
+    <a class="tab" href="{{ url_for('web.load') }}">Load</a>
+    <a class="tab" href="{{ url_for('web.builder') }}" data-builder title="build the scenario: as cards, as one list or on its timelines">Builder</a>
+    <a class="tab" href="{{ url_for('web.run') }}">Run</a>
+    <a class="tab" href="{{ url_for('web.compare') }}">Compare</a>
+    <a class="tab" href="{{ url_for('web.docs') }}" title="user guide and tutorials">Help</a>
     {% block nav_extra %}{% endblock %}
   </nav>
   {# The scenario lives in the browser tab (sessionStorage, ADR-0069): a page without
