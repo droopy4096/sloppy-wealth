@@ -28,11 +28,10 @@ about unsaved changes.
 |---|---|
 | Canada / United States | The scenario's jurisdiction: tax rules, account types and limits. Click it to change it in the scenario's settings. |
 | **New** | Start an empty scenario, choosing its jurisdiction. |
-| **Builder** | Your scenario as cards, grouped by person and by category. Each item has the icon of its type and the colour of its timeline, as on the Timeline tab. |
-| **Builder (flat)** | The same items as one list, with all the "add" forms grouped by category (icon and colour as a small mark on each row). |
-| **Timeline** | The same items on their timelines: the household's, each person's, and a branch for each item that lasts, with a one-line card for each. Build and edit the scenario there too. |
+| **Save** | Download the scenario as a JSON file. |
+| **Load** | Open a saved scenario file. |
+| **Builder** | Build and edit your scenario. Three modes, as tabs at the top of the page; the Builder tab opens the one you used last. **Classic**: your scenario as cards, grouped by person and by category. **Advanced**: the same items as one list, with all the "add" forms grouped by category. **Timeline**: the items on their timelines: the household's, each person's, and a branch for each item that lasts, with a one-line card for each. Every item has the icon of its type and the colour of its timeline in all three. |
 | **Run** | The month-by-month results: cash, investments, property and vehicles, debts and net worth, also in today's dollars. |
-| **Save** / **Load** | Download the scenario as a file; open a saved one. |
 | **Compare** | Run two saved scenarios side by side. |
 | **Help** | This guide. |
 
@@ -49,7 +48,7 @@ about unsaved changes.
   can compare setups by switching them back on: no need to delete anything.
 - **Estimates.** Cards show a greyed figure per month, a quick estimate from the item's
   own amounts. **Run** gives the exact figures.
-- **On the timeline.** **Timeline** shows time running down the page, with a
+- **On the timeline.** **Builder** → **Timeline** shows time running down the page, with a
   mark every 5 years. The household's timeline is on the left, then one per person; an
   item that lasts (an income, a house, a mortgage, an account) branches off the timeline
   it belongs to, and a one-off item (a retirement, a sale) is a diamond on it. Items

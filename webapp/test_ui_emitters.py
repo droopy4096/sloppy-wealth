@@ -265,7 +265,7 @@ class BuilderCards(unittest.TestCase):
             return found
         cards = client_with(SAMPLE).get("/").data.decode()
         flat = client_with(SAMPLE).get("/flat").data.decode()
-        self.assertIn("Scenario builder (flat)", flat)
+        self.assertIn("Scenario builder (advanced)", flat)
         self.assertEqual(per_item(cards), per_item(flat))
         self.assertTrue(all(all(v) for v in per_item(flat).values()))
         # The same figure for every item: the flat row's figure is the item's own estimate.
@@ -338,7 +338,7 @@ class BuilderCards(unittest.TestCase):
             item = next(i for i in client.scenario["items"] if i["id"] == house["id"])
             self.assertEqual((item["name"], item["price"]), ("Renamed", "123456"))
             self.assertEqual(Decimal(item["annualAppreciation"] or 0), Decimal(rate or 0))
-            self.assertIn("(flat)" if view == "flat" else "<h1>Scenario builder</h1>", page)
+            self.assertIn("(advanced)" if view == "flat" else "<h1>Scenario builder</h1>", page)
         # The item's fields keep their order (no sorting on the way through the API).
         self.assertEqual(list(item)[:3], list(house)[:3])
         # Links kept: whatever named the house still does.
@@ -350,7 +350,7 @@ class BuilderCards(unittest.TestCase):
         client = client_with(SAMPLE)
         iid = SAMPLE["items"][0]["id"]
         page = client.post(f"/items/{iid}/toggle", headers={"X-Builder-View": "flat"})
-        self.assertIn("Scenario builder (flat)", page.data.decode())
+        self.assertIn("Scenario builder (advanced)", page.data.decode())
         page = client.post(f"/items/{iid}/toggle")
         self.assertIn("<h1>Scenario builder</h1>", page.data.decode())
 

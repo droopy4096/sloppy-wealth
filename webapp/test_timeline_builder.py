@@ -509,5 +509,28 @@ class Visuals(unittest.TestCase):
         self.assertIn('<symbol id="tb-ic-income"', html)
 
 
+class Tabs(unittest.TestCase):
+    """ADR-0077: the menu as tabs, and the builder's three modes inside its pages."""
+
+    def page(self, url):
+        data = {"scenario": json.dumps(scenario(SALARY))}
+        return app.app.test_client().post(url, data=data).data.decode()
+
+    def test_the_menu_order(self):
+        nav = re.search(r'<nav class="tabs">(.*?)</nav>', self.page("/"), re.S).group(1)
+        labels = re.findall(r'<a class="tab"[^>]*>([^<]+)</a>', nav)
+        self.assertEqual(labels, ["New", "Save", "Load", "Builder", "Run", "Compare", "Help"])
+        self.assertIn('data-save', nav)
+        self.assertEqual(nav.count("data-builder"), 1)             # the one Builder tab
+
+    def test_each_mode_shows_the_three_tabs_with_its_own_current(self):
+        for url, current in (("/", "Classic"), ("/flat", "Advanced"), ("/timeline", "Timeline")):
+            sub = re.search(r'<nav class="subtabs"[^>]*>(.*?)</nav>', self.page(url), re.S).group(1)
+            tabs = re.findall(r'<a class="tab( active)?" href="([^"]+)"[^>]*>([^<]+)</a>', sub)
+            self.assertEqual([(href, label) for _, href, label in tabs],
+                             [("/", "Classic"), ("/flat", "Advanced"), ("/timeline", "Timeline")])
+            self.assertEqual([label for on, _, label in tabs if on], [current])
+
+
 if __name__ == "__main__":
     unittest.main()

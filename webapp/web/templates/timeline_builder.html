@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_items.html" import details, figure, adders, own_figure, settings_form,
-   form_templates, card_title with context %}
+   form_templates, card_title, builder_tabs with context %}
 {% from "_timeline.html" import sprite, icon, tick, drawing with context %}
 {# The Timeline tab (ADR-0075): the drawing comes
    from web/timeline_view.py and _timeline.html. Each card's full contents are a
@@ -118,12 +118,12 @@
 {%- endmacro %}
 
 {% block content %}
+{{ builder_tabs("timeline") }}
 <h1>Timeline: {{ scenario.name }}</h1>
 <p class="muted">Time runs down; a mark every 5 years. Each item that lasts branches off the
 timeline it belongs to; one-off items are diamonds. Click a card for its details, to edit
 it or add to it. Figures per month are estimates for {{ layout.base }} (greyed); the run
-gives the exact amounts.
-&middot; <a href="{{ url_for('web.builder') }}">cards</a> &middot; <a href="{{ url_for('web.flat') }}">flat list</a></p>
+gives the exact amounts.</p>
 {% if tb_model %}
 {{ sprite(tb_model.cards.values()|map(attribute="type")|list + ["trigger"]) }}
 <p class="tb-options"><label title="switched-off items always keep their card; this also draws their timelines, greyed"><input type="checkbox" id="tb-show-off"{% if pic.view.showOff %} checked{% endif %}> Show switched-off items on the timelines</label></p>

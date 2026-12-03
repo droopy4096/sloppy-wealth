@@ -61,7 +61,7 @@ On your person's card, click **retirement** under **+ Add** and give a first gue
 A **trigger** ties an item's start or end to another item's date. On the salary's card,
 click **trigger**: event **Retirement**, action **end** (its last month is the month before
 retirement). For the RRSP contributions, which sit as a row on the RRSP's card, open
-**Builder (flat)** and add a **trigger** under **Triggers**: event **Retirement**, target
+**Builder** → **Advanced** and add a **trigger** under **Triggers**: event **Retirement**, target
 **RRSP contributions**, action **end**.
 
 ![The salary ends at retirement](images/retirement/01-add-trigger.png)

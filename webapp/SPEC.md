@@ -562,7 +562,7 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    ("from <account>"), counted once. Cards and rows have icons: "+" (show the card's
    "+ Add" buttons), a pencil (edit the item in its form, prefilled) and a trash can
    (delete, after a confirmation).
-1a. `/flat` "Builder (flat)": the same items, figures and controls as one table in order
+1a. `/flat` (the Builder tab's "Advanced" mode): the same items, figures and controls as one table in order
    of their start, modifiers and triggers indented under their host, with a "+ Add" bar
    at the top grouped by category (People & settings, Income & pensions, Accounts,
    Properties & mortgages, Vehicles, Expenses, Triggers). Actions return to the view they were sent from. Both views share their
