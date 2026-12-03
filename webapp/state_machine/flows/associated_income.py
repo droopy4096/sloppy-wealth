@@ -1,4 +1,4 @@
-"""Associated income and associated one-off income —  (proposed).
+"""Associated income and associated one-off income (proposed).
 
 An associated income names its ``parent``, an income or a pension, and lives exactly as
 long as it ( for associated expenses). Taxable, earned income (RRSP room) and
