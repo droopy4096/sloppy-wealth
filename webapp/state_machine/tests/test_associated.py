@@ -1,4 +1,4 @@
-"""Associated expense and associated cost (ADR-0067).
+"""Associated expense and associated cost.
 
     cd webapp && .venv/bin/python -m unittest state_machine.tests.test_associated
 """

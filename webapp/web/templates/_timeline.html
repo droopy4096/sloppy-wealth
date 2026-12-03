@@ -1,4 +1,4 @@
-{# The Timeline tab's drawing (ADR-0075 decision 11): the picture from
+{# The Timeline tab's drawing: the picture from
    web/timeline_view.py as rows; each row draws its own pieces of the timelines, its
    node, connector, card and bracket pieces. Pieces carry ``data-under`` (the items they
    sit under): tb_page.js hides them while one of those is collapsed, so rows close up
@@ -16,7 +16,7 @@
 {%- endmacro %}
 
 {# The on/off tick of a card or mini-card: a form, so switching needs
-   no script; the item and what belongs to it follow (ADR-0064). #}
+   no script; the item and what belongs to it follow. #}
 {% macro tick(id, off, name) -%}
 <form class="inline keep-scroll tb-switch" method="post" action="{{ url_for('web.toggle_item', item_id=id) }}"><button type="submit" class="tb-tick{% if off %} off{% endif %}" aria-pressed="{{ 'false' if off else 'true' }}" aria-label="switch {{ name }}" title="{% if off %}switched off: click to switch {{ name }} on{% else %}on: click to switch {{ name }} off (what belongs to it follows){% endif %}">{{ "☐" if off else "✓" }}</button></form>
 {%- endmacro %}

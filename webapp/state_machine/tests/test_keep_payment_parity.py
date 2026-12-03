@@ -1,4 +1,4 @@
-"""Renewal keepPayment (ADR-0043 amendment, C-M7): ``run_detailed`` (minus ``events``) and
+"""Renewal keepPayment: ``run_detailed`` (minus ``events``) and
 ``validate`` messages on keepPayment scenarios are golden values frozen from the iteration-1
 engine (support.assert_golden); the outcome (kept / fell back) is logged in the Renew
 event's detail."""

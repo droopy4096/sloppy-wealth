@@ -11,7 +11,7 @@ Events (reference L871-887), source = the sale id (sale item id, else the asset 
 
 - ``Sale`` (lifecycle): [SALE_PRICE_DIFFERENCE None->asset, salePrice - balance],
   SALE asset->cash (the balance), the CapitalGainsRule (no-op); the price is kept on the
-  asset (``sale_price``) for associated costs at its sale (selling costs, ADR-0067; older
+  asset (``sale_price``) for associated costs at its sale (selling costs; older
   files' ``sellingCostRate`` is converted to one by upgrade.py). Follow-ups (D-E3),
   applied immediately in this order:
 - ``LoanPayoff`` (lifecycle), one per existing loan secured by the asset with a truthy
@@ -40,7 +40,7 @@ class Sale(LifecycleEvent):
     def apply(self, household):
         asset = household[self.asset_id]
         penalty = self.penalty
-        if penalty is None:                 # no manual penalty: the loans' terms (ADR-0073)
+        if penalty is None:                 # no manual penalty: the loans' terms
             penalty = sum((loan.penalty_at(household.month)
                            for loan in household.loans_secured_by(asset.id)
                            if loan.balance and hasattr(loan, "penalty_at")), Decimal(0))
@@ -99,7 +99,7 @@ class SaleEmitter(ModifierEmitter):
         source = the sale id (sale item id, else the asset id)."""
         return cls(month_index(sale["saleDate"], "saleDate"), asset_id,
                    money(Decimal(str(sale["salePrice"]))) if sale.get("salePrice") else None,
-                   # Blank: the penalty of the loans' terms (ADR-0073), 0 without one.
+                   # Blank: the penalty of the loans' terms, 0 without one.
                    None if sale.get("salePenalty") in (None, "")
                    else Decimal(str(sale["salePenalty"])),
                    source=sale.get("id") or asset_id)

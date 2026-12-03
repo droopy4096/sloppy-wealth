@@ -84,14 +84,14 @@ a custom % per year. Indexed amounts step up once a year on the anniversary of t
 start date; the amount entered is in dollars of that start month.
 
 Simplifications compared with the ADRs:
-- the operating cash account earns no return and there are no sweep rules (ADR-0030);
-- cash can go negative (no shortfall capping, ADR-0015);
+- the operating cash account earns no return and there are no sweep rules;
+- cash can go negative (no shortfall capping);
 - one flat income tax rate; no capital gains tax on sales; no liquidation net worth;
 - no goals, tallies or tags yet;
 - indexing only on income, expenses, contributions, withdrawals and pensions.
 
 Result levels (ADR-0053): the run table, per-holding detail and the movement ledger.
-Columns (ADR-0050): Cash | Investments (accounts and pension values) | Property &
+Columns: Cash | Investments (accounts and pension values) | Property &
 vehicles | Debts | Assets net worth (base-date dollars) | Net worth | Net worth
 (base-date dollars).
 

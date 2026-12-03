@@ -18,7 +18,7 @@
 vehicle (fuel, insurance, maintenance...) up to that month, plus the interest of a loan
 tied to it; <b>Cost/mo</b> = (Paid so far −
 Value less Sale costs) / Owned (mo): what owning it has cost per month. Hover a heading for
-its formula. Nominal dollars (ADR-0074).</p>
+its formula. Nominal dollars.</p>
 {% for note in view.notes %}<p class="muted">{{ note }}</p>{% endfor %}
 <table class="summary">
   {% for label, r in [("in " ~ (view.summary.current.month if view.summary.current else ""), view.summary.current), ("in " ~ (view.summary.last.month if view.summary.last else ""), view.summary.last)] if r %}

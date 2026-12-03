@@ -146,6 +146,7 @@ More in [modules](reference/modules.md).
 - Never commit personal data: examples and test scenarios are synthetic.
 
 The full rule book, including how decisions are recorded, is [CLAUDE.md](../../CLAUDE.md).
+The condensed rules and extension steps are in [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 ## Next
 Start with a [tutorial](tutorials/README.md):

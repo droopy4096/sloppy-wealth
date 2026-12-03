@@ -35,7 +35,7 @@ def effective_start(item, scenario, seen=()):
     has its triggers resolved (dates set by triggers are in place). Mortgages without a
     date start with their property; pensions and withdrawals without a date start at the
     retirement date; accounts default to the horizon start; a trigger shows its event's;
-    associated items their parent's (ADR-0067, ADR-0068)."""
+    associated items their parent's."""
     items = {i.get("id"): i for i in scenario["items"]}
     retirement = retirement_dates(scenario).get(retirement_person(item, scenario), "")
     kind = item.get("type")
@@ -106,7 +106,7 @@ def grouped_items(scenario, starts):
 
 
 def off_items(scenario):
-    """Off items (ADR-0064): id -> None (switched off itself) or the id it follows."""
+    """Off items: id -> None (switched off itself) or the id it follows."""
     try:
         return {scenario["items"][n].get("id"): via
                 for n, via in off_reasons(scenario["items"]).items()}
@@ -133,8 +133,8 @@ def set_by(scenario, off):
 
 def choices(scenario):
     """Choices for reference fields, by choice list name -> {id: label}: mortgage,
-    property, account (with pensions, ADR-0052), person, asset, flow (adjustable, ADR-0062),
-    dated / event / target (ADR-0065), lifetime / parent (ADR-0067), earner (ADR-0068),
+    property, account (with pensions), person, asset, flow (adjustable),
+    dated / event / target (ADR-0065), lifetime / parent, earner,
     any (every item's name)."""
     items = [i for i in scenario["items"] if i.get("id")]
     name = lambda i: i.get("name") or i["id"]
@@ -157,7 +157,7 @@ def choices(scenario):
 
 
 def _cards(scenario):
-    from .cards import cards          # the card layout and estimates (ADR-0070)
+    from .cards import cards          # the card layout and estimates
     return cards(scenario)
 
 
@@ -174,7 +174,7 @@ def builder_view(scenario):
 
 def summary(scenario):
     """Scenario facts the pages show: the base month of real values ("dollars of",
-    ADR-0013), the retirement date (ADR-0059), and each person's retirement when there
+    ADR-0013), the retirement date, and each person's retirement when there
     is more than one person (ADR-0061) as [[name, 'YYYY-MM-DD'], ...]."""
     people = person_items(scenario)
     dates = retirement_dates(scenario) if len(people) > 1 else {}

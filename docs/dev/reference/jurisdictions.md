@@ -121,7 +121,7 @@ Canada, `jurisdictions/ca/`.
 - `on_contribute` override: after the default, an RESP pays the CESG grant
   (`ca/resp.py` `pay_grant`, a [GRANT](ledger.md#grant) movement): 20 % of the amount,
   limited by the grant room ($500 per calendar year from the horizon's first year plus
-  `unusedGrantRoom`), $1,000 a year and $7,200 lifetime less `grantReceived` (ADR-0072).
+  `unusedGrantRoom`), $1,000 a year and $7,200 lifetime less `grantReceived`.
 - `validate_item`: contributionRoom checks; RESP fields only on `resp` accounts, not
   negative.
 - Sample: `jurisdictions/ca/sample.json`.

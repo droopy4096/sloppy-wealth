@@ -1,4 +1,4 @@
-"""The builder's cards (ADR-0070): the scenario grouped by person and category, each card
+"""The builder's cards: the scenario grouped by person and category, each card
 with its linked items and an estimated monthly figure. A view: nothing here changes the
 scenario, and nothing runs the engine (decision 6: the figures are cheap hints).
 
@@ -37,7 +37,7 @@ start): each amount per month, brought to that month with its own indexing (the 
 adjustment at or before it replaces the amount); a percentage times its stated basis; a
 mortgage payment from its terms and renewals (a simple schedule without prepayments). An
 item not running in the base month gets a note instead of a figure. Taxable inflows are
-shown after tax (ADR-0070 amendment): the person's rate in the base month (retirement
+shown after tax: the person's rate in the base month (retirement
 rate once retired); a withdrawal from an account type whose withdrawals are taxed (an
 RRSP, a traditional 401(k), ADR-0071) at its account's withdrawalTaxRate if set.
 """

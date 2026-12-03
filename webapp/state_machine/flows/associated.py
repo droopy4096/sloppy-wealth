@@ -1,4 +1,4 @@
-"""Associated expense and associated cost — ADR-0067 (proposed).
+"""Associated expense and associated cost (proposed).
 
 An associated item names its ``parent`` (any item with a lifetime) and lives exactly as
 long as it; no dates of its own (an associated cost on a ``date`` excepted).
@@ -8,10 +8,10 @@ long as it; no dates of its own (an associated cost on a ``date`` excepted).
   also checked each month: it must exist, not be sold, and a mortgage must still be owed.
   Not paid in income-less mode (like expenses). The amount is either
   - ``amount`` (+ ``per``, ``indexing``, ``amountIn``) as an expense, indexed from the
-    parent's start (adjustments: a new amount, ADR-0062); or
+    parent's start (adjustments: a new amount); or
   - ``annualRate`` of a ``basis`` looked up from the parent: on the first month and on
     each anniversary of the parent's start, basis x rate / 12 for the next 12 months (as
-    percent withdrawals, ADR-0049); an adjustment gives a new rate from its month.
+    percent withdrawals); an adjustment gives a new rate from its month.
 - ``associatedCost`` (one-off, Order.EXPENSE): ``at`` the parent's start, its end (an
   asset's sale month, a recurring item's last month, a mortgage's property sale) or on a
   ``costDate`` while the parent exists. ``amount``, or ``rate`` x the basis in that month

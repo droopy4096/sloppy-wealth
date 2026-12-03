@@ -144,7 +144,7 @@ class Prepayments(unittest.TestCase):
         self.assertEqual(rows[11], base[11])
         self.assertEqual(base[12]["debts"] - rows[12]["debts"], Decimal("50000.00"))
         self.assertEqual(base[12]["cash"] - rows[12]["cash"], Decimal("50000.00"))
-        # Payment unchanged afterwards (ADR-0029), so the loan is paid off earlier.
+        # Payment unchanged afterwards, so the loan is paid off earlier.
         self.assertEqual(rows[14]["cash"] - rows[13]["cash"], 3500 - self.PAYMENT)
         payoff = next(r["month"] for r in rows if r["debts"] == 0)
         self.assertLess(payoff, "2050-01")
@@ -592,8 +592,8 @@ class BaseDate(unittest.TestCase):
 
 
 class Alignment(unittest.TestCase):
-    """ADR-0045 rate ranges, ADR-0021 quarterly amounts, ADR-0029 first payment date,
-    ADR-0047 penalties."""
+    """ADR-0045 rate ranges,  quarterly amounts,  first payment date,
+     penalties."""
 
     def test_quarterly_amount_spread_over_three_months(self):
         s = with_items({"type": "expense", "id": "q", "name": "Bonus tax", "startDate": "2027-01-01",
@@ -738,7 +738,7 @@ class RetirementDate(unittest.TestCase):
 
 
 class EndChoices(unittest.TestCase):
-    """ADR-0059 amendment: an end is a date, never, or retirement, for every item with one."""
+    """an end is a date, never, or retirement, for every item with one."""
 
     def scenario(self, *items):
         s = with_items(*items)
@@ -827,7 +827,7 @@ class AmountInBaseDollars(unittest.TestCase):
 
 
 class SaleAtRetirement(unittest.TestCase):
-    """ADR-0059 amendment: a sale may happen in the retirement month."""
+    """a sale may happen in the retirement month."""
 
     def scenario(self, retire="2035-01-01", **sale):
         s = with_items({"type": "sale", "id": "sell", "name": "Downsize", "property": "house",
@@ -879,7 +879,7 @@ class SaleAtRetirement(unittest.TestCase):
 
 
 class LumpSumAtRetirement(unittest.TestCase):
-    """ADR-0059 amendment: a lump sum at retirement, and a full payoff."""
+    """a lump sum at retirement, and a full payoff."""
 
     def scenario(self, retire="2035-01-01", **lump):
         s = with_items({"type": "lumpSum", "id": "l", "name": "Pay off", "mortgage": "mtg",
@@ -929,7 +929,7 @@ class LumpSumAtRetirement(unittest.TestCase):
 
 
 class OneOffTransfer(unittest.TestCase):
-    """ADR-0025 one-off transfer from cash into an account; at retirement (ADR-0059)."""
+    """ one-off transfer from cash into an account; at retirement."""
 
     def scenario(self, kind="rrsp", retire="2030-01-01", **t):
         s = plain()
@@ -982,7 +982,7 @@ class OneOffTransfer(unittest.TestCase):
 
 
 class DeductionCarryForward(unittest.TestCase):
-    """C-P2 revisited (ADR-0048): unused deductions carry forward; tax never negative."""
+    """C-P2 revisited: unused deductions carry forward; tax never negative."""
 
     def test_large_rrsp_transfer_shelters_later_months(self):
         s = plain()                                       # salary 6000 taxable at 30%
@@ -1016,7 +1016,7 @@ class DeductionCarryForward(unittest.TestCase):
 
 
 class RetirementEvent(unittest.TestCase):
-    """ADR-0059: one event triggers everything tied to retirement, and the tax rate."""
+    """one event triggers everything tied to retirement, and the tax rate."""
 
     def scenario(self, **over):
         s = plain(effectiveTaxRate="0.30", annualInflation="0", **over)
@@ -1227,7 +1227,7 @@ class PhaseZeroWithdrawals(unittest.TestCase):
 
 class PhaseZeroWithdrawalIndexing(unittest.TestCase):
     """C-M16: indexing is rejected on percent withdrawals (and on "even" in older files);
-    a fixed amount or an annuity can be indexed (ADR-0039 amendment 2026-11-11)."""
+    a fixed amount or an annuity can be indexed."""
 
     def test_rejected_on_percent_and_even(self):
         for method, extra in (("percent", {"annualRate": "0.04"}), ("even", {})):
@@ -1246,7 +1246,7 @@ class PhaseZeroWithdrawalIndexing(unittest.TestCase):
 
 
 class AnnuityWithdrawal(unittest.TestCase):
-    """ADR-0039 amendment 2026-11-11: method annuity spends the account down by the end of
+    """method annuity spends the account down by the end of
     the draw; with indexing the payment keeps its purchasing power."""
 
     def draws(self, indexing="none", **acct):
@@ -1357,7 +1357,7 @@ class PhaseZeroFirstPayment(unittest.TestCase):
 
 
 class PhaseZeroAccountOpening(unittest.TestCase):
-    """C-M4 (ADR-0057): an account opened inside the horizon states its balance's source."""
+    """C-M4: an account opened inside the horizon states its balance's source."""
 
     def scenario(self, source):
         return plain(items=[account("tfsa", balance="50000", ret="0",
@@ -1567,7 +1567,7 @@ class SaleItem(unittest.TestCase):
         page = client.get("/").data
         self.assertIn(b"Sale (property or vehicle)", page)
         self.assertNotIn(b"salePenalty (optional, $ on that date) (%)", page)
-        self.assertNotIn(b'name="sellingCostRate"', page)     # an associated cost (ADR-0067)
+        self.assertNotIn(b'name="sellingCostRate"', page)     # an associated cost
         client.post("/items/add", data={"type": "sale", "name": "Sell", "property": "house",
                                          "saleDate": "2040-01-01", "salePenalty": ""})
         client.post("/items/add", data={"type": "associatedCost", "name": "Agent",
@@ -1711,7 +1711,7 @@ class VehicleMaintenance(unittest.TestCase):
              "price": "30000", "annualDepreciation": "0.15", "annualMaintenance": "2400"}
         v.update(fields)
         r = engine.run_detailed(with_items(v))
-        # An associated expense of the vehicle (ADR-0067; converted on load).
+        # An associated expense of the vehicle (converted on load).
         return {x["month"]: x["amount"] for x in r["ledger"] if x["source"] == "car-maintenance"}
 
     def test_flat_without_increase(self):
@@ -1736,7 +1736,7 @@ class VehicleMaintenance(unittest.TestCase):
         client.post("/items/add", data={"type": "vehicle", "name": "Car", "purchaseDate": "2027-03-01",
                                          "price": "30000", "annualDepreciation": "15"})
         car = client.scenario["items"][-1]["id"]
-        # Maintenance: an associated expense with its own form (ADR-0067).
+        # Maintenance: an associated expense with its own form.
         client.post("/items/add", data={"type": "associatedExpense", "name": "Upkeep",
                                          "parent": car, "amount": "2400", "per": "year",
                                          "indexing": "custom", "indexRate": "8",
@@ -1779,7 +1779,7 @@ class RenewalAttribution(unittest.TestCase):
         self.assertEqual(cause[("2029-12", "LOAN_PAYMENT")], "mtg")
         self.assertEqual(cause[("2030-01", "LOAN_INTEREST")], "renew")
         self.assertEqual(cause[("2035-06", "LOAN_PAYMENT")], "renew")
-        # From/To still name the mortgage: it is the same debt (ADR-0043).
+        # From/To still name the mortgage: it is the same debt.
         self.assertTrue(all(x["to"] == "mtg" for x in ledger if x["kind"] == "LOAN_PAYMENT"))
 
 
@@ -1845,7 +1845,7 @@ class VehicleSale(unittest.TestCase):
         car_value = rows[k - 1]["assets"] - engine.run(house())[k - 1]["assets"]
         sale = next(x for x in r["ledger"] if x["kind"] == "SALE")
         self.assertEqual(sale["amount"], car_value)
-        cost = next(x for x in r["ledger"] if x["kind"] == "COST")       # ADR-0067
+        cost = next(x for x in r["ledger"] if x["kind"] == "COST")
         self.assertEqual(cost["amount"], money(car_value * Decimal("0.10")))
         maint = [x["month"] for x in r["ledger"] if x["source"].endswith("-maintenance")]
         self.assertEqual(maint[-1], "2031-12")                 # maintenance stops at the sale
@@ -1926,7 +1926,7 @@ class ItemsTableOrder(unittest.TestCase):
         expenses = next(c for c in cards(client.scenario)["sections"][-1]["categories"]
                         if c["key"] == "expenses")
         order = [starts[c["id"]] or "9999-99" for c in expenses["cards"]]
-        self.assertEqual(order, sorted(order))                  # cards by start (ADR-0070)
+        self.assertEqual(order, sorted(order))                  # cards by start
         self.assertEqual(order[-1], "2045-01")                  # starts at retirement
         # The mortgage tied to the Maple Street house shows its own start, 2021-06.
         self.assertIn("2021-06", starts.values())
@@ -1983,7 +1983,7 @@ class DeleteCascade(unittest.TestCase):
 
 
 class CashBalanceInTheApp(unittest.TestCase):
-    """ADR-0063: the cash balance form."""
+    """the cash balance form."""
 
     def test_add_cash_balance(self):
         client = Browser()
@@ -2001,7 +2001,7 @@ class CashBalanceInTheApp(unittest.TestCase):
 
 
 class AdjustmentInTheApp(unittest.TestCase):
-    """ADR-0062: the adjustment form; ADR-0033 amendment: vehicles in market adjustments."""
+    """the adjustment form;: vehicles in market adjustments."""
 
     def test_add_adjustment_to_an_expense(self):
         client = Browser()
@@ -2013,7 +2013,7 @@ class AdjustmentInTheApp(unittest.TestCase):
                         "price": "30000", "annualDepreciation": "0.1", "annualMaintenance": "0"}]
         client.scenario = s
         page = client.get("/").data.decode()
-        # Added on the expense's card (ADR-0070), or with the flow chosen in the form.
+        # Added on the expense's card, or with the flow chosen in the form.
         self.assertRegex(page, r'data-kind="adjustment" data-fixed="\{&#34;flow&#34;: &#34;ptax&#34;\}"')
         self.assertIn('<option value="ptax">Property tax (expense)</option>', page)
         client.post("/items/add", data={"type": "adjustment", "name": "New assessment",
@@ -2030,7 +2030,7 @@ class AdjustmentInTheApp(unittest.TestCase):
         self.assertEqual(client.scenario["items"][-1]["type"], "marketAdjustment")
         client.post("/items/ptax/delete")
         self.assertFalse(any(i.get("flow") == "ptax" for i in client.scenario["items"]))
-        # A percent withdrawal takes a new rate (ADR-0062 amendment).
+        # A percent withdrawal takes a new rate.
         client.scenario["items"] += [
             {"type": "account", "id": "acc", "name": "TFSA", "accountType": "tfsa",
              "openingBalance": "120000", "annualReturn": "0"},
@@ -2091,7 +2091,7 @@ class AttachedExpenseInTheApp(unittest.TestCase):
 
 
 class TimelineModel(unittest.TestCase):
-    """The timeline model (ADR-0066), which the Timeline tab (ADR-0075) is built on:
+    """The timeline model, which the Timeline tab is built on:
     lanes branch off their host, triggers as links and arrows."""
 
     def scenario(self):
@@ -2178,7 +2178,7 @@ class TimelineModel(unittest.TestCase):
         self.assertEqual(dots["sign"], (job["startDate"][:7], lanes["job"]["row"]))
 
     def test_page(self):
-        # The Timeline tab is the builder on the timeline (ADR-0075); the old read-only
+        # The Timeline tab is the builder on the timeline; the old read-only
         # drawings (graph, time axis) are gone.
         client = Browser()
         client.get("/")
@@ -2229,7 +2229,7 @@ class PersonsInTheApp(unittest.TestCase):
 
 
 class ContributionRoomInTheApp(unittest.TestCase):
-    """ADR-0060: the contributionRoom form and the room column on the run page."""
+    """the contributionRoom form and the room column on the run page."""
 
     def test_add_room_item_and_see_the_room_column(self):
         client = Browser()
@@ -2258,7 +2258,7 @@ class ContributionRoomInTheApp(unittest.TestCase):
 
 
 class ItemSwitchInTheApp(unittest.TestCase):
-    """ADR-0064: the on/off switch in the builder."""
+    """the on/off switch in the builder."""
 
     def setup(self, *items):
         client = Browser()

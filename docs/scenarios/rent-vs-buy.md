@@ -1,5 +1,7 @@
 # Scenario set: rent vs buy
 
+> Historical record. ADR numbers cited here that are not in `docs/adr/` were pruned on 2026-12-03 (only ADRs describing current architecture were kept); see git history for their text.
+
 Two competing scenarios with the **same horizon and the same income and living expenses**.
 They differ only in housing. Buy-side objects are tagged `housing:buy`, rent-side objects
 `housing:rent` (ADR-0023). ⚠ marks gaps.

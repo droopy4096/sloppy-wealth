@@ -9,7 +9,7 @@ holding slot):
 | mortgage | LoanServiceEmitter (recurring from ``at + 1``) | SERVICE_DEBT | sub_order(1) | AccrueInterest, or InterestAdjustment? + LoanInterest + ScheduledPayment |
 | renewal | RenewalEmitter (modifier, once) | SERVICE_DEBT | sub_order(0, index) | Renew, RenewalPenalty? |
 
-A renewal with ``keepPayment`` (ADR-0043 amendment, C-M7) keeps the scheduled payment and
+A renewal with ``keepPayment`` keeps the scheduled payment and
 derives the remaining amortization (``arith.keep_payment_months``); when the payment cannot
 repay the balance within the remaining amortization it falls back to recomputing the
 payment, and the Renew event's log ``detail`` says so (the PoC has no warnings output).
@@ -146,7 +146,7 @@ class RenewalPenalty(Penalty):
 
 
 class ClosurePenalty(_LoanEvent, FlowEvent):
-    """The early-closure penalty by the formula of the loan's term (ADR-0073), before
+    """The early-closure penalty by the formula of the loan's term, before
     the payoff (it depends on the balance); nothing after the term or without one."""
 
     def apply(self, household):
@@ -331,7 +331,7 @@ def compile_mortgage(item, ctx):
     r, payment, n = mortgage_terms(item)
     at = mortgage_start(item, env.assets)
     first_pay = item.get("firstPaymentDate")
-    # Terms with an early-closure penalty (ADR-0073): its own, and each renewal's.
+    # Terms with an early-closure penalty: its own, and each renewal's.
     closure = {ctx.id: ClosureTerm.of(at, item)}
     for renewal in env.items:
         if renewal.get("type") == "renewal" and renewal.get("mortgage") == ctx.id \
@@ -376,6 +376,6 @@ def compile_lump_sum(item, ctx):
         item["mortgage"], at,
         None if item.get("payOff") else money(Decimal(str(item["amount"]))),
         (item.get("paidFrom") or "cash") == "cash",
-        # A payoff without a manual penalty uses its term's formula (ADR-0073).
+        # A payoff without a manual penalty uses its term's formula.
         None if item.get("payOff") and item.get("penalty") in (None, "")
         else Decimal(str(item.get("penalty") or "0")))]

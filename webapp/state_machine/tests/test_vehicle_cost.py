@@ -1,4 +1,4 @@
-"""Vehicle cost of ownership per month (ADR-0074).
+"""Vehicle cost of ownership per month.
 
     cd webapp && .venv/bin/python -m unittest state_machine.tests.test_vehicle_cost
 """
@@ -71,7 +71,7 @@ class Figures(unittest.TestCase):
 
 
 class Financed(unittest.TestCase):
-    """ADR-0074 amendment: a loan may finance a vehicle; its interest is a cost of
+    """a loan may finance a vehicle; its interest is a cost of
     ownership (the principal is already the purchase price)."""
     LOAN = {"type": "mortgage", "id": "carloan", "name": "Car loan", "property": "car",
             "principal": "32000", "annualRate": "0.069", "amortizationYears": "5"}

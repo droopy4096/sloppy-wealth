@@ -117,7 +117,7 @@ class CompileContext:
         self._targets = items_by_id(scenario)     # accounts and pensions, for owners
         # Reference prepare(): last property item per id; sales keyed by asset id.
         self.properties = {i.get("id"): i for i in items if i["type"] == "property"}
-        # What a loan may be tied to: a property, or a vehicle it finances (ADR-0074 am.).
+        # What a loan may be tied to: a property, or a vehicle it finances.
         self.assets = dict(self.properties, **{i.get("id"): i for i in items
                                                if i["type"] == "vehicle"})
         self.sales = property_sales(items)

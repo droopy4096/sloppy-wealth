@@ -38,7 +38,7 @@ class RealAsset(Aggregate):
         self.value = value              # money(marketValue) or None
         self.rate = rate                # monthly appreciation (negative: depreciation)
         self.sold = False
-        self.sale_price = None          # set by its Sale (associated costs, ADR-0067)
+        self.sale_price = None          # set by its Sale (associated costs)
         self.fixed_at = None            # month of a newValue market adjustment
 
     @property

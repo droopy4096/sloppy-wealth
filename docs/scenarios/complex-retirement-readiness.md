@@ -1,5 +1,7 @@
 # Scenario: retirement readiness after selling one property
 
+> Historical record. ADR numbers cited here that are not in `docs/adr/` were pruned on 2026-12-03 (only ADRs describing current architecture were kept); see git history for their text.
+
 ## Question
 "How many years from today until I can sell one property and retire on $3,500/month?"
 Deliberately simple: only the important points are modelled (ADR-0040).

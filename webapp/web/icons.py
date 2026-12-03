@@ -1,4 +1,4 @@
-"""Item-type icons for the Timeline tab (ADR-0075 decision 4): which icon file each item
+"""Item-type icons for the Timeline tab: which icon file each item
 type uses (``static/icons/``, Material Design Icons, see its README) and its colour, by
 what the item does: money in green, money out red, accounts and limits blue, assets
 brown, events amber, people and settings grey. The page draws them once as an SVG sprite

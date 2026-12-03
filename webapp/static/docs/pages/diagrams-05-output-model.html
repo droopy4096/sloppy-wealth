@@ -1,4 +1,4 @@
-<h1>Projection result, output model (DRAFT v0.1; planning design, the PoC implements part of it, see note)</h1><p><code>diagrams/05-output-model.mmd</code></p><figure class="diagram"><a href="/static/docs/diagrams/46d9dcfd7ed11611.svg" target="_blank"><img src="/static/docs/diagrams/46d9dcfd7ed11611.svg" alt="diagrams/05-output-model.mmd"></a></figure><details><summary>Mermaid source</summary><pre><code>---
+<h1>Projection result, output model (DRAFT v0.1; planning design, the PoC implements part of it, see note)</h1><p><code>diagrams/05-output-model.mmd</code></p><figure class="diagram"><a href="/static/docs/diagrams/c4c1358960ec32ea.svg" target="_blank"><img src="/static/docs/diagrams/c4c1358960ec32ea.svg" alt="diagrams/05-output-model.mmd"></a></figure><details><summary>Mermaid source</summary><pre><code>---
 title: Projection result, output model (DRAFT v0.1; planning design, the PoC implements part of it, see note)
 ---
 classDiagram
@@ -6,7 +6,7 @@ classDiagram
 
     note &quot;PoC (state_machine/api.py run_detailed) returns rows, holdings, ledger, tax, events.\nrows: month, cash, investments, assets, debts, assetsNetWorth, netWorth,\nrealNetWorth, realAssetsNetWorth, + jurisdiction limit columns.\nledger lines: month, kind, from, to, amount, source (no tags).\nNot built: SetResult, goals, tallies, shortfalls, liquidationNetWorth, appliedDefaults.&quot;
 
-    %% ---------- Root: one result per ScenarioSet run (ADR-0028) ----------
+    %% ---------- Root: one result per ScenarioSet run ----------
     class SetResult {
         +schemaVersion
         +horizon : Horizon
@@ -20,8 +20,8 @@ classDiagram
         +scenarioId
         +name
         +baseDate : Period (ADR-0013)
-        +inflation : RateGenerator (shown, ADR-0028)
-        +incomeMode : MODELLED | EXPENSES_COVERED (shown, ADR-0044)
+        +inflation : RateGenerator (shown)
+        +incomeMode : MODELLED | EXPENSES_COVERED (shown)
         +appliedDefaults : AppliedDefault[*] (ADR-0040)
     }
     ScenarioResult &quot;1&quot; *-- &quot;1..*&quot; PeriodRow : one per month
@@ -31,7 +31,7 @@ classDiagram
     ScenarioResult &quot;1&quot; *-- &quot;*&quot; GoalResult : scenario-level
     ScenarioResult &quot;1&quot; *-- &quot;*&quot; Shortfall
 
-    %% ---------- Main table (ADR-0050) ----------
+    %% ---------- Main table ----------
     class PeriodRow {
         +period : Period
         +cash : Money (operating account)
@@ -40,7 +40,7 @@ classDiagram
         +debts : Money (liabilities)
         +assetsNetWorth : Money (investments + property - debts)
         +netWorth : Money (cash + assetsNetWorth)
-        +liquidationNetWorth : Money (ADR-0031, excludes pension)
+        +liquidationNetWorth : Money (excludes pension)
         +real(metric) Money (in baseDate dollars, ADR-0013)
     }
 
@@ -70,7 +70,7 @@ classDiagram
         +to : HoldingRef [0..1] (none = outside)
         +amount : Money (rounded, ADR-0009)
         +sourceId (the item that caused it)
-        +tags : Set~String~ (ADR-0023)
+        +tags : Set~String~
     }
     Movement --&gt; MovementKind
     class MovementKind {

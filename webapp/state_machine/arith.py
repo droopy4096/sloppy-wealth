@@ -47,7 +47,7 @@ def flow_amount(item, where=""):
 
 
 def monthly_rate(annual):
-    """Monthly rate equivalent to an annual rate compounded semi-annually (ADR-0019)."""
+    """Monthly rate equivalent to an annual rate compounded semi-annually."""
     return power(ONE + Decimal(str(annual)) / 2, ONE / 6) - 1
 
 
@@ -59,7 +59,7 @@ def annuity(balance, r, n):
 
 
 def keep_payment_months(balance, r, payment, limit):
-    """Remaining amortisation when a renewal keeps the payment (ADR-0043 amendment, C-M7):
+    """Remaining amortisation when a renewal keeps the payment:
     the smallest whole n with annuity(balance, r, n) <= payment, i.e.
     n = ceil(-ln(1 - r*balance/payment) / ln(1 + r)), or ceil(balance/payment) at r = 0.
     None (the caller falls back to recomputing the payment) when the payment does not cover
@@ -94,7 +94,7 @@ def mortgage_terms(item):
 def indexed(base, rate, months_since_start, divisor=1):
     """Monthly amount after indexing (ADR-0013): steps up once a year on the anniversary
     of the item's start date. The base amount is in dollars of the item's start month.
-    An annual amount (divisor 12) is spread evenly over the months (ADR-0021)."""
+    An annual amount (divisor 12) is spread evenly over the months."""
     return money(base * (ONE + rate) ** (months_since_start // 12) / divisor)
 
 

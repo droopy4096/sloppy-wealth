@@ -1,4 +1,4 @@
-"""Renewal keepPayment (ADR-0043 amendment, C-M7) in the engine and the builder
+"""Renewal keepPayment in the engine and the builder
 form: the payment is kept and the remaining amortization derived; fallback to a
 recomputed payment when the payment cannot repay the balance in the remaining term."""
 import copy

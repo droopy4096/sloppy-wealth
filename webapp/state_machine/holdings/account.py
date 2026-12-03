@@ -42,7 +42,7 @@ class AccountSpec:
         # Opened inside the horizon: an AccountOpening in month ``at``; else it exists
         # before the first month (``at`` None, like the reference holding).
         self.at = at if at > start else None
-        # Fields only its account type takes (e.g. an RESP's grant history, ADR-0072).
+        # Fields only its account type takes (e.g. an RESP's grant history).
         kind = ctx.env.household.jurisdiction.account_types.get(self.account_type)
         self.extra = {f: item.get(f) for f in (kind.fields if kind else ())}
 
@@ -69,8 +69,7 @@ class InvestmentAccount(Aggregate):
         """Reference contribute(), account branch (L928-932): the member's share from
         cash (from outside when expenses are covered), a deduction if the jurisdiction
         says so (``on_contribute``), then the employer match from outside (neither income
-        nor a deduction). Both are capped at the jurisdiction's limits (ADR-0060,
-        ADR-0071): the member's share first,
+        nor a deduction). Both are capped at the jurisdiction's limits (ADR-0071): the member's share first,
         the match on the share actually paid; returns a note when capped."""
         rules = household.jurisdiction
         own = rules.limits.cap(household, self, amount)
@@ -112,7 +111,7 @@ class AccountOpening(LifecycleEvent):
         household.add(InvestmentAccount(spec, Decimal("0.00")))
         if spec.opening_from == "cash":
             # The balance is the account's current state, not a contribution (owner
-            # 2026-11-18, ADR-0060 amendment): moved in full, no room used, no deduction.
+            # 2026-11-18): moved in full, no room used, no deduction.
             household.move("OPENING_TRANSFER", "cash", spec.id, spec.opening_balance,
                            spec.id)
         else:

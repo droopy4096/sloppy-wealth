@@ -1,4 +1,4 @@
-"""Property break-even and rent equivalent (ADR-0073).
+"""Property break-even and rent equivalent.
 
     cd webapp && .venv/bin/python -m unittest state_machine.tests.test_break_even
 """

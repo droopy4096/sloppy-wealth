@@ -1,8 +1,7 @@
 """Vehicle (OBJECTS §2.2, §4.6, WP3): a depreciating real asset.
 
 Same lifecycle, purchase, carry-in, sale and growth as RealEstate (``APPRECIATION`` with
-negative amounts); no marketValue. Its running costs are associated expenses (ADR-0067;
-older files' ``annualMaintenance`` / ``maintenanceIncrease`` are converted to one by
+negative amounts); no marketValue. Its running costs are associated expenses (older files' ``annualMaintenance`` / ``maintenanceIncrease`` are converted to one by
 upgrade.py).
 """
 from ..compiler import item_type

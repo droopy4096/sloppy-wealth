@@ -1,5 +1,5 @@
-"""Vehicle cost of ownership per month (ADR-0074), read from a run like the property
-break-even (``break_even.py``, ADR-0073).
+"""Vehicle cost of ownership per month, read from a run like the property
+break-even (``break_even.py``).
 
 For one vehicle, every month it is owned at the month's end (from its purchase, or from
 the horizon start for a vehicle bought before it):
@@ -7,10 +7,10 @@ the horizon start for a vehicle bought before it):
 - **paid so far**: the purchase price (or its value at the horizon start), plus every
   associated expense and cost of the vehicle (fuel, insurance, maintenance, repairs),
   penalties of its sale / market adjustment items, and the interest (and penalties) of
-  the loans that finance it (a mortgage whose ``property`` is the vehicle, ADR-0074
+  the loans that finance it (a mortgage whose ``property`` is the vehicle, 
   amendment; the principal is already the purchase price);
 - **value**: its market value at the month's end less its selling costs (associated
-  costs at its end, ADR-0067);
+  costs at its end);
 - **cost per month** = (paid so far − value) / months owned.
 
 Amounts are nominal (the ledger's). The run is not changed.

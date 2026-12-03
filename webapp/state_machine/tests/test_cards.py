@@ -1,4 +1,4 @@
-"""Builder cards and their estimates (ADR-0070), without the web layer.
+"""Builder cards and their estimates, without the web layer.
 
     cd webapp && .venv/bin/python -m unittest state_machine.tests.test_cards
 """
@@ -82,7 +82,7 @@ class Estimates(unittest.TestCase):
 
     def test_indexed_to_the_base_month_and_after_tax(self):
         # 120000 a year from 2027-01, +2% on each anniversary: three steps by 2030-01;
-        # taxable, so 30% off (ADR-0070 amendment).
+        # taxable, so 30% off.
         gross = (10000 * Decimal("1.02") ** 3).quantize(Decimal("0.01"))
         estimate = self.estimate("job", A, B, JOB)
         self.assertEqual(estimate["monthly"], (gross * Decimal("0.7")).quantize(Decimal("0.01")))

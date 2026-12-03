@@ -1,4 +1,4 @@
-"""The timeline builder's model (ADR-0075), as the API serves it.
+"""The timeline builder's model, as the API serves it.
 
     cd webapp && .venv/bin/python -m unittest test_timeline_builder
 """
@@ -344,7 +344,7 @@ entries = lambda out: [r["id"] for r in out["rows"] if r["kind"] == "entry"]
 
 
 class Layout(unittest.TestCase):
-    """The Timeline tab's layout on the server (ADR-0075 decision 11)."""
+    """The Timeline tab's layout on the server."""
 
     def test_collapsed_cards_hide_their_children_heads_are_open(self):
         self.assertEqual(entries(layout(small_model())), ["house", "pay", "car", "ret"])
@@ -472,7 +472,7 @@ class Layout(unittest.TestCase):
 
 
 class Visuals(unittest.TestCase):
-    """ADR-0076: the card and flat builders look like the Timeline tab."""
+    """the card and flat builders look like the Timeline tab."""
 
     def pages(self):
         client = app.app.test_client()
@@ -511,7 +511,7 @@ class Visuals(unittest.TestCase):
 
 
 class Tabs(unittest.TestCase):
-    """ADR-0077: the menu as tabs, and the builder's three modes inside its pages."""
+    """the menu as tabs, and the builder's three modes inside its pages."""
 
     def page(self, url):
         data = {"scenario": json.dumps(scenario(SALARY))}
@@ -534,7 +534,7 @@ class Tabs(unittest.TestCase):
 
 
 class Charts(unittest.TestCase):
-    """ADR-0078: charts drawn on the server for the Run and break-even pages."""
+    """charts drawn on the server for the Run and break-even pages."""
 
     months = [f"2027-{m:02d}" for m in range(1, 13)] + ["2028-01", "2028-02"]
 

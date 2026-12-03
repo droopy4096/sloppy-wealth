@@ -1,7 +1,9 @@
 # Working on this repository (for developers and AI agents)
 
-Read [README.md](README.md) first (purpose, repo map, contributing), then the developer
-guide [docs/dev/README.md](docs/dev/README.md) (how the system works, tutorials, reference). This file is the rule
+Read [README.md](README.md) first (purpose, repo map, contributing), then
+**[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: the condensed, self-sufficient guide to how
+the system is built and how to extend it. Follow it when implementing. The developer guide
+[docs/dev/README.md](docs/dev/README.md) has tutorials and reference. This file is the rule
 book: how the owner works, how decisions are recorded, and the engineering conventions
 that keep the PoC trustworthy.
 
@@ -27,7 +29,7 @@ that keep the PoC trustworthy.
 ## Where decisions are recorded
 | Kind of decision | Where |
 |---|---|
-| Architecture / domain / accounting rules | `docs/adr/NNNN-*.md` (Status, Context, Decision, Alternatives, Consequences). Change a decision with a dated **Amendment** section in the same ADR; new topic = new ADR. Update `diagrams/02-scenario-domain-model.mmd` (bump its DRAFT version) and `docs/glossary.md` when the model changes. |
+| Architecture / domain / accounting rules | `docs/ARCHITECTURE.md` is the current state: update it in the same change as any architectural decision. `docs/adr/NNNN-*.md` (a few, pruned 2026-12-03; Status, Context, Decision, Alternatives, Consequences) hold the *reasons*: read one only when you must understand why, or to challenge a decision. Record only genuine architecture decisions as ADRs (not UI or single-feature details); change one with a dated **Amendment** section; new topic = new ADR. Update `diagrams/02-scenario-domain-model.mmd` (bump its DRAFT version) and `docs/glossary.md` when the model changes. |
 | Open / deferred questions | `docs/open-questions.md` (Q-NN, status) |
 | Answers to the adversarial review | `CRITIQUE_RESPONSES.md` (finding ID, choice, decision, owner's rationale, where recorded) |
 | PoC iteration-2 engineering decisions | `webapp/state_machine/DECISIONS.md` (D1–D5, D-E1–D-E4) |

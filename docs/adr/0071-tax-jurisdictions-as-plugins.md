@@ -1,13 +1,12 @@
 # ADR-0071: Tax jurisdictions as plug-in packages; the US next to Canada
 
-- **Status:** Proposed (design agreed 2026-11-18, Q-47; not implemented)
+- **Status:** Accepted (implemented: `state_machine/jurisdictions/ca`, `us`)
 - **Date:** 2026-11-18
-- **Relates to:** ADR-0004 (tax rules behind a jurisdiction seam, Canada first), ADR-0011
-  (investment accounts), ADR-0048 (RRSP deduction), ADR-0060 (contribution room),
+- **Relates to:** ADR-0011 (holdings),
   ADR-0061 (persons, spousal RRSP)
 
 ## Context
-ADR-0004 put tax rules behind a jurisdiction seam, but the PoC has no jurisdiction
+Tax rules sit behind a jurisdiction seam, but the PoC has no jurisdiction
 interface: Canadian rules are spread through the core. Account types `rrsp`, `tfsa`,
 `nonRegistered` are named in `validation.py`, `schema.py` and `cards.py`; their tax
 treatment is `if account_type == "rrsp"` in `rules/investment.py`; contribution room
@@ -40,10 +39,10 @@ come later and are out of scope.
      non-registered and brokerage: returns taxed.
    - The `Jurisdiction` base class has three hooks, `on_contribute`, `on_return` and
      `on_withdraw`, whose defaults do what the flags say; a jurisdiction overrides one for
-     anything special (Canada: an RRSP withdrawal at the account's own rate, ADR-0048;
+     anything special (Canada: an RRSP withdrawal at the account's own rate;
      US: the early-withdrawal penalty).
    - Contribution limits are one interface, `ContributionLimits` (`cap`, `note_earned`,
-     `note_withdrawal`, `remaining`), which ADR-0060's room rule already has: Canada plugs
+     `note_withdrawal`, `remaining`), which the room rule already has: Canada plugs
      in today's room rule, the US plugs in yearly limits. The result columns of limits
      (`rrspRoom`, `tfsaRoom`) come from the jurisdiction.
    - The core picks the scenario's jurisdiction once per run; events call its hooks and
@@ -54,14 +53,13 @@ come later and are out of scope.
    - Accounts: traditional and Roth 401(k), traditional and Roth IRA, HSA, brokerage.
    - Yearly contribution limits: the 401(k) employee limit shared by traditional and Roth,
      the IRA limit shared the same way, the HSA limit, and catch-up contributions from age
-     50. Employer match as today
-     (ADR-0051), outside the employee limit.
+     50. Employer match as today, outside the employee limit.
    - Age (owner 2026-11-18): an optional `birthDate` (YYYY-MM-DD) on the person item, in
      the core, since later rules need it too (RMDs at 73, the 59½ penalty, CPP/OAS ages,
      retirement by age). US catch-up applies from January of the year the person turns
      50; without a birth date there is no catch-up.
-   - Social Security is a pension item (ADR-0052). Federal tax, state tax and FICA are
-     folded into the flat effective rate (ADR-0004).
+   - Social Security is a pension item. Federal tax, state tax and FICA are
+     folded into the flat effective rate.
    - Deferred: required minimum distributions, the 10% early-withdrawal penalty, HSA
      medical rules, 529 plans, Roth conversions.
 5. **UI (Q-47 e, owner 2026-11-18): a New page, and the jurisdiction in the settings.**
@@ -115,9 +113,9 @@ come later and are out of scope.
   (decision 4 said "from age 50"; the HSA case is 55 in US law).
 - US limits: each calendar year starts at the limit (indexed, rounded down to $500, HSA
   $50); nothing carries over. The employer match is outside the employee limit
-  (`ContributionLimits.cap(..., match=True)`); Canada still caps it at room (ADR-0060).
+  (`ContributionLimits.cap(..., match=True)`); Canada still caps it at room.
   The match is a share of what was actually contributed.
-- A tax-deferred account's own `withdrawalTaxRate` (ADR-0035) is in the default
+- A tax-deferred account's own `withdrawalTaxRate` is in the default
   `on_withdraw`, so a traditional 401(k) or IRA can have one too; Canada needs no
   override.
 - A jurisdiction's own required fields that are choices (US `limitType`) are listed in

@@ -19,7 +19,7 @@ class Transfer(FlowEvent):
 
     def apply(self, household):
         acct = household[self.account]
-        amount = household.jurisdiction.limits.cap(household, acct, self.amount)  # ADR-0060
+        amount = household.jurisdiction.limits.cap(household, acct, self.amount)
         self.note = capped_note(self.amount, amount)
         household.move("TRANSFER", "cash", acct.id, amount, self.source)
         household.jurisdiction.on_contribute(household, acct, money(amount), self.source)

@@ -3,8 +3,7 @@
 - **Status:** Proposed (experiment on branch `poc/sm-triggers`; the owner test-drives it
   before deciding)
 - **Date:** 2026-11-12
-- **Relates to:** ADR-0059 (retirement event, at-retirement fields), ADR-0061 (one
-  retirement per person, `retirementOf`), ADR-0062 (adjustment), ADR-0064 (enabled)
+- **Relates to:** ADR-0061 (one retirement per person, `retirementOf`)
 
 ## Context
 Items tied to retirement carry their own fields: `startsAtRetirement`,
@@ -35,7 +34,7 @@ its target.
 - **Older files:** `startsAtRetirement`, `endsAtRetirement` and `atRetirement` are
   converted on load to triggers on the retirement event of the item's person; the engine,
   validation and builder no longer know the fields.
-- **On/off (ADR-0064):** a trigger refers to its event and target, so it is off when
+- **On/off:** a trigger refers to its event and target, so it is off when
   either is off. A target whose trigger is off keeps its own dates.
 
 ### Mechanics kept as before (defaults)
@@ -49,8 +48,7 @@ its target.
 - The "starts / ends / sells / paid on / transfers at retirement" choices and
   `retirementOf` are gone from the forms; an end is just `endDate` (blank = never).
 - Triggers are listed under their target (also under a modifier, e.g. a sale), marked ⚡.
-- An item added without its date (because a trigger will set it) is kept switched off
-  (ADR-0064) with a message; adding a start trigger for it switches it on.
+- An item added without its date (because a trigger will set it) is kept switched off with a message; adding a start trigger for it switches it on.
 - A salary no longer pre-fills "ends at retirement": add an end trigger.
 - The Items table's Details name the trigger that sets a date ("startDate=⚡ With
   House"; with its own endDate too: "2040-01-01 or ⚡ … if earlier"), say what a blank

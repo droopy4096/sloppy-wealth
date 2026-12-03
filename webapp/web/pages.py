@@ -178,7 +178,7 @@ def builder_page(scenario, messages=(), view=None, refused=False):
 
 
 def _visuals(scenario):
-    """The card and flat builders' icons and colours (ADR-0076): each item has the colour
+    """The card and flat builders' icons and colours: each item has the colour
     of its timeline on the Timeline tab (grey if that model cannot be made)."""
     answer = client.call("/view/timeline-builder", {"scenario": scenario}, convert=False)
     colour = timeline_view.colours(answer) if answer.get("ok") else {}
@@ -188,7 +188,7 @@ def _visuals(scenario):
 
 
 def _timeline_model(scenario):
-    """(template context, error): the Timeline tab's model (ADR-0075) laid out as rows for
+    """(template context, error): the Timeline tab's model laid out as rows for
     the view state the browser sent (``view``: expanded cards, switched-off lines shown),
     with the helpers the templates use."""
     answer = client.call("/view/timeline-builder", {"scenario": scenario}, convert=False)
@@ -284,8 +284,8 @@ def builder():
 
 @web.route("/timeline", methods=["GET", "POST"])
 def timeline_page():
-    """The Timeline tab: the builder on the timeline (ADR-0075; it replaced the read-only
-    timeline drawings of ADR-0066)."""
+    """The Timeline tab: the builder on the timeline (it replaced the read-only
+    timeline drawings of)."""
     if request.method == "GET":
         return shell()
     scenario, messages = posted_scenario()
@@ -294,7 +294,7 @@ def timeline_page():
 
 @web.route("/flat", methods=["GET", "POST"])
 def flat():
-    """The flat builder: every item in one list (ADR-0070 amendment)."""
+    """The flat builder: every item in one list."""
     if request.method == "GET":
         return shell()
     scenario, messages = posted_scenario()
@@ -332,7 +332,7 @@ def add_item():
 def form_item(kind, form, scenario=None):
     """A form's text as an item's JSON values: percentages to fractions, yes / no to
     booleans, "covers" to payOff; blank defaults left out (earnedIncome: as taxable,
-    ADR-0060; on: the event's date, ADR-0065; persons: the first, ADR-0061)."""
+   ; on: the event's date, ADR-0065; persons: the first, ADR-0061)."""
     s = schema(scenario)
     item = {"type": kind, "name": form.get("name", "").strip() or kind.capitalize()}
     for field in s["fields"][kind]:
@@ -358,7 +358,7 @@ def form_item(kind, form, scenario=None):
 
 
 def form_values(item, scenario=None):
-    """An item's values as its form shows them (ADR-0070 amendment, editing): rates as
+    """An item's values as its form shows them: rates as
     percentages, yes / no for flags, "covers" from payOff; for web.js to fill the form."""
     s = schema(scenario)
     kind = item.get("type")
@@ -528,7 +528,7 @@ def run():
 
 @web.route("/run/charts", methods=["POST"])
 def run_charts_fragment():
-    """The Run page's charts, drawn when its Charts section is opened (ADR-0078)."""
+    """The Run page's charts, drawn when its Charts section is opened."""
     scenario, _ = posted_scenario()
     answer, error = _run(scenario)
     rows = [] if error else answer["result"]["rows"]
@@ -554,7 +554,7 @@ def run_holdings():
 
 @web.route("/run/break-even", methods=["GET", "POST"])
 def run_break_even():
-    """A property's break-even and rent equivalent per month (ADR-0073)."""
+    """A property's break-even and rent equivalent per month."""
     if request.method == "GET":
         return shell()
     scenario, messages = posted_scenario()
@@ -570,7 +570,7 @@ def run_break_even():
 
 @web.route("/run/break-even/charts", methods=["POST"])
 def break_even_charts_fragment():
-    """A property's charts, drawn when the Charts section is opened (ADR-0078)."""
+    """A property's charts, drawn when the Charts section is opened."""
     scenario, _ = posted_scenario()
     answer = client.call("/view/break-even", {"scenario": scenario,
                                               "property": request.args.get("property")})
@@ -582,7 +582,7 @@ def break_even_charts_fragment():
 
 @web.route("/run/vehicle-cost", methods=["GET", "POST"])
 def run_vehicle_cost():
-    """A vehicle's cost of ownership per month (ADR-0074)."""
+    """A vehicle's cost of ownership per month."""
     if request.method == "GET":
         return shell()
     scenario, messages = posted_scenario()

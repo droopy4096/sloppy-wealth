@@ -1,4 +1,4 @@
-"""Associated income and associated one-off income (ADR-0068).
+"""Associated income and associated one-off income.
 
     cd webapp && .venv/bin/python -m unittest state_machine.tests.test_associated_income
 """

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-05
-- **Amends:** ADR-0016 (reference birth date becomes optional)
+- **Note:** the reference birth date is optional
 
 ## Context
 Not every scenario has to reflect everything. Many questions only need the important
@@ -19,7 +19,7 @@ has grown rich, but it must not demand all that detail.
   explicitly, income lands there, and paymentFrom, paidFrom, proceedsTo and taxPaidFrom
   default to it.
 - The **reference birth date is optional**. The horizon can be given in dates or as years
-  from today; ages are only an authoring convenience (ADR-0016).
+  from today; ages are only an authoring convenience.
 - Crude modelling is a first-class use: e.g. a single "monthly expenses" cash flow, or
   only "free income" (income minus expenses) instead of both.
 
@@ -36,7 +36,7 @@ has grown rich, but it must not demand all that detail.
   silently stays flat would distort net worth and every comparison built on it.
 
 ## Amendment (2026-11-09): selling cost rate is essential for real estate (C-P11)
-- Every `RealEstate` **must** declare `sellingCostRate` (ADR-0031). 0 is allowed, but only
+- Every `RealEstate` **must** declare `sellingCostRate`. 0 is allowed, but only
   when stated explicitly. A silent 0 makes sales and liquidation net worth free and
   favours buying.
 - **Carrying costs** (property tax, insurance, maintenance, condo fees) are **not part of
@@ -63,6 +63,6 @@ has grown rich, but it must not demand all that detail.
   follows the income when its dates change. A blank startDate means the income's start.
 - Typical use: costs that exist only with a job (group insurance premiums, union or
   professional dues, commuting). Treated as an ordinary expense: not tax-deductible.
-- Not the same as `netOf` (ADR-0042, deferred), which grosses up an income stated net.
+- Not the same as `netOf` (deferred), which grosses up an income stated net.
 - On `poc/sm-triggers` (experiment), `attachedTo` is replaced by triggers (ADR-0065
   amendment 2026-11-13); older files are converted on load.

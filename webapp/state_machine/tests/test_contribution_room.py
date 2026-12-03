@@ -1,4 +1,4 @@
-"""Contribution room limits (ADR-0060).
+"""Contribution room limits.
 
     cd webapp && .venv/bin/python -m unittest state_machine.tests.test_contribution_room
 """
@@ -95,7 +95,7 @@ class Capping(unittest.TestCase):
 
     def test_opening_from_cash_is_current_state_not_capped(self):
         """An opening balance (from cash or outside) is the account's current state, not
-        a contribution: moved in full, no room used (owner 2026-11-18, ADR-0060 am.)."""
+        a contribution: moved in full, no room used (owner 2026-11-18)."""
         acct = {"type": "account", "id": "n", "name": "New TFSA", "accountType": "tfsa",
                 "openingBalance": "20000", "openedDate": "2027-05-01", "openingFrom": "cash",
                 "annualReturn": "0"}

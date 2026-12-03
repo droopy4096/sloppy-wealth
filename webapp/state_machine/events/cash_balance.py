@@ -1,4 +1,4 @@
-"""Cash balance reconciliation (``type: "cashBalance"``) — ADR-0063.
+"""Cash balance reconciliation (``type: "cashBalance"``) —.
 
 ``CashBalanceEmitter`` (order CASH_BALANCE: after the tax step, before the results row;
 at its own item index) fires once, in the month of ``balanceDate``, and emits a

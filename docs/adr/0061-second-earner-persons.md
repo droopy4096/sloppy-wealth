@@ -2,9 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-11
-- **Relates to:** ADR-0002 (single economic unit), ADR-0059 (retirement event and
-  retirement tax rate), ADR-0060 (contribution room), ADR-0048 (RRSP deduction pool),
-  ADR-0017 (tax)
+- **Relates to:** ADR-0065 (triggers)
 - **Resolves (when accepted):** Q-06 (per-person rules), Q-39
 
 ## Context
@@ -13,7 +11,7 @@ accounts and contribution room, retirement date and tax. Canadian rules that are
 per individual (tax brackets, RRSP room from own earned income, TFSA room) cannot be
 expressed while the whole household is one taxpayer.
 
-The household stays one economic unit for money (ADR-0002): cash, properties,
+The household stays one economic unit for money: cash, properties,
 mortgages, vehicles, expenses, sales and net worth remain shared. Only the rules that
 are per individual move to a person. Scenario files without persons behave as one
 implicit person using the scenario's tax rates, so their results are unchanged.
@@ -51,11 +49,11 @@ e12a902).
 
 5. **Tax rates per person:** optional `effectiveTaxRate` and `retirementTaxRate` on
    the person; blank = the scenario's rate. Each person's taxable income is taxed at
-   their own rate, switching to the retired rate at their own retirement (ADR-0059).
+   their own rate, switching to the retired rate at their own retirement.
    Rejected: one household rate with only the switch per person (cannot show different
-   brackets); per-person brackets (large new feature, against flat rates of ADR-0017).
+   brackets); per-person brackets (large new feature, against flat rates).
 
-6. **The carried-forward deduction pool (ADR-0048) is per person.** An RRSP deduction
+6. **The carried-forward deduction pool is per person.** An RRSP deduction
    reduces only its owner's taxable income; the unused part carries forward in that
    person's pool. Canada has no joint filing and RRSP deductions are not transferable
    between spouses. Rejected: one household pool (overstates savings when incomes or
@@ -91,7 +89,7 @@ e12a902).
   the scenario's rates; results are identical to before (golden suite unchanged).
 - **Owner inheritance:** contributions, withdrawals, transfers and drawdowns take the
   owner of their account; an employer match goes with its contribution.
-- **Retirement:** one retirement event per person (ADR-0059); a salary ending at
+- **Retirement:** one retirement event per person; a salary ending at
   retirement uses its owner's date; every consumer of the retirement month asks for a
   named person's retirement.
 - **Tax:** one tax accumulator per person: own taxable income, own rate (switching at
@@ -102,14 +100,14 @@ e12a902).
   to the owner's room. A spousal RRSP uses its contributor's room.
 - **Not modelled:** pension income splitting (decision 8), the spousal RRSP
   attribution rule (decision 7), joint ownership splits (decision 9), CPP/OAS per
-  person (ADR-0055 unchanged), transfer of credits between spouses.
+  person (unchanged), transfer of credits between spouses.
 
 ## Alternatives considered
 Listed with each decision above.
 
 ## Consequences
 - A household with two earners gets realistic room, deductions and tax per person
-  while every money outcome stays household-level (ADR-0002 holds for money).
+  while every money outcome stays household-level (the household is one unit for money).
 - Existing scenario files and the golden suite are unchanged.
 - About eleven engine parts read the retirement month; all must go through one lookup
   by person, with a test each, or they silently use the first person's date.

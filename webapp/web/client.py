@@ -21,10 +21,10 @@ NUMERIC = {"assets", "assetsNetWorth", "cash", "debts", "investments", "netWorth
            "opening", "closing", "interest", "paid", "principalPaid", "rate", "amount",
            "deductions", "incomeTax", "ownRateTax", "poolIn", "poolOut", "taxable", "total",
            "used", "net_cash", "monthly", "oneOff", "gross",
-           # break-even (ADR-0073)
+           # break-even
            "value", "sellingCosts", "balance", "penalty", "netProceeds", "netInvestment",
            "breakEven", "rentEquivalent", "closingPenalty",
-           # vehicle cost of ownership (ADR-0074)
+           # vehicle cost of ownership
            "netValue", "paidSoFar", "costPerMonth", "interestSoFar"}
 
 

@@ -23,11 +23,11 @@ Views of a scenario or a run answer ``{schemaVersion, ok, messages, ...}``:
     POST /api/run        {scenario}          {scenario (as sent), result (full, decision 2),
                                              summary}
     POST /api/view/ledger {scenario, month}  one month of the run
-    POST /api/view/break-even {scenario, property}  a property's break-even (ADR-0073)
-    POST /api/view/vehicle-cost {scenario, vehicle}  a vehicle's cost of ownership (ADR-0074)
-    POST /api/timeline   {scenario}          the timeline model (ADR-0066)
-    POST /api/view/timeline-builder {scenario}  the timeline builder's model (ADR-0075)
-    POST /api/compare    {a, b}              both runs' rows (same horizon, ADR-0028)
+    POST /api/view/break-even {scenario, property}  a property's break-even
+    POST /api/view/vehicle-cost {scenario, vehicle}  a vehicle's cost of ownership
+    POST /api/timeline   {scenario}          the timeline model
+    POST /api/view/timeline-builder {scenario}  the timeline builder's model
+    POST /api/compare    {a, b}              both runs' rows (same horizon)
 
 Limits (decision 6): a body over 1 MB is refused (413); a scenario over the item or
 horizon limits is refused with a message. Responses are gzip-compressed when the client
@@ -252,7 +252,7 @@ def ledger_view():
 @api.post("/view/break-even")
 def break_even_view():
     """{scenario, property}: a property's break-even and rent equivalent per month from
-    the run (ADR-0073); ``properties`` lists them all; without ``property``, the first."""
+    the run; ``properties`` lists them all; without ``property``, the first."""
     data = body()
     s = scenario_of(data)
     result, error = _run(s)
@@ -272,8 +272,7 @@ def break_even_view():
 
 @api.post("/view/vehicle-cost")
 def vehicle_cost_view():
-    """{scenario, vehicle}: a vehicle's cost of ownership per month from the run
-    (ADR-0074); ``vehicles`` lists them all; without ``vehicle``, the first."""
+    """{scenario, vehicle}: a vehicle's cost of ownership per month from the run; ``vehicles`` lists them all; without ``vehicle``, the first."""
     data = body()
     s = scenario_of(data)
     result, error = _run(s)
@@ -322,7 +321,7 @@ def compare():
         return reply({"ok": False, "messages": [str(e)]})
     if not same:
         return reply({"ok": False, "messages": [
-            "compared scenarios must share a horizon (ADR-0028): "
+            "compared scenarios must share a horizon: "
             f"A is {a['horizon']['start']}..{a['horizon']['end']}, "
             f"B is {b['horizon']['start']}..{b['horizon']['end']}"]})
     rows = []

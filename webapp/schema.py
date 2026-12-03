@@ -14,11 +14,11 @@ from state_machine.views import HOST_FIELD
 # Fields per item type, in SPEC JSON key order (after type, id, name).
 FIELDS = {
     "property": ["purchaseDate", "price", "marketValue", "annualAppreciation"],
-    # A term with its early-closure penalty (ADR-0073), here and on renewals.
+    # A term with its early-closure penalty, here and on renewals.
     "mortgage": ["property", "startDate", "principal", "annualRate", "amortizationYears",
                  "firstPaymentDate", "termMonths", "penaltyMethod", "penaltyAmount",
                  "penaltyRate", "penaltyMonths"],
-    # Running costs are associated expenses (ADR-0067).
+    # Running costs are associated expenses.
     "vehicle": ["purchaseDate", "price", "annualDepreciation"],
     "income": ["startDate", "endDate", "amount", "per", "amountIn",
                "taxable", "earnedIncome", "indexing", "indexRate"],
@@ -39,24 +39,24 @@ FIELDS = {
                    "annualRate", "indexing", "indexRate"],
     "pension": ["amount", "per", "startDate", "endDate", "taxable", "indexing",
                 "indexRate"],
-    # Selling costs are associated costs at the asset's end (ADR-0067).
+    # Selling costs are associated costs at the asset's end.
     "sale": ["property", "saleDate", "salePrice", "salePenalty"],
     "marketAdjustment": ["property", "adjustmentDate", "percent", "newValue"],
     "transfer": ["account", "transferDate", "amount"],
     "retirement": ["retirementDate"],
     # A person of the household (ADR-0061); birthDate for age rules (ADR-0071).
     "person": ["birthDate", "effectiveTaxRate", "retirementTaxRate"],
-    # A new amount for a cash flow from a date (ADR-0062).
+    # A new amount for a cash flow from a date.
     "adjustment": ["flow", "adjustmentDate", "amount", "per", "annualRate"],
-    # The actual cash balance at the end of a month (ADR-0063).
+    # The actual cash balance at the end of a month.
     "cashBalance": ["balanceDate", "balance"],
     # Ties a target's start or end to an event item's date (ADR-0065).
     "trigger": ["event", "on", "target", "action"],
-    # Items that live with a parent item (ADR-0067): an amount, or a rate of a basis.
+    # Items that live with a parent item: an amount, or a rate of a basis.
     "associatedExpense": ["parent", "amount", "per", "amountIn", "indexing", "indexRate",
                           "annualRate", "basis", "alsoWhenRenting"],
     "associatedCost": ["parent", "at", "costDate", "amount", "rate", "basis"],
-    # Income that lives with an income or a pension (ADR-0068): an amount or a % of it.
+    # Income that lives with an income or a pension: an amount or a % of it.
     "associatedIncome": ["parent", "amount", "per", "amountIn", "paid", "indexing",
                          "indexRate", "annualRate"],
     "associatedOneOff": ["parent", "at", "paymentDate", "amount", "rate"],
@@ -165,7 +165,7 @@ HINTS = {
     "salePenalty": "optional, $ on that date",
     "penalty": "optional, $ on that date",
     "firstPaymentDate": "blank = month after start",
-    # Early-closure penalty of a term (ADR-0073).
+    # Early-closure penalty of a term.
     "termMonths": "optional: term length from its start, e.g. 60; with a penalty method",
     "penaltyMethod": "early-closure penalty during the term (a sale or payoff without "
                      "its own penalty, and the break-even)",
@@ -251,7 +251,7 @@ SELECTS = {
     "per": [("month", "per month"), ("quarter", "per quarter"), ("year", "per year")],
     "taxable": [("yes", "yes, before tax"), ("no", "no, after tax")],
     "covers": [("amount", "the amount below"), ("all", "the whole balance (pay off)")],
-    # Associated items (ADR-0067).
+    # Associated items.
     "basis": [("", "- (an amount)"), ("value", "value (property, vehicle)"),
               ("price", "purchase price (property, vehicle)"),
               ("balance", "balance (account, mortgage)"),
@@ -268,7 +268,7 @@ SELECTS = {
     "method": [("amount", "fixed amount"), ("percent", "percent of balance, reset yearly"),
                ("annuity", "annuity: spend the account down by the end")],
     "paidFrom": [("cash", "cash"), ("outside", "outside money (not from cash)")],
-    # Renewal (ADR-0043 amendment, C-M7): stored as a JSON bool.
+    # Renewal: stored as a JSON bool.
     "keepPayment": [("no", "no: lower the payment"),
                     ("yes", "yes: keep the payment, shorten the amortization")],
     "amountIn": [("start", "dollars of its start date"),
@@ -289,7 +289,7 @@ PERCENT_FIELDS = {"annualAppreciation", "annualRate", "annualDepreciation", "ind
                   "retirementTaxRate", "penaltyRate"}
 
 
-# Builder cards (ADR-0070): the item types that can be added on an open card of each
+# Builder cards: the item types that can be added on an open card of each
 # type, and the field that links a new item to the card it is added on.
 CARD_ADDS = {
     "property": ["mortgage", "sale", "improvement", "marketAdjustment", "renewal",
@@ -304,7 +304,7 @@ CARD_ADDS = {
     "account": ["contribution", "withdrawal", "transfer", "associatedExpense", "trigger"],
     "expense": ["adjustment", "associatedExpense", "associatedCost", "trigger"],
 }
-# The flat builder's "+ Add" bar, by category (ADR-0070 amendment); every type once.
+# The flat builder's "+ Add" bar, by category; every type once.
 # Sale and market adjustment work for properties and vehicles alike; they are listed
 # with properties.
 ADD_GROUPS = [
@@ -336,7 +336,7 @@ def merged(code=None):
         fields[kind] = list(own) + (["owner"] if kind in rules.owned_types else [])
     if not any("contributor" in t.fields for t in rules.account_types.values()):
         fields["account"].remove("contributor")
-    # Fields only some account types take (e.g. an RESP's grant history, ADR-0072).
+    # Fields only some account types take (e.g. an RESP's grant history).
     at = fields["account"].index("withdrawalTaxRate") + 1
     extra = [f for t in rules.account_types.values() for f in t.fields
              if f != "contributor" and f not in fields["account"]]

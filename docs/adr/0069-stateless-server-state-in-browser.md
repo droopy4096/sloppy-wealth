@@ -1,9 +1,9 @@
 # ADR-0069: Stateless server; the scenario lives in the browser
 
-- **Status:** Proposed (design agreed 2026-11-15, Q-44; implemented on `poc/sm-stateless`)
+- **Status:** Accepted (implemented)
 - **Date:** 2026-11-15
 - **Relates to:** ADR-0003 (engine stateless per invocation), ADR-0008 (ephemeral state,
-  JSON interchange), ADR-0028 (scenario sets)
+  JSON interchange)
 
 ## Context
 ADR-0003 makes the engine stateless per invocation and ADR-0008 makes state ephemeral,
@@ -98,5 +98,5 @@ receives the present state as JSON and returns the new state as JSON, runs inclu
   (not an object with a horizon and items) starts a new one, with a message; the web
   module turns the API's decimal strings back into Decimal for a fixed list of numeric
   result fields (`web/client.py` `NUMERIC`), never inside the scenario; the timeline is
-  split into its model (`timeline.py`, API) and its drawing (now the Timeline tab of
-  ADR-0075, `web/timeline_view.py`).
+  split into its model (`timeline.py`, API) and its drawing (the Timeline tab,
+  `web/timeline_view.py`).

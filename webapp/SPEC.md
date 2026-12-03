@@ -11,8 +11,8 @@ webapp/
   app.py             # the server: registers the JSON API and the web pages (ADR-0069)
   api.py             # the JSON API (/api/...): the only part that uses the engine
   schema.py          # the item-type schema (fields, choices, hints) served by /api/schema
-  timeline.py        # the timeline model (ADR-0066), served by /api/timeline
-  timeline_builder.py  # the timeline builder's model (ADR-0075), /api/view/timeline-builder
+  timeline.py        # the timeline model, served by /api/timeline
+  timeline_builder.py  # the timeline builder's model, /api/view/timeline-builder
   web/               # the pages: a client of the API (pages.py, client.py,
                      #   templates/, static/web.js, static/tb_*.js); no engine imports
   state_machine/     # the engine (iteration 2): api.py/engine.py facade, compiler, runner,
@@ -40,7 +40,7 @@ becomes `amount` per month; withdrawal method `even` becomes `annuity`; the scen
 `retirementDate` becomes a retirement event (marked `outsideHorizon` when it lies outside
 the horizon, which older files allowed); a property's own `saleDate` (with `salePrice`,
 `sellingCostRate`, `salePenalty`) becomes a sale item right after the property.
-With ADR-0067 also: a vehicle's `annualMaintenance` (+
+With  also: a vehicle's `annualMaintenance` (+
 `maintenanceIncrease`) and a sale's `sellingCostRate` become associated items (below), and
 an expense's `attachedTo` becomes an associated expense (with own dates: triggers). Rows,
 holdings and tax are unchanged; the ledger shows `EXPENSE` / `COST` lines of the new items
@@ -75,9 +75,9 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
  "paymentDate": "2030-06-01", "amount": "20000"}
 ```
 - Mortgage and property link (added later): a mortgage may have `"property": "<id>"`
-  (secured by, ADR-0024). Its `startDate` may then be blank: it starts in the property's
-  purchase month (financed purchase, ADR-0025). The `property` may also be a vehicle (a car
-  loan, ADR-0074 amendment): the loan starts with the vehicle's purchase, is paid off if the
+  (secured by). Its `startDate` may then be blank: it starts in the property's
+  purchase month (financed purchase). The `property` may also be a vehicle (a car
+  loan): the loan starts with the vehicle's purchase, is paid off if the
   vehicle is sold, and its interest counts in the vehicle's cost of ownership. A property
   may have `marketValue`: cash
   pays `price`, but the property starts at `marketValue` (e.g. a house built for less than
@@ -85,16 +85,16 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   `sellingCostRate` (fraction). In the sale month (events step) cash receives the
   property's opening value less selling costs, the property value becomes 0, and every
   mortgage secured by it is paid off from cash at its opening balance: no payment,
-  interest or prepayment that month (ADR-0031, ADR-0034). Cash may go negative if the
+  interest or prepayment that month. Cash may go negative if the
   proceeds do not cover the mortgage. An unlinked mortgage is not affected by a sale.
-- Alignment (added later): `per` may also be `quarter` (1/3 a month, ADR-0021); a
+- Alignment (added later): `per` may also be `quarter` (1/3 a month); a
   mortgage may set `firstPaymentDate` (default: the month after the advance). Before a
   later first payment, interest on the principal accrues and is paid in cash on the
   first payment date as an INTEREST_ADJUSTMENT, not capitalised; the amortisation starts
-  at the first payment (ADR-0029 amendment, C-M6); penalties are optional amounts in dollars of the event
-  date (ADR-0047): property `salePenalty` (for the loans settled by the sale), renewal
+  at the first payment; penalties are optional amounts in dollars of the event
+  date: property `salePenalty` (for the loans settled by the sale), renewal
   `penalty` (switch inside a term), lump sum `penalty`. A mortgage, and each renewal for
-  its own term, may also give a term and a penalty formula (ADR-0073): `termMonths` (from
+  its own term, may also give a term and a penalty formula: `termMonths` (from
   its start) with `penaltyMethod` `flat` (`penaltyAmount`), `interestLeft` (`penaltyRate`,
   a fraction of the schedule's interest left in the term) or `monthsInterest`
   (`penaltyMonths` months of interest on the balance); none after the term. A sale
@@ -106,32 +106,32 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   "nonRegistered", "openingBalance", "openedDate" (blank = horizon start), "annualReturn",
   "withdrawalTaxRate" (RRSP, optional), "openingFrom"}`. Returns on the opening balance
   each month; non-registered returns are taxable income (Q-09), a negative return gives
-  no credit against other income (ADR-0017, C-M9).
-  - Opening balance (ADR-0057): for an account opened at or before the horizon start,
+  no credit against other income.
+  - Opening balance: for an account opened at or before the horizon start,
     `openingBalance` is its balance at the horizon start (a statement balance), not
     grown from `openedDate`. An account opened inside the horizon with a balance must
     set `openingFrom`: `cash` (moved from cash, OPENING_TRANSFER) or `outside` (an
     existing balance not modelled before, OPENING_BALANCE; net worth jumps by it).
   - `contribution`: account, start/end, amount/per, indexing, optional `employerMatch`
     (share added from outside), `endsAtRetirement`. RRSP contributions are deductions in
-    the same month (ADR-0048); the match is neither income nor a deduction.
+    the same month; the match is neither income nor a deduction.
   - `withdrawal`: account, start/end, `method` = `amount` (amount/per, indexing),
     `percent` (`annualRate` × the balance at the start and each anniversary, paid 1/12 a
-    month, ADR-0049) or `annuity` (spends the account down by the end of the draw: an
+    month) or `annuity` (spends the account down by the end of the draw: an
     annuity at the account's `annualReturn` over the months left to min(endDate, horizon
     end), set from the current balance in the first month with a balance and recomputed
     each anniversary; the final month withdraws the whole balance, so about one month's
-    return is left; ADR-0039 amendments). Indexing applies to `amount` and `annuity`:
+    return is left). Indexing applies to `amount` and `annuity`:
     with it an annuity grows each anniversary by the indexing rate (constant purchasing
     power). `even` in older files is read as an unindexed `annuity`. Percent and annuity
     withdrawals cannot start before their account opens; percent takes no indexing
     (C-M1, C-M16); a percent withdrawal whose account is empty at the
     start or an anniversary pays 0 that year. Capped at the balance; RRSP withdrawals are taxed at the account's
-    withdrawalTaxRate or the income tax rate (ADR-0035).
-  - Income-less mode (ADR-0044): contributions covered from outside and not deducted;
+    withdrawalTaxRate or the income tax rate.
+  - Income-less mode: contributions covered from outside and not deducted;
     withdrawals still move money to cash and are taxed.
   - Rows gain `investments` (all accounts); `assetsNetWorth` = investments + property &
-    vehicles − debts; `netWorth` = cash + assetsNetWorth (ADR-0050).
+    vehicles − debts; `netWorth` = cash + assetsNetWorth.
 - Sale (added later, the SaleEvent of the domain model): `{"type": "sale", "property":
   "<id>", "saleDate", "sellingCostRate" (optional), "salePenalty" (optional)}`. Same effect
   as the property's own saleDate fields, which older files may still use; a property can
@@ -148,25 +148,25 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   maintenance increases count from the real purchase date. Improvements and market
   adjustments must fall inside the horizon; mortgages must still start inside it.
   **Known gap (C-M5):** a mortgage that started before the horizon cannot be entered yet
-  (planned: ADR-0058 replay). Do not fake it with a new mortgage at the horizon start:
+  (planned:  replay). Do not fake it with a new mortgage at the horizon start:
   its LOAN_ADVANCE adds the principal to cash and overstates net worth by that amount.
   A sale dated before the horizon start is rejected (C-M2).
 - Vehicle maintenance increase (added later; **older form**, see
   associated items): optional `maintenanceIncrease` (fraction);
   annualMaintenance steps up by it once a year on the purchase anniversary (ADR-0013
   cadence), paid as 1/12 a month. Blank = flat, as before.
-- Market adjustment (added later, ADR-0033): `{"type": "marketAdjustment", "property",
+- Market adjustment (added later): `{"type": "marketAdjustment", "property",
   "adjustmentDate", "percent" | "newValue"}`. A percent (fraction, may be negative) is
   applied to the value before the month's growth; a newValue is the month's closing
   value exactly (no growth that month). Value only: cash, debts and cost are unchanged.
-  `property` may also name a vehicle (ADR-0033 amendment 2026-11-11): depreciation
+  `property` may also name a vehicle: depreciation
   continues from the adjusted value.
-- Cash balance (added later, ADR-0063): `{"type": "cashBalance", "balanceDate", "balance"}`
+- Cash balance (added later): `{"type": "cashBalance", "balanceDate", "balance"}`
   sets cash to the stated balance at the end of that month (after the tax step, so the
   month's row shows it). The difference is a `CASH_RECONCILIATION` movement from or to
   outside: not income, not taxable. Several follow each other; in one month the last in
   item order wins. The date must be within the horizon.
-- Item switch (added later, ADR-0064): any item may have `"enabled": false` (JSON boolean;
+- Item switch (added later): any item may have `"enabled": false` (JSON boolean;
   default true). The item is then left out of the run (not validated, not compiled), and
   so is every item that refers to an off item through `property`, `mortgage`, `account`,
   `flow`, `event`, `target`, `owner`, `contributor` or `retirementOf` (transitively), and
@@ -185,7 +185,7 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   dated by another trigger is resolved first; a cycle, two triggers setting the same
   date, or an event without a date is an error. A target ended before its own startDate
   never runs (left out with its dependents). Each trigger is logged in its month. It
-  follows its event and target when either is switched off (ADR-0064).
+  follows its event and target when either is switched off.
   Optional `"on": "start" | "end"` (default start; ADR-0065 amendment 2026-11-13) says
   which date of the event counts: `end` = the month after its last month (recurring
   items: their endDate) or its sale month (property, vehicle: their sale item), so
@@ -196,7 +196,7 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   are converted on load to triggers on the retirement event of the item's person; the
   engine no longer reads them. In the builder an item added without its date is kept
   switched off until a trigger sets it (adding the trigger switches it on).
-- Cash flow adjustment (added later, ADR-0062): `{"type": "adjustment", "flow",
+- Cash flow adjustment (added later): `{"type": "adjustment", "flow",
   "adjustmentDate", "amount", "per"}` gives an income, expense, contribution or
   fixed-amount withdrawal a new amount from that month (`per` defaults to the flow's). The
   amount is in dollars of the adjustment date and is indexed with the flow's own rate in
@@ -204,32 +204,32 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   in one month the last in item order wins. The date must be within the horizon; before
   the flow starts it applies once the flow runs. Each adjustment is logged in its month.
   For a withdrawal with method percent, give `"annualRate"` (fraction) instead of an
-  amount (ADR-0062 amendment): from that month its monthly amount is re-set from the
+  amount: from that month its monthly amount is re-set from the
   balance at the new rate, and again on each anniversary of the adjustment date.
   Not for pensions, annuity withdrawals or vehicle maintenance.
-- Guaranteed pension (added later, ADR-0052): `{"type": "pension", "amount", "per",
+- Guaranteed pension (added later): `{"type": "pension", "amount", "per",
   "startDate" (blank = retirementDate), "endDate" (blank = horizon end), "taxable"
-  (default true, ADR-0036), "indexing", "indexRate"}`. The amount is in base-date
+  (default true), "indexing", "indexRate"}`. The amount is in base-date
   (today's) dollars and steps up yearly on the base date's anniversary. Payments move
   from the pension's value into cash (also in income-less mode). Its value, in
   Investments, is the payments still to come in base-date dollars, undiscounted,
   expressed in each month's dollars. A contribution may target a pension: deductible,
   value unchanged, booked as PENSION_CONTRIBUTION from cash to outside (C-M14).
-- Retirement date (added later, ADR-0052; older form, converted to triggers, ADR-0065): optional scenario field `retirementDate`.
+- Retirement date (added later; older form, converted to triggers, ADR-0065): optional scenario field `retirementDate`.
   An income or expense item with `"endsAtRetirement": true` stops in the month before it
   (unless its own endDate is earlier); with `"startsAtRetirement": true` it starts in the
   retirement month (its startDate may then be blank, and is used only when there is no
   retirement date). Not both. Indexing counts from the effective start. JSON defaults
   false; the builder offers one choice (not tied / ends / starts), income defaulting to
   "ends". E.g. living expenses before and after retirement as two items.
-- Retirement event (added later, ADR-0059): `{"type": "retirement", "retirementDate"}`,
+- Retirement event (added later): `{"type": "retirement", "retirementDate"}`,
   at most one. It replaces the scenario's `retirementDate` (older files: read as the
   event; the UI converts on load; having both is an error). From its month: items tied
   to retirement switch as above, pensions without a startDate begin, **withdrawals
   without a startDate begin**, and the tax rate switches to the scenario's
   `retirementTaxRate` (fraction; blank = no switch). An account's own
   `withdrawalTaxRate` still applies to its withdrawals.
-- Contribution room (added later, ADR-0060): `{"type": "contributionRoom", "accountType":
+- Contribution room (added later): `{"type": "contributionRoom", "accountType":
   "rrsp" | "tfsa", "room", "roomAsOfDate", "yearlyMax", "maxYear" (optional, default the
   as-of year), "incomeRate" (RRSP, fraction, default 0.18), "indexing", "indexRate"}`, at
   most one per type, shared by all accounts of that type. `room` is available from the
@@ -256,7 +256,7 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   the expense then runs only in the months that income runs (its dates, including "ends
   at retirement"), a blank startDate meaning the income's start; e.g. job-related
   insurance.
-- Associated items (added later, ADR-0067): items that live with a
+- Associated items (added later): items that live with a
   `parent` (property, vehicle, account, mortgage, or a recurring item: income, expense,
   contribution, withdrawal, pension, extraPayment, associatedExpense; parents must not
   loop: an item cannot be its own parent, directly or through others). A `basis` for a
@@ -278,7 +278,7 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
     basis that month (at a sale: the sale price). Paid also in income-less mode. Ledger
     `COST`, after the month's sales and purchases (Order.EXPENSE).
   - Not tax-deductible, not added to the asset's value (no cost basis: C-M8).
-- Associated income (added later, ADR-0068): income that lives with
+- Associated income (added later): income that lives with
   a `parent` income or pension; taxable, earned income and owner are the parent's. Not
   paid in income-less mode for an income parent; paid for a pension parent. Ledger
   `INCOME`, source = the associated item (Order.INCOME).
@@ -314,18 +314,18 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   household-level (room columns = the total over persons); `tax` of `run_detailed` is the
   household sum with `persons` (id -> detail) when there are several. Not modelled:
   pension income splitting, joint-account splits, CPP/OAS per person.
-- Sale at retirement (added later, ADR-0059 amendment; older form, converted to a trigger, ADR-0065): a sale item may set
+- Sale at retirement (added later; older form, converted to a trigger, ADR-0065): a sale item may set
   `"atRetirement": true` instead of a saleDate (not both); it happens in the retirement
   event's month and moves with it. Needs a retirement event.
-- Lump sum at retirement / payoff (added later, ADR-0059 amendment; at retirement is an older form, converted to a trigger, ADR-0065): a lumpSum may set
+- Lump sum at retirement / payoff (added later; at retirement is an older form, converted to a trigger, ADR-0065): a lumpSum may set
   `"atRetirement": true` instead of a paymentDate, and `"payOff": true` instead of an
   amount (pays the whole balance left after that month's scheduled payment). Not both of
   either pair.
-- One-off transfer (added later, ADR-0025, ADR-0059): `{"type": "transfer", "account",
+- One-off transfer (added later): `{"type": "transfer", "account",
   "amount", "transferDate" | "atRetirement": true}` moves the amount from cash into the
   account in the events step, after that month's sales. Into an RRSP it is a deduction
-  in that month (ADR-0048).
-- Deduction carry-forward (C-P2 revisited, ADR-0048): deductions the month's taxable
+  in that month.
+- Deduction carry-forward (C-P2 revisited): deductions the month's taxable
   income cannot absorb go into a pool used by later months' tax steps against taxable
   income from any source, down to 0. Tax is never negative; no cash credit.
   `run_detailed()["tax"]` gives each month's tax step (taxable income, deductions, pool
@@ -335,7 +335,7 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   of the base date, "dollarsOf"). With `base`, the amount at the start is amount ×
   (1 + annualInflation)^((start − base) / 12) (fractional years); the item's indexing
   then applies from its start. E.g. retirement living costs known in today's money.
-- End choices (added later, ADR-0059 amendment; at retirement is an older form, converted to a trigger, ADR-0065; the builder now has only endDate, blank = never): every item with an end (income,
+- End choices (added later; at retirement is an older form, converted to a trigger, ADR-0065; the builder now has only endDate, blank = never): every item with an end (income,
   expense, contribution, withdrawal, extraPayment, pension) ends **on a date**
   (`endDate`), **never** (both blank: horizon end, or until exhausted) or **at
   retirement** (`endsAtRetirement`: the month before the retirement event). The builder
@@ -344,18 +344,18 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   never. JSON stays lenient: with both endDate and endsAtRetirement the earlier applies;
   without a retirement event endsAtRetirement has no effect. A pension that starts at
   retirement cannot end at it.
-- Improvement (added later, ADR-0046): `{"type": "improvement", "property": "<id>",
+- Improvement (added later): `{"type": "improvement", "property": "<id>",
   "improvementDate": "...", "cost": "300000", "valueAdded": "450000"}`. Cash pays the
   cost (a mortgage linked to the property and starting that month can fund it); the value
   rises by `valueAdded` (default: the cost). Growth is always on the month's opening
   balance, so an improvement starts appreciating the following month.
-- Mortgage renewal or lender switch (added later, ADR-0043):
+- Mortgage renewal or lender switch (added later):
   `{"type": "renewal", "mortgage": "mtg", "startDate": "2032-01-01", "annualRate": "0.045",
   "amortizationYears": ""}`. From that month the new rate applies and the payment is
   recalculated from the opening balance over the remaining amortization, or over
   `amortizationYears` when given (a new lender with a new amortization). Must start after
   the mortgage start; at most one per mortgage per month.
-  Optional `"keepPayment": true` (JSON bool, default false; ADR-0043 amendment, C-M7):
+  Optional `"keepPayment": true` (JSON bool, default false;, C-M7):
   the scheduled payment before the renewal (without extra monthly prepayments) is kept,
   the new rate applies, and the remaining amortization is derived instead (see Engine
   semantics). Mutually exclusive with `amortizationYears`; any value other than
@@ -378,7 +378,7 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   withdrawals taxed) and its contribution limits with their result columns (Canada:
   `rrspRoom`, `tfsaRoom`). Changing it (settings) is refused while items need the old one;
   the message names them.
-- RESP (Canada, ADR-0072): `accountType` `resp`, one account per beneficiary;
+- RESP (Canada): `accountType` `resp`, one account per beneficiary;
   contributions not deductible, growth and withdrawals untaxed. Optional fields
   `unusedGrantRoom`, `grantReceived`, `contributedSoFar` (only on an RESP; amounts before
   the horizon, default 0). Each contribution or transfer into it brings the CESG, a
@@ -400,7 +400,7 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   first year; the employer match is not capped. Result columns `k401Limit`, `iraLimit`,
   `hsaLimit` (left this year). Social Security is a pension item; federal and state tax
   and FICA are in the flat effective rate.
-- Income-less mode (added later, ADR-0044): optional scenario field `incomeMode`,
+- Income-less mode (added later): optional scenario field `incomeMode`,
   `modelled` (default) or `expensesCovered`. In `expensesCovered` income items are
   ignored, and recurring outgoings (scheduled and extra monthly mortgage payments,
   expenses, vehicle maintenance) are assumed paid from outside the model with nothing left
@@ -412,9 +412,9 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   (fraction, default 0). Income items with `"taxable": true` are credited gross and
   their amount is added to the month's taxable income; the month's **tax step** then
   takes rate × max(0, taxable − deductions − carried-forward pool) from cash as one TAX
-  movement (ADR-0018 step 7, ADR-0048). `taxable` defaults to false (amount already
-  after tax, ADR-0020); the builder form defaults it to yes. One flat rate (ADR-0017),
-  switching to `retirementTaxRate` from the retirement event (ADR-0059).
+  movement. `taxable` defaults to false (amount already
+  after tax); the builder form defaults it to yes. One flat rate,
+  switching to `retirementTaxRate` from the retirement event.
 - Income and expense items take optional `indexing` (added later): `none` (default,
   fixed), `inflation` (the scenario's `annualInflation`) or `custom` with `indexRate`
   (fraction). The amount is in dollars of the item's start month and steps up once a year
@@ -424,7 +424,7 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
 - `id` is unique within a scenario (the app can generate it from a counter or uuid4 hex).
 - Validation: just enough to show a readable error (bad date, missing field), no more.
 
-## Engine semantics (simplified from ADR-0018)
+## Engine semantics (simplified from)
 - One implicit **cash** account (ADR-0040) starting at `openingCash`. No return on cash.
 - Periods are calendar months from horizon start to end, inclusive.
 - Each scenario item becomes one or more **emitters** (`state_machine/`); each month the
@@ -435,23 +435,23 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   openings) · IMPROVE · ADJUST (market adjustments) · SELL (sales, then each secured
   loan's payoff and the penalty) · TRANSFER · SERVICE_DEBT (renewal, interest, scheduled
   payment, prepayments) · EXPENSE (expenses and associated expenses) · MAINTAIN (reserved:
-  nothing runs there since vehicle maintenance became an associated expense, ADR-0067) ·
+  nothing runs there since vehicle maintenance became an associated expense) ·
   CONTRIBUTE · WITHDRAW · GROW (appreciation
   and account returns on the month's **opening** balances) · REVALUE_PENSIONS · TAX ·
   CLOSE (results). Full contract: `state_machine/INTERFACES.md` §10.
 - Monthly rates: property `(1 + annualAppreciation)^(1/12) − 1`; vehicle
   `(1 − annualDepreciation)^(1/12) − 1`; mortgage `(1 + annualRate/2)^(1/6) − 1`
-  (Canadian semi-annual compounding, ADR-0019); accounts `(1 + annualReturn)^(1/12) − 1`.
+  (Canadian semi-annual compounding); accounts `(1 + annualReturn)^(1/12) − 1`.
 - Pension value in real (base-date) columns drifts by up to one year's inflation within
   each year and steps back at the anniversary, because payments step yearly while
-  deflation is monthly (ADR-0052 amendment, C-M13); intended.
-- Mortgage payment (ADR-0029): standard annuity P = L·r / (1 − (1+r)^−n), with
+  deflation is monthly; intended.
+- Mortgage payment: standard annuity P = L·r / (1 − (1+r)^−n), with
   n = amortizationYears × 12 and r = the monthly rate above. Fixed for the life of the
-  loan; prepayments do not change it, they end the loan earlier (ADR-0029). The last
+  loan; prepayments do not change it, they end the loan earlier. The last
   scheduled payment clears the rounding remainder; any payment is capped at what is owed.
   A lump sum must fall after the mortgage start month.
-- Renewal (ADR-0043): by default the payment is recalculated over the remaining
-  amortization, so time saved by prepayments becomes a lower payment (ADR-0029
+- Renewal: by default the payment is recalculated over the remaining
+  amortization, so time saved by prepayments becomes a lower payment (
   amendment). With `keepPayment` (C-M7) the current scheduled payment P is kept and the
   remaining months n are derived from the opening balance B and the new monthly rate r:
   the smallest whole n with annuity(B, r, n) ≤ P, i.e.
@@ -469,11 +469,11 @@ Mortgage prepayments (added later) refer to a mortgage by its `id`:
   not end before its effective start (C-M15).
 - **Known gap (C-M8)**: no capital-gains tax on sales yet. An asset sale pays the full
   proceeds; a property that is not the principal residence is overstated by the tax
-  (planned: ADR-0017 with ADR-0056 exemption share and per-sale rate).
+  (planned:  exemption share and per-sale rate).
 - **Known gap**: warnings (e.g. the keepPayment fallback) are not reported in the
   result; the new engine notes the fallback only in the Renew event's log `detail`.
 - **PoC simplification**: cash **may go negative** (no shortfall capping, unlike
-  ADR-0015). The UI highlights negative cash.
+ ). The UI highlights negative cash.
 
 ## Engine output
 `run(scenario) -> list[dict]`, one row per month:
@@ -511,7 +511,7 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
     horizon {start, end}, openingCash, incomeMode, dollarsOf, annualInflation,
     effectiveTaxRate, retirementTaxRate, jurisdiction: refused while items need the old
     one, ADR-0071). `GET /api/new?jurisdiction=CA`: an empty scenario (default Canada).
-  - `POST /api/items/update {scenario, id, item, clear}` (ADR-0070 amendment): the new
+  - `POST /api/items/update {scenario, id, item, clear}`: the new
     values replace the item's fields, the fields in `clear` are removed; id and type
     stay (links kept); refused if invalid or if the type would change.
   - `POST /api/items/add {scenario, item}` (JSON values; an id and a name are given if
@@ -527,8 +527,8 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
   {scenario}` (starts, display order, off items, trigger-set dates, choices);
   `POST /api/run {scenario}` -> `{scenario (as sent), result: {rows, holdings, ledger,
   tax, events}, summary: {dollarsOf, retirement, retirements}}`; `POST /api/view/ledger {scenario, month}`; `POST /api/timeline
-  {scenario}` (the model, ADR-0066); `POST /api/view/timeline-builder {scenario}` (the
-  timeline builder's model, ADR-0075: main, person and item timelines with their parents
+  {scenario}` (the model); `POST /api/view/timeline-builder {scenario}` (the
+  timeline builder's model: main, person and item timelines with their parents
   and months, one-off nodes, cards with estimates, totals of everything under them and
   what their "(+)" adds, "⚡" on dates set by triggers, triggers with their two ends;
   amounts as decimal strings); `POST
@@ -545,7 +545,7 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    (`<script id="scenario-state">`); forms are sent the same way. In-app links do not
    reload the page; closing or reloading a tab with changes since the last save or
    load asks first.
-1. `/` builder (ADR-0070): one section per person (Income, Accounts, Pensions; a person
+1. `/` builder: one section per person (Income, Accounts, Pensions; a person
    card with their retirement and contribution room), then Household (the Scenario
    card with the settings and cash balances; Properties, Vehicles, Expenses; Other).
    Each item is a card with an estimated monthly figure for the base month (greyed, a
@@ -567,7 +567,7 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    at the top grouped by category (People & settings, Income & pensions, Accounts,
    Properties & mortgages, Vehicles, Expenses, Triggers). Actions return to the view they were sent from. Both views share their
    building blocks (`web/templates/_items.html`).
-1b. `/timeline` "Timeline" (ADR-0075): the scenario on its timelines, built and edited
+1b. `/timeline` "Timeline": the scenario on its timelines, built and edited
    there; drawn by the server (`web/timeline_view.py`, `templates/_timeline.html`) from
    `POST /api/view/timeline-builder`. Time runs down in order with a mark every 5 years
    and a "before" band; the main timeline and each person's (headers: the Scenario and
@@ -592,7 +592,7 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    connector, node and trigger arrows, and a line's tooltip. Actions return to this view.
 2. `/run`: plays the current scenario, showing a table with one row per month and the
    columns Month | Cash | Assets | Debts | Net worth. Negative values in red.
-   `/run/break-even?property=<id>` (ADR-0073; `POST /api/view/break-even {scenario,
+   `/run/break-even?property=<id>` (`POST /api/view/break-even {scenario,
    property}`, linked from each property card): per month owned, a hypothetical sale's
    net proceeds (value − selling costs from the associated costs at the end − mortgage
    balance − closingPenalty) against the net investment (cash put in: the equity at the
@@ -601,7 +601,7 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    two variants (ownership: without associated expenses flagged `alsoWhenRenting`; all);
    break-even = proceeds − investment, rent equivalent = (investment − proceeds) /
    months owned. Summary and monthly table; stops before a real sale.
-   `/run/vehicle-cost?vehicle=<id>` (ADR-0074; `POST /api/view/vehicle-cost {scenario,
+   `/run/vehicle-cost?vehicle=<id>` (`POST /api/view/vehicle-cost {scenario,
    vehicle}`, linked from each vehicle card): per month owned, cost of ownership =
    (paid so far: the purchase or the value at the horizon start, plus the vehicle's
    associated expenses and costs − (value − selling costs)) / months owned.
@@ -612,7 +612,7 @@ Scenarios are upgraded from older forms on arrival (`upgrade.py`).
    dropdown (switching refused while items need the current one); the nav shows it; the
    forms, account choices, limit items, run columns and ledger wording follow it.
 4. `/compare`: upload two scenario files, run both, and show the two tables side by side.
-   If the horizons differ, show an error (ADR-0028: compared scenarios share a horizon).
+   If the horizons differ, show an error (compared scenarios share a horizon).
 
 ## Commits
 One commit per change, on a branch for a pull request against `main` (see `CLAUDE.md` at

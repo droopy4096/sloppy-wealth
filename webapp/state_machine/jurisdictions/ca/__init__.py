@@ -1,7 +1,7 @@
-"""Canada (ADR-0004, ADR-0071): RRSP, TFSA, RESP and non-registered accounts; contribution
-room per person and account type (ADR-0060, ``room.py``); the spousal RRSP's contributor
-(ADR-0061); an RRSP withdrawal at the account's own rate (ADR-0035); the RESP's grant and
-lifetime limit (ADR-0072, ``resp.py``)."""
+"""Canada (ADR-0071): RRSP, TFSA, RESP and non-registered accounts; contribution
+room per person and account type (``room.py``); the spousal RRSP's contributor
+(ADR-0061); an RRSP withdrawal at the account's own rate; the RESP's grant and
+lifetime limit (``resp.py``)."""
 from .. import DEFERRED, EXEMPT, TAXABLE, AccountType, Jurisdiction, jurisdiction
 from . import resp
 from .room import ROOM_TYPES, RoomLimits
@@ -16,12 +16,12 @@ class Canada(Jurisdiction):
                             fields=("contributor",)),
         "nonRegistered": AccountType("nonRegistered", "non-registered (returns taxed)",
                                      TAXABLE, "non-registered"),
-        # One beneficiary's education savings, with the CESG grant (ADR-0072).
+        # One beneficiary's education savings, with the CESG grant.
         "resp": AccountType("resp", "RESP (education savings, with the CESG grant)", EXEMPT,
                             "RESP", fields=resp.FIELDS),
     }
     item_types = ("contributionRoom",)
-    # Contribution room of one account type (ADR-0060): at most one per type; optional
+    # Contribution room of one account type: at most one per type; optional
     # maxYear (default: the as-of year), incomeRate (rrsp, default 0.18), indexing.
     required = {"contributionRoom": ["accountType", "room", "roomAsOfDate", "yearlyMax"]}
     owned_types = ("contributionRoom",)
@@ -30,7 +30,7 @@ class Canada(Jurisdiction):
               "earned": "counts for RRSP room (salary)"}
     limits = RoomLimits()
 
-    # Forms (ADR-0071): contribution room per account type (ADR-0060).
+    # Forms (ADR-0071): contribution room per account type.
     form_fields = {"contributionRoom": ["accountType", "room", "roomAsOfDate", "yearlyMax",
                                         "maxYear", "incomeRate", "indexing", "indexRate"]}
     legends = {
@@ -69,7 +69,7 @@ class Canada(Jurisdiction):
     def on_contribute(self, household, account, amount, source=None):
         super().on_contribute(household, account, amount, source)
         if getattr(account, "account_type", None) == "resp":
-            resp.pay_grant(household, account, amount, source)       # ADR-0072
+            resp.pay_grant(household, account, amount, source)
 
     def validate_item(self, item, where, check):
         if item.get("type") == "account":
@@ -104,7 +104,7 @@ class Canada(Jurisdiction):
 
     @staticmethod
     def validate_account(item, where):
-        """An RESP's own fields: amounts, not negative; only on an RESP (ADR-0072)."""
+        """An RESP's own fields: amounts, not negative; only on an RESP."""
         from ...arith import dec
         for field in resp.FIELDS:
             if item.get(field) in (None, ""):

@@ -1,4 +1,4 @@
-{# Building blocks shared by both builder views (ADR-0070 amendment): change an item's
+{# Building blocks shared by both builder views: change an item's
    display here and both views follow. Import "with context". #}
 {% macro details(item) -%}
 {% for field in fields[item.type] if item.id ~ ":" ~ field in set_by or field in ("endDate", "on", "covers") or (item.type, field) in blank_shown or (item[field] is defined and item[field] is not none and item[field] != "") %}{% set by = set_by.get(item.id ~ ":" ~ field) %}{{ field }}={% if by and field == "endDate" and item.endDate %}{{ item.endDate }} or &#9889; {{ by }} if earlier{% elif by %}&#9889; {{ by }}{% elif field == "endDate" and not item.endDate %}never{% elif not item[field] and (item.type, field) in blank_shown %}{{ blank_shown[(item.type, field)] }}{% elif field == "keepPayment" %}{{ "yes" if item.keepPayment else "no" }}{% elif field == "covers" %}{{ "whole balance" if item.payOff else "amount" }}{% elif field == "amountIn" %}{{ "today's $" if item.amountIn == "base" else "start $" }}{% elif field == "on" %}{{ "its end" if item.on == "end" else "its date" }}{% elif item[field] is sameas true %}yes{% elif item[field] is sameas false %}no{% elif not item[field] %}-{% elif field in percent_fields %}{{ item[field]|percent }}{% elif field == "mortgage" %}{{ names.mortgage.get(item[field], item[field]) }}{% elif field == "account" %}{{ names.account.get(item[field], item[field]) }}{% elif field in person_fields %}{{ names.person.get(item[field], item[field]) }}{% elif field == "flow" %}{{ names.flow.get(item[field], item[field]) }}{% elif field in ("event", "target") %}{{ names.dated.get(item[field], item[field]) }}{% elif field == "parent" %}{{ names.parent.get(item[field], item[field]) }}{% elif field == "action" %}{{ {"start": "start", "end": "end (month before)", "startAndEnd": "only that month"}.get(item[field], item[field]) }}{% elif field == "property" %}{{ names.asset.get(item[field], item[field]) }}{% else %}{{ item[field] }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
@@ -61,7 +61,7 @@
 <form class="keep-scroll inline switch" method="post" action="{{ url_for('web.toggle_item', item_id=item.id) }}"><input type="checkbox" class="check" aria-label="{{ item.name }} on" title="{{ 'switched off: tick to switch it on' if item.enabled is sameas false else 'on: untick to switch it off' }}; what is linked to it follows" onchange="this.form.requestSubmit()"{% if item.enabled is not sameas false %} checked{% endif %}></form>
 {%- endmacro %}
 
-{# Icons (ADR-0070 amendment): pencil = edit (green), trash = delete (red), plus = add a
+{# Icons: pencil = edit (green), trash = delete (red), plus = add a
    linked item (blue). Inline SVG so they look the same everywhere. #}
 {% macro icon(name) -%}
 {%- if name == "edit" -%}<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
@@ -80,8 +80,8 @@
 {%- endmacro %}
 
 {% macro chart(item) -%}
-{%- if item.type == "property" -%}<a class="icon chart" href="{{ url_for('web.run_break_even', property=item.id) }}" title="break-even and rent equivalent of {{ item.name }} (ADR-0073)" aria-label="break-even of {{ item.name }}">{{ icon("chart") }}</a>
-{%- elif item.type == "vehicle" -%}<a class="icon chart" href="{{ url_for('web.run_vehicle_cost', vehicle=item.id) }}" title="cost of ownership per month of {{ item.name }} (ADR-0074)" aria-label="cost of ownership of {{ item.name }}">{{ icon("chart") }}</a>{%- endif -%}
+{%- if item.type == "property" -%}<a class="icon chart" href="{{ url_for('web.run_break_even', property=item.id) }}" title="break-even and rent equivalent of {{ item.name }}" aria-label="break-even of {{ item.name }}">{{ icon("chart") }}</a>
+{%- elif item.type == "vehicle" -%}<a class="icon chart" href="{{ url_for('web.run_vehicle_cost', vehicle=item.id) }}" title="cost of ownership per month of {{ item.name }}" aria-label="cost of ownership of {{ item.name }}">{{ icon("chart") }}</a>{%- endif -%}
 {%- endmacro %}
 
 {% macro add_icon(name) -%}
@@ -94,7 +94,7 @@
    (not for persons and the Scenario), its name, "(off)" and ``kind`` (its type and
    anything after it, e.g. "income · 2026-08 → 2032-08"). ``item`` is the scenario item,
    or none for the Scenario card. #}
-{# The builder's three modes as a row of tabs (ADR-0077): ``active``: cards, flat or
+{# The builder's three modes as a row of tabs: ``active``: cards, flat or
    timeline. Inside the page, so it follows web.js's swaps of <main>. #}
 {% macro builder_tabs(active) -%}
 <nav class="subtabs" aria-label="builder mode">

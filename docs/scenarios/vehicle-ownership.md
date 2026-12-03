@@ -1,5 +1,7 @@
 # Scenario set: vehicle ownership (new vs lease vs used)
 
+> Historical record. ADR numbers cited here that are not in `docs/adr/` were pruned on 2026-12-03 (only ADRs describing current architecture were kept); see git history for their text.
+
 Three competing scenarios over the **same horizon**, compared against each other
 (ADR-0006). Every vehicle-related object is tagged `vehicle` (ADR-0023). Prices are
 entered including HST. Insurance and registration are optional `FixedCost`s.

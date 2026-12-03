@@ -15,7 +15,7 @@ class IndexingRule(Rule):
         self.rate = rate
         self.anchor = anchor
         self.divisor = divisor
-        # Cash flow adjustments (ADR-0062): [(month, new base, divisor)] in month order,
+        # Cash flow adjustments: [(month, new base, divisor)] in month order,
         # from flows/adjustment.steps_for; None without adjustments.
         self.steps = steps
 

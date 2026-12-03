@@ -1,5 +1,7 @@
 # Responses to CRITIQUE.md
 
+> Historical record. ADR numbers cited here that are not in `docs/adr/` were pruned on 2026-12-03 (only ADRs describing current architecture were kept); see git history for their text.
+
 The user's answer to each finding, taken one at a time, starting 2026-11-09.
 Option letters refer to the options offered at the time; the decision column states the choice in full.
 

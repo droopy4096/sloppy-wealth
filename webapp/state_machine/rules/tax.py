@@ -22,9 +22,9 @@ SUMMED = ("taxable", "deductions", "poolIn", "used", "poolOut", "incomeTax", "ow
 
 class TaxRule(Rule):
     """One flat rate on taxable income less deductions; deductions the month cannot
-    absorb carry forward in ``tax.pool`` (ADR-0048). Per person (ADR-0061): each has
+    absorb carry forward in ``tax.pool``. Per person (ADR-0061): each has
     their own accumulator, pool and rate (``person.current_tax_rate``: their
-    retirementTaxRate once they retired, ADR-0059) and pays their own TAX movement
+    retirementTaxRate once they retired) and pays their own TAX movement
     (source: the person id; None with one person). ``household.tax_detail`` is the
     household view: the person's detail with one person, else the sums plus
     ``persons`` (person id -> detail)."""

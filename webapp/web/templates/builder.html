@@ -3,10 +3,10 @@
    own_figure, settings_form, form_templates, edit, actions, add_icon, chart, card_title,
    builder_tabs with context %}
 {% from "_timeline.html" import sprite, icon with context %}
-{# The builder as cards (ADR-0070): sections by person, then Household; categories
+{# The builder as cards: sections by person, then Household; categories
    stacked vertically; each section, category and card collapses (<details>); web.js
    keeps which are open. Figures are estimates (greyed, with a tooltip). Each item has
-   its type's icon and its timeline's colour, as on the Timeline tab (ADR-0076). #}
+   its type's icon and its timeline's colour, as on the Timeline tab. #}
 
 {% macro rows_table(card) -%}
 {% if card.rows %}

@@ -1,4 +1,4 @@
-"""Early-closure penalty by the term's formula (ADR-0073 decision 4, ADR-0047 amendment).
+"""Early-closure penalty by the term's formula.
 
     cd webapp && .venv/bin/python -m unittest state_machine.tests.test_closure_penalty
 """

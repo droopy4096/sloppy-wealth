@@ -27,7 +27,7 @@ step and cash balances), recorded by `results.Recorder` at `Order.CLOSE`.
 | investments | Sum of account balances and pension values. |
 | assets | Sum of property and vehicle values. |
 | debts | Sum of mortgage balances (positive = owed). |
-| assetsNetWorth | investments + assets − debts (wealth held outside cash, ADR-0050). |
+| assetsNetWorth | investments + assets − debts (wealth held outside cash). |
 | netWorth | cash + assetsNetWorth. |
 | *limit columns* | Only when the scenario has a limits item: CA `rrspRoom`, `tfsaRoom` (room left at month end; `None` before the room's as-of month); US `k401Limit`, `iraLimit`, `hsaLimit` (left this calendar year; `None` before `limitYear`). Household totals over persons. From `jurisdiction.limits.remaining`. |
 | realNetWorth | netWorth in dollars of the base date (`dollarsOf`, default horizon start): netWorth / (1 + annualInflation)^((m − base)/12), rounded. Equal to netWorth without inflation. |
@@ -58,7 +58,7 @@ Point fields:
 | interest | mortgage | LOAN_INTEREST of the month. |
 | paid | mortgage | LOAN_PAYMENT + PREPAYMENT + LOAN_PAYOFF + INTEREST_ADJUSTMENT of the month. |
 | principalPaid | mortgage | paid − interest. |
-| closingPenalty | mortgage with a term | The penalty if the loan were closed after this month (ADR-0073). |
+| closingPenalty | mortgage with a term | The penalty if the loan were closed after this month. |
 
 ## ledger
 
@@ -108,6 +108,6 @@ Computed from a scenario or a run; nothing here changes the run.
 | Cards and estimates | `state_machine/cards.py` `cards` | inside the builder view | Items grouped by person and category; per item an estimated monthly figure for the base month (own indexing, percentages of their stated basis, mortgage payments from their terms; taxable inflows after tax). No engine run. |
 | Summary | `views.summary` | builder view, run, compare | `dollarsOf` (base month), `retirement` (first person's), `retirements` per person when several. |
 | Ledger month | `views.ledger_month` | `POST /api/view/ledger` | One month: movements with signed `cash`, `net_cash`, balances, tax detail, events with follow-up depth. |
-| Break-even | `state_machine/break_even.py` `break_even` | `POST /api/view/break-even` | Per month a property is owned: hypothetical sale's net proceeds (value − selling costs − mortgage balance − closing penalty) vs net investment, in variants `ownership` (without `alsoWhenRenting` expenses) and `all`; break-even and rent equivalent (ADR-0073). |
-| Vehicle cost of ownership | `state_machine/vehicle_cost.py` `cost_of_ownership` | `POST /api/view/vehicle-cost` | Per month a vehicle is owned: paid so far (purchase or carried-in value, associated expenses and costs, loan interest and penalties), net value, cost per month = (paid − net value) / months owned (ADR-0074). |
-| Timeline | `webapp/timeline.py` `layout` | `POST /api/timeline` | Lanes, links, dots, arrows, guides of every item on a time axis (ADR-0066); the base of the Timeline tab's model (`timeline_builder.py`, `POST /api/view/timeline-builder`, ADR-0075), drawn in the browser. |
+| Break-even | `state_machine/break_even.py` `break_even` | `POST /api/view/break-even` | Per month a property is owned: hypothetical sale's net proceeds (value − selling costs − mortgage balance − closing penalty) vs net investment, in variants `ownership` (without `alsoWhenRenting` expenses) and `all`; break-even and rent equivalent. |
+| Vehicle cost of ownership | `state_machine/vehicle_cost.py` `cost_of_ownership` | `POST /api/view/vehicle-cost` | Per month a vehicle is owned: paid so far (purchase or carried-in value, associated expenses and costs, loan interest and penalties), net value, cost per month = (paid − net value) / months owned. |
+| Timeline | `webapp/timeline.py` `layout` | `POST /api/timeline` | Lanes, links, dots, arrows, guides of every item on a time axis; the base of the Timeline tab's model (`timeline_builder.py`, `POST /api/view/timeline-builder`), drawn in the browser. |
