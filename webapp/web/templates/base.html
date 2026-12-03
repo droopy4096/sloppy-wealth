@@ -82,6 +82,52 @@
     table .tb-icon { vertical-align: -3px; }
     table.flat td.type { white-space: nowrap; }
     details.card.off, tr.off td { color: #999; }
+    /* Charts (ADR-0078): the dataviz palette's slots 1-4, light surface; a crosshair and a
+       readout per month on :hover. */
+    details.chart-box { margin: .6rem 0 1rem; }
+    .chart-grid { display: grid; gap: 1rem; margin-top: .6rem; max-width: 56rem; }
+    figure.chart { --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+                   --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+                   --grid: #e1e0d9; --axis: #c3c2b7;
+                   margin: 0; padding: .6rem .8rem .5rem; background: var(--surface);
+                   border: 1px solid rgba(11, 11, 11, .10); border-radius: 8px; }
+    figure.chart figcaption { margin-bottom: .2rem; }
+    figure.chart .legend { display: flex; flex-wrap: wrap; gap: .2rem 1rem; list-style: none;
+                           margin: 0 0 .2rem; padding: 0; font-size: .85rem; color: var(--ink2); }
+    figure.chart .legend .key { display: inline-block; width: 14px; height: 0; margin-right: .4rem;
+                                border-top: 2px solid; vertical-align: middle; }
+    figure.chart .legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+                                margin-right: .4rem; border: 2px solid var(--surface);
+                                box-shadow: 0 0 0 1px var(--axis); }
+    figure.chart svg { display: block; width: 100%; height: auto; font-size: 12px; }
+    figure.chart .grid line { stroke: var(--grid); stroke-width: 1; }
+    figure.chart .grid line.zero { stroke: var(--axis); }
+    figure.chart .grid line.tick { stroke: var(--axis); }
+    figure.chart .grid text, figure.chart text.end { fill: var(--muted); }
+    figure.chart text.end { fill: var(--ink2); }
+    figure.chart .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    figure.chart .area { stroke: var(--surface); stroke-width: 2; }
+    figure.chart .pt { stroke: var(--surface); stroke-width: 2; }
+    figure.chart .s1.ln, figure.chart .key.s1 { stroke: var(--s1); border-color: var(--s1); }
+    figure.chart .s2.ln, figure.chart .key.s2 { stroke: var(--s2); border-color: var(--s2); }
+    figure.chart .s3.ln, figure.chart .key.s3 { stroke: var(--s3); border-color: var(--s3); }
+    figure.chart .s4.ln, figure.chart .key.s4 { stroke: var(--s4); border-color: var(--s4); }
+    figure.chart .key.total { stroke: var(--ink); }
+    figure.chart .area.s1, figure.chart .pt.s1, figure.chart .dot.s1 { fill: var(--s1); background: var(--s1); }
+    figure.chart .area.s2, figure.chart .pt.s2, figure.chart .dot.s2 { fill: var(--s2); background: var(--s2); }
+    figure.chart .area.s3, figure.chart .pt.s3, figure.chart .dot.s3 { fill: var(--s3); background: var(--s3); }
+    figure.chart .area.s4, figure.chart .pt.s4, figure.chart .dot.s4 { fill: var(--s4); background: var(--s4); }
+    figure.chart .area { fill-opacity: .45; }
+    figure.chart .col .hit { fill: transparent; }
+    figure.chart .col .cross { stroke: var(--axis); stroke-width: 1; }
+    figure.chart .col .cross, figure.chart .col .tip { visibility: hidden; pointer-events: none; }
+    figure.chart .col:hover .cross, figure.chart .col:hover .tip { visibility: visible; }
+    figure.chart .tip rect { fill: var(--surface); stroke: var(--axis); stroke-width: 1; }
+    figure.chart .tip text { fill: var(--ink2); }
+    figure.chart .tip text.head { fill: var(--ink); font-weight: 600; }
+    figure.chart .tip text.val { fill: var(--ink); font-weight: 600; }
+    figure.chart .tip .key { stroke-width: 2; }
+    figure.chart .note { margin: .2rem 0 0; font-size: .8rem; }
     .estimate { color: #888; font-variant-numeric: tabular-nums; }
     table.rows { margin: .3rem 0; background: #fff; }
     table.rows td { vertical-align: top; }

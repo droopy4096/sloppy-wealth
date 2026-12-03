@@ -2,6 +2,7 @@
 
     cd webapp && .venv/bin/python -m unittest test_timeline_builder
 """
+import gzip
 import json
 import pathlib
 import re
@@ -530,6 +531,94 @@ class Tabs(unittest.TestCase):
             self.assertEqual([(href, label) for _, href, label in tabs],
                              [("/", "Classic"), ("/timeline", "Timeline"), ("/flat", "Advanced")])
             self.assertEqual([label for on, _, label in tabs if on], [current])
+
+
+class Charts(unittest.TestCase):
+    """ADR-0078: charts drawn on the server for the Run and break-even pages."""
+
+    months = [f"2027-{m:02d}" for m in range(1, 13)] + ["2028-01", "2028-02"]
+
+    def test_numbers_on_the_axis(self):
+        from web import charts
+        self.assertEqual((charts.compact(900), charts.compact(12_000), charts.compact(1_500_000),
+                          charts.compact(-250_000), charts.full(1234567.4)),
+                         ("900", "12K", "1.5M", "-250K", "1,234,567"))
+        low, high, step = charts._ticks(120, 480_000)
+        self.assertEqual((low, high), (0, 500_000))               # zero is always in
+        low, high, step = charts._ticks(-1_300_000, 6_500_000)
+        self.assertLessEqual(low, -1_300_000)
+        self.assertGreaterEqual(high, 6_500_000)
+
+    def test_a_line_chart_has_ticks_paths_ends_and_a_column_per_month(self):
+        from web import charts
+        n = len(self.months)
+        c = charts.line_chart(self.months, [
+            {"cls": "s1", "label": "A", "values": [float(i) * 100 for i in range(n)]},
+            {"cls": "s2", "label": "B", "values": [float(i) * 100 + 5 for i in range(n)]}],
+            title="T")
+        self.assertEqual(len(c["columns"]), n)
+        self.assertEqual([t["label"] for t in c["xticks"]], ["2027", "2028"])   # the Januaries
+        self.assertTrue(any(t["zero"] for t in c["yticks"]))
+        self.assertEqual(len(c["marks"]), 2)
+        self.assertEqual(len(c["labels"]), 1)       # the two ends are too close: the legend names them
+        self.assertEqual([r["label"] for r in c["columns"][3]["rows"]], ["A", "B"])
+
+    def test_bands_stack_up_and_debts_down(self):
+        from web import charts
+        c = charts.stacked_chart(self.months[:3], [
+            {"cls": "s1", "label": "Cash", "values": [10.0, 10.0, 10.0]},
+            {"cls": "s2", "label": "Debts", "values": [-4.0, 0.0, -4.0], "below": True,
+             "magnitude": True}], title="T", total={"label": "Net"})
+        zero = next(t["y"] for t in c["yticks"] if t["zero"])
+        cash, debts = c["marks"]
+        # Cash's top edge is above the zero line (smaller y), debts' bottom edge below it, and
+        # a month with no debt sits on the zero line, not on the top of the stack.
+        ys = lambda d: [float(p.split(",")[1]) for p in d[1:].split(" L")]
+        self.assertTrue(all(y < zero for y in ys(cash["d"])))
+        self.assertGreater(ys(debts["d"])[0], zero)
+        self.assertAlmostEqual(ys(debts["d"])[1], zero, places=1)
+        # The readout: the total first, debts as a positive amount.
+        rows = c["columns"][0]["rows"]
+        self.assertEqual([(r["label"], r["value"]) for r in rows],
+                         [("Net", "6"), ("Cash", "10"), ("Debts", "4")])
+
+    def test_break_even_charts(self):
+        from web import charts
+        rows = [{"month": f"2027-{m:02d}", "monthsOwned": m, "netProceeds": str(100 + m * 10),
+                 "ownership": {"netInvestment": "150", "rentEquivalent": str(40 - m * 4)},
+                 "all": {"netInvestment": "150", "rentEquivalent": str(40 - m * 4)}}
+                for m in range(1, 13)]
+        view = {"rows": rows, "summary": {"breakEvenMonth": {"ownership": "2027-06", "all": "2027-06"}}}
+        first, second = charts.break_even_charts(view, from_month=6)
+        self.assertEqual(len(first["dots"]), 1)                  # the same month: one dot
+        self.assertEqual(len(first["dot_legend"]), 1)
+        self.assertIn("2027-06", first["dot_legend"][0]["label"])
+        self.assertEqual(len(second["columns"]), 7)             # from the 6th month owned
+        self.assertIn("same", second["note"])
+        # Nothing to draw: no chart.
+        self.assertEqual(charts.break_even_charts({"rows": rows[:1]}), [])
+        self.assertEqual(charts.run_charts([], "2026-11"), [])
+
+    def test_the_pages_have_an_optional_charts_section(self):
+        client = app.app.test_client()
+        s = scenario(SALARY, HOUSE)
+        html = client.post("/run", data={"scenario": json.dumps(s)}).data
+        try:
+            html = gzip.decompress(html)
+        except OSError:
+            pass
+        html = html.decode()
+        self.assertRegex(html, r'<details class="chart-box" data-key="charts-run">')   # closed
+        self.assertEqual(html.count('<figure class="chart">'), 2)
+        self.assertIn("What it is made of", html)
+        self.assertIn('<table class="sticky">', html)            # the table is still there
+        html = client.post("/run/break-even", data={"scenario": json.dumps(s)}).data
+        try:
+            html = gzip.decompress(html)
+        except OSError:
+            pass
+        html = html.decode()
+        self.assertIn('data-key="charts-break-even"', html)
 
 
 if __name__ == "__main__":

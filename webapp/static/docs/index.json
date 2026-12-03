@@ -599,6 +599,11 @@
      "slug": "docs-adr-0077-navigation-tabs",
      "title": "ADR-0077: Navigation as tabs; one Builder tab with three modes",
      "path": "docs/adr/0077-navigation-tabs.md"
+    },
+    {
+     "slug": "docs-adr-0078-run-charts",
+     "title": "ADR-0078: Optional charts on the net worth (Run) and break-even pages",
+     "path": "docs/adr/0078-run-charts.md"
     }
    ]
   },

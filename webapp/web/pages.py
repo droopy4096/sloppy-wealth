@@ -25,7 +25,7 @@ from pathlib import Path
 from flask import Blueprint, abort, render_template, request
 from markupsafe import Markup
 
-from . import client, icons, timeline_view
+from . import charts, client, icons, timeline_view
 
 web = Blueprint("web", __name__, template_folder="templates", static_folder="static",
                 static_url_path="/web/static")
@@ -522,8 +522,9 @@ def run():
     scenario, messages = posted_scenario()
     answer, error = _run(scenario)
     rows = [] if error else answer["result"]["rows"]
-    return page("run.html", scenario, messages, rows=rows, error=error,
-                summary=answer.get("summary", NO_SUMMARY))
+    summary = answer.get("summary", NO_SUMMARY)
+    return page("run.html", scenario, messages, rows=rows, error=error, summary=summary,
+                charts=charts.run_charts(rows, summary["dollarsOf"]))
 
 
 @web.route("/run/holdings", methods=["GET", "POST"])
@@ -554,7 +555,7 @@ def run_break_even():
                     error=answer["messages"][0])
     view = answer.get("view")
     return page("break_even.html", scenario, messages, properties=answer["properties"],
-                view=view, error=None)
+                view=view, error=None, charts=charts.break_even_charts(view) if view else [])
 
 
 @web.route("/run/vehicle-cost", methods=["GET", "POST"])
