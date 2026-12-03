@@ -30,7 +30,7 @@ about unsaved changes.
 | **New** | Start an empty scenario, choosing its jurisdiction. |
 | **Save** | Download the scenario as a JSON file. |
 | **Load** | Open a saved scenario file. |
-| **Builder** | Build and edit your scenario. Three modes, as tabs at the top of the page; the Builder tab opens the one you used last. **Classic**: your scenario as cards, grouped by person and by category. **Advanced**: the same items as one list, with all the "add" forms grouped by category. **Timeline**: the items on their timelines: the household's, each person's, and a branch for each item that lasts, with a one-line card for each. Every item has the icon of its type and the colour of its timeline in all three. |
+| **Builder** | Build and edit your scenario. Three modes, as tabs at the top of the page; the Builder tab opens the one you used last. **Classic**: your scenario as cards, grouped by person and by category. **Timeline**: the items on their timelines: the household's, each person's, and a branch for each item that lasts, with a one-line card for each. **Advanced**: the same items as one list, with all the "add" forms grouped by category. Every item has the icon of its type and the colour of its timeline in all three. |
 | **Run** | The month-by-month results: cash, investments, property and vehicles, debts and net worth, also in today's dollars. |
 | **Compare** | Run two saved scenarios side by side. |
 | **Help** | This guide. |

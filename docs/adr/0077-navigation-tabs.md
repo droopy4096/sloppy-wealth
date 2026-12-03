@@ -14,8 +14,9 @@ three separate items between the other pages, in no particular order.
    Compare, Help**. The current page's tab is highlighted. The jurisdiction badge stays
    at the left; Save is an action (it downloads the file), not a page.
 2. **One Builder tab, three modes**, shown as a second row of tabs inside the page:
-   **Classic** (the cards, `/`), **Advanced** (the flat list, `/flat`) and **Timeline**
-   (`/timeline`). The Builder tab is highlighted on all three.
+   **Classic** (the cards, `/`), **Timeline** (`/timeline`) and **Advanced** (the flat
+   list, `/flat`), in that order (owner's amendment 2026-12-02: first Classic, Advanced,
+   Timeline). The Builder tab is highlighted on all three.
 3. **The Builder tab opens the mode last used in this browser tab** (Classic the first
    time). It is kept in the tab's `sessionStorage` with the scenario, so it is gone when
    the tab is.

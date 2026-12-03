@@ -524,11 +524,11 @@ class Tabs(unittest.TestCase):
         self.assertEqual(nav.count("data-builder"), 1)             # the one Builder tab
 
     def test_each_mode_shows_the_three_tabs_with_its_own_current(self):
-        for url, current in (("/", "Classic"), ("/flat", "Advanced"), ("/timeline", "Timeline")):
+        for url, current in (("/", "Classic"), ("/timeline", "Timeline"), ("/flat", "Advanced")):
             sub = re.search(r'<nav class="subtabs"[^>]*>(.*?)</nav>', self.page(url), re.S).group(1)
             tabs = re.findall(r'<a class="tab( active)?" href="([^"]+)"[^>]*>([^<]+)</a>', sub)
             self.assertEqual([(href, label) for _, href, label in tabs],
-                             [("/", "Classic"), ("/flat", "Advanced"), ("/timeline", "Timeline")])
+                             [("/", "Classic"), ("/timeline", "Timeline"), ("/flat", "Advanced")])
             self.assertEqual([label for on, _, label in tabs if on], [current])
 
 

@@ -100,8 +100,8 @@
 <nav class="subtabs" aria-label="builder mode">
   {% for key, endpoint, label, tip in [
        ("cards", "web.builder", "Classic", "your scenario as cards, by person and category"),
-       ("flat", "web.flat", "Advanced", "every item in one list, with all the add forms"),
-       ("timeline", "web.timeline_page", "Timeline", "the scenario on its timelines: build and edit it there")] -%}
+       ("timeline", "web.timeline_page", "Timeline", "the scenario on its timelines: build and edit it there"),
+       ("flat", "web.flat", "Advanced", "every item in one list, with all the add forms")] -%}
   <a class="tab{% if key == active %} active{% endif %}" href="{{ url_for(endpoint) }}" title="{{ tip }}"{% if key == active %} aria-current="page"{% endif %}>{{ label }}</a>
   {% endfor -%}
 </nav>
