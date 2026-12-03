@@ -15,11 +15,17 @@ decisions) are in [CLAUDE.md](../CLAUDE.md); details in `webapp/state_machine/OB
 - Every request is self-contained; nothing is stored server-side (ADR-0003, ADR-0008).
 
 ## 2. Layering
+```mermaid
+flowchart TB
+    B["Browser tab<br/>scenario in sessionStorage"]
+    W["webapp/web/<br/>Flask + Jinja pages"]
+    A["webapp/api.py<br/>blueprint /api"]
+    E["webapp/state_machine/<br/>engine core"]
+    B -->|"form posts + scenario JSON"| W
+    W -->|"JSON via web/client.py"| A
+    A -->|"calls"| E
 ```
-Browser tab  --form posts + scenario JSON-->  webapp/web/   (Flask + Jinja pages)
-webapp/web/  --JSON (HTTP or in-process)-->   webapp/api.py (blueprint /api)
-webapp/api.py --calls-->                      webapp/state_machine/ (engine)
-```
+
 - **Engine core** (`state_machine/`): platform-agnostic, stdlib only, no Flask, no UI or
   storage code. Data in (scenario dict), data out (JSON-shaped dicts) (ADR-0003).
 - **Stateless**: an invocation takes the complete scenario and returns a result; nothing is
@@ -75,12 +81,20 @@ webapp/state_machine/
 ```
 
 ## 4. Pipeline (one run)
-1. `upgrade` (older forms to current; adds `jurisdiction: "CA"` if missing) ->
-2. `enabled.active` (drop items with `"enabled": false` and everything referring to them) ->
-3. `triggers.resolve` (write trigger dates into targets) -> `validate` ->
-4. `compiler.compile_scenario`: factories return emitters, `prepare(env)` on each ->
-5. `ScenarioRunner.run`: INITIAL step, then each month, emitters in key order, events applied
-   at once -> 6. `results.assemble`.
+```mermaid
+flowchart TB
+    U["upgrade<br/>older forms to current"]
+    EN["enabled.active<br/>drop switched-off items"]
+    T["triggers.resolve<br/>write trigger dates"]
+    V["validate"]
+    C["compiler.compile_scenario<br/>factories give emitters"]
+    R["ScenarioRunner.run<br/>INITIAL, then each month"]
+    S["results.assemble"]
+    U --> EN --> T --> V --> C --> R --> S
+```
+
+- `upgrade` adds `jurisdiction: "CA"` if missing; `enabled.active` also drops everything
+  referring to an off item; `prepare(env)` runs on each emitter after compiling.
 - `run_detailed(scenario)` returns `{rows, holdings, ledger, tax, events}`; `run` returns rows;
   `simulate` returns the Household without validating or assembling.
 - Validation accepts only what the scenario's jurisdiction offers.
@@ -132,6 +146,20 @@ webapp/state_machine/
   mortgage; sale, improvement, marketAdjustment on an asset; placed at the host's slot),
   `ScenarioEmitter` (retirement, tax, results recorder; ordinal -1).
 - Event classes: `LifecycleEvent`, `FlowEvent`, `ValuationEvent`, `StateEvent`.
+```mermaid
+flowchart TB
+    M["Month starts"]
+    K["Take next emitter due,<br/>in (order, ordinal, sub) order"]
+    EM["emit(): decide, never change state"]
+    AP["apply(): change Household via move()"]
+    F["Follow-up events, depth-first"]
+    X["CLOSE: results row"]
+    M --> K --> EM --> AP
+    AP --> F --> AP
+    AP -->|"more emitters"| K
+    AP -->|"none left"| X
+```
+
 - Order key `(order, ordinal, sub)`: `order` = `clock.Order` number (100 apart; any int between
   is allowed), `ordinal` = item index (holding slot; host slot for modifiers), `sub` breaks
   ties. A duplicate key raises at registration.
@@ -184,6 +212,15 @@ webapp/state_machine/
 - A `trigger` item `{event, target, action: start|end|startAndEnd, on: start|end}` writes the
   event item's date into the target (`triggers.resolve`, before validation); the engine
   otherwise sees plain dates (ADR-0065).
+```mermaid
+flowchart TB
+    EV["Event item<br/>has a date"]
+    TR["trigger item<br/>action: start / end / startAndEnd<br/>on: start / end"]
+    TG["Target item<br/>start or end date written"]
+    EN["Engine sees plain dates"]
+    EV --> TR --> TG --> EN
+```
+
 - Each type's date field is in `triggers.START_FIELD`; recurring types in `RECURRING` (they
   also have `endDate`). `end` = last month is the month before the event; `startAndEnd` only
   in the event's month.
