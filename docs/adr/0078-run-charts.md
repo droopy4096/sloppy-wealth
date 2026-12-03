@@ -44,3 +44,14 @@ several hundred rows. The app drew no charts.
   of it, so they are capped at 140 per chart (a month each, or every few months; each at
   least 4px wide).
 - Four drawings from one small module; a fifth is a function that returns a spec.
+
+## Amendment 2026-12-02: drawn when first opened
+The charts added about 270 KB (33 KB compressed) to a long Run page, drawn or not. Owner's
+decision: load them only when the section is opened. The section is now empty on the page
+(`data-src`); when it is first opened (or comes back open on a later page) `web.js` posts
+the stored scenario to `/run/charts` or `/run/break-even/charts?property=<id>` and puts the
+answer, the drawings, in the section. Decision 1's "closed by default" and decision 4's
+"no JavaScript" are amended: the drawing is still server-side SVG with a CSS hover, but a
+few lines of script fetch it. Consequences: pages that never open the charts carry none of
+them; opening costs one scenario run (about 0.5 s, the spinner shows) and the drawings'
+size (33 KB compressed on the largest page).

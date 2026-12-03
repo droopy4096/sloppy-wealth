@@ -522,9 +522,19 @@ def run():
     scenario, messages = posted_scenario()
     answer, error = _run(scenario)
     rows = [] if error else answer["result"]["rows"]
+    return page("run.html", scenario, messages, rows=rows, error=error,
+                summary=answer.get("summary", NO_SUMMARY))
+
+
+@web.route("/run/charts", methods=["POST"])
+def run_charts_fragment():
+    """The Run page's charts, drawn when its Charts section is opened (ADR-0078)."""
+    scenario, _ = posted_scenario()
+    answer, error = _run(scenario)
+    rows = [] if error else answer["result"]["rows"]
     summary = answer.get("summary", NO_SUMMARY)
-    return page("run.html", scenario, messages, rows=rows, error=error, summary=summary,
-                charts=charts.run_charts(rows, summary["dollarsOf"]))
+    return render_template("_charts_fragment.html", error=error,
+                           charts=charts.run_charts(rows, summary["dollarsOf"]))
 
 
 @web.route("/run/holdings", methods=["GET", "POST"])
@@ -555,7 +565,19 @@ def run_break_even():
                     error=answer["messages"][0])
     view = answer.get("view")
     return page("break_even.html", scenario, messages, properties=answer["properties"],
-                view=view, error=None, charts=charts.break_even_charts(view) if view else [])
+                view=view, error=None)
+
+
+@web.route("/run/break-even/charts", methods=["POST"])
+def break_even_charts_fragment():
+    """A property's charts, drawn when the Charts section is opened (ADR-0078)."""
+    scenario, _ = posted_scenario()
+    answer = client.call("/view/break-even", {"scenario": scenario,
+                                              "property": request.args.get("property")})
+    if not answer.get("ok"):
+        return render_template("_charts_fragment.html", charts=[], error=answer["messages"][0])
+    return render_template("_charts_fragment.html", error=None,
+                           charts=charts.break_even_charts(answer.get("view") or {}))
 
 
 @web.route("/run/vehicle-cost", methods=["GET", "POST"])

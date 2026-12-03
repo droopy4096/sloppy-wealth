@@ -599,26 +599,36 @@ class Charts(unittest.TestCase):
         self.assertEqual(charts.break_even_charts({"rows": rows[:1]}), [])
         self.assertEqual(charts.run_charts([], "2026-11"), [])
 
-    def test_the_pages_have_an_optional_charts_section(self):
-        client = app.app.test_client()
-        s = scenario(SALARY, HOUSE)
-        html = client.post("/run", data={"scenario": json.dumps(s)}).data
+    def body(self, url, scenario_):
+        data = app.app.test_client().post(url, data={"scenario": json.dumps(scenario_)}).data
         try:
-            html = gzip.decompress(html)
+            data = gzip.decompress(data)
         except OSError:
             pass
-        html = html.decode()
-        self.assertRegex(html, r'<details class="chart-box" data-key="charts-run">')   # closed
+        return data.decode()
+
+    def test_the_pages_have_an_empty_charts_section_until_it_is_opened(self):
+        s = scenario(SALARY, HOUSE)
+        html = self.body("/run", s)
+        self.assertRegex(html, r'<details class="chart-box" data-key="charts-run" data-src="/run/charts">')
+        self.assertNotIn('<figure class="chart">', html)            # nothing drawn yet
+        self.assertIn('<table class="sticky">', html)               # the table is there
+        html = self.body("/run/break-even?property=h", s)
+        self.assertIn('data-key="charts-break-even" data-src="/run/break-even/charts?property=h"', html)
+        self.assertNotIn('<figure class="chart">', html)
+
+    def test_opening_the_section_gets_the_charts(self):
+        s = scenario(SALARY, HOUSE)
+        html = self.body("/run/charts", s)
         self.assertEqual(html.count('<figure class="chart">'), 2)
         self.assertIn("What it is made of", html)
-        self.assertIn('<table class="sticky">', html)            # the table is still there
-        html = client.post("/run/break-even", data={"scenario": json.dumps(s)}).data
-        try:
-            html = gzip.decompress(html)
-        except OSError:
-            pass
-        html = html.decode()
-        self.assertIn('data-key="charts-break-even"', html)
+        self.assertNotIn("<html", html)                             # a fragment, not a page
+        html = self.body("/run/break-even/charts?property=h", s)
+        self.assertEqual(html.count('<figure class="chart">'), 2)
+        self.assertIn("Net proceeds and invested", html)
+        # A scenario that cannot be run answers with the reason, not a chart.
+        bad = dict(scenario(SALARY), horizon={"start": "2027-01-01", "end": "2026-01-01"})
+        self.assertNotIn('<figure class="chart">', self.body("/run/charts", bad))
 
 
 if __name__ == "__main__":

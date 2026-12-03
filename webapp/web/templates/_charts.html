@@ -29,12 +29,21 @@
 {%- endmacro %}
 
 {# The optional Charts section above a table: closed until opened (web.js keeps it so for
-   the tab, data-key). #}
-{% macro charts_box(charts, key) -%}
-{% if charts %}
-<details class="chart-box" data-key="{{ key }}">
+   the tab, data-key) and empty until then: web.js fetches the drawings from ``src`` when
+   it is first opened (data-src), so a page that is never opened never carries them.
+   ``available``: there is something to chart. #}
+{% macro charts_box(available, key, src) -%}
+{% if available %}
+<details class="chart-box" data-key="{{ key }}" data-src="{{ src }}">
   <summary><b>Charts</b> <span class="muted">&middot; the table below has the same figures</span></summary>
-  <div class="chart-grid">{% for c in charts %}{{ chart(c) }}{% endfor %}</div>
+  <div class="chart-grid"><p class="muted">Drawing the charts&hellip;</p></div>
 </details>
 {% endif %}
+{%- endmacro %}
+
+{# What comes back when the section is opened: the charts, as the section's content. #}
+{% macro charts_fragment(charts, error=none) -%}
+{% if error %}<p class="muted">{{ error }}</p>
+{%- elif not charts %}<p class="muted">Nothing to chart.</p>
+{%- else %}{% for c in charts %}{{ chart(c) }}{% endfor %}{% endif %}
 {%- endmacro %}
