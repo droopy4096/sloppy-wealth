@@ -31,7 +31,7 @@ about unsaved changes.
 | **Save** | Download the scenario as a JSON file. |
 | **Load** | Open a saved scenario file. |
 | **Builder** | Build and edit your scenario. Three modes, as tabs at the top of the page; the Builder tab opens the one you used last. **Classic**: your scenario as cards, grouped by person and by category. **Timeline**: the items on their timelines: the household's, each person's, and a branch for each item that lasts, with a one-line card for each. **Advanced**: the same items as one list, with all the "add" forms grouped by category. Every item has the icon of its type and the colour of its timeline in all three. |
-| **Run** | The month-by-month results: cash, investments, property and vehicles, debts and net worth, also in today's dollars. |
+| **Run** | The month-by-month results: cash, investments, property and vehicles, debts and net worth, also in today's dollars. Open **Charts** above the table for net worth over time and what it is made of. |
 | **Compare** | Run two saved scenarios side by side. |
 | **Help** | This guide. |
 
@@ -81,7 +81,9 @@ The purple chart icon opens a calculator for that item:
 
 - **Property: break-even and rent equivalent.** Each month, what a sale would bring
   (after selling costs, the mortgage and its early-closure penalty) against everything
-  paid for the property, and the rent that would have cost the same.
+  paid for the property, and the rent that would have cost the same. Open **Charts** for
+  two drawings: net proceeds against invested (a dot where owning breaks even) and the
+  rent equivalent per month. Hover a chart for every value in that month.
 - **Vehicle: cost of ownership.** Each month, everything paid for the vehicle so far, less
   its value, per month owned.
 

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_charts.html" import charts_box with context %}
 {% block title %}Break-even{% endblock %}
 {% block content %}
 <h1>Break-even: {{ scenario.name }}</h1>
@@ -22,6 +23,7 @@ ahead). <i>Owner</i> costs leave out expenses a renter pays too (marked "also wh
 renting"); <i>all</i> costs keep them. Hover a heading for its formula. Nominal dollars
 (ADR-0073).</p>
 {% for note in view.notes %}<p class="muted">{{ note }}</p>{% endfor %}
+{{ charts_box(view.rows|length > 1, "charts-break-even", url_for('web.break_even_charts_fragment', property=view.property)) }}
 {% set cur = view.summary.current %}
 <table class="summary">
   <tr><th></th><th title="without expenses a renter pays too (utilities...)">Owner costs</th><th title="every expense and cost linked to the property">All costs</th></tr>

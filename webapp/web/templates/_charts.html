@@ -1,0 +1,49 @@
+{# A chart from web/charts.py (ADR-0078): a legend, then the drawing as SVG. The crosshair
+   and the readout of every series at the month under the pointer are CSS (:hover on a
+   column of the drawing), so no script. The page's table is the chart's table view. #}
+{% macro chart(c) -%}
+<figure class="chart">
+  <figcaption><b>{{ c.title }}</b>{% if c.sub %} <span class="muted">&middot; {{ c.sub }}</span>{% endif %}</figcaption>
+  <ul class="legend">
+    {%- for s in c.legend %}<li><span class="key {{ s.cls }}"></span>{{ s.label }}</li>{% endfor -%}
+    {%- for d in c.dot_legend %}<li><span class="dot {{ d.cls }}"></span>{{ d.label }}</li>{% endfor -%}
+  </ul>
+  <svg viewBox="0 0 {{ c.w }} {{ c.h }}" role="img" aria-label="{{ c.alt }}">
+    <g class="grid">
+      {%- for t in c.yticks %}<line x1="{{ c.x0 }}" x2="{{ c.x1 }}" y1="{{ t.y }}" y2="{{ t.y }}"{% if t.zero %} class="zero"{% endif %}/><text x="{{ c.x0 - 8 }}" y="{{ t.y + 4 }}" text-anchor="end">{{ t.label }}</text>{% endfor -%}
+      {%- for t in c.xticks %}<line class="tick" x1="{{ t.x }}" x2="{{ t.x }}" y1="{{ c.y1 }}" y2="{{ c.y1 + 4 }}"/><text x="{{ t.x }}" y="{{ c.y1 + 18 }}" text-anchor="middle">{{ t.label }}</text>{% endfor -%}
+    </g>
+    {%- for m in c.marks %}{% if m.area %}<path class="area {{ m.cls }}" d="{{ m.area }}"/>{% endif %}{% endfor -%}
+    {%- for m in c.marks %}<path class="ln {{ m.cls }}" d="{{ m.d }}"/>{% endfor -%}
+    {%- for d in c.dots %}<circle class="pt {{ d.cls }}" cx="{{ d.x }}" cy="{{ d.y }}" r="5"/>{% endfor -%}
+    {%- for l in c.labels %}<text class="end" x="{{ l.x }}" y="{{ l.y }}">{{ l.text }}</text>{% endfor -%}
+    {%- for k in c.columns %}
+    <g class="col"><rect class="hit" x="{{ k.x - k.half }}" y="{{ c.y0 }}" width="{{ 2 * k.half }}" height="{{ c.y1 - c.y0 }}"/><line class="cross" x1="{{ k.x }}" x2="{{ k.x }}" y1="{{ c.y0 }}" y2="{{ c.y1 }}"/>
+      <g class="tip" transform="translate({{ k.x + k.tx }},{{ c.y0 + 4 }})"><rect width="{{ c.tip_w }}" height="{{ k.h }}" rx="6"/><text class="head" x="10" y="17">{{ k.month }}</text>
+        {%- for r in k.rows %}{% set ty = 17 + c.tip_row * loop.index %}<line class="key {{ r.cls }}" x1="10" x2="22" y1="{{ ty - 4 }}" y2="{{ ty - 4 }}"/><text x="28" y="{{ ty }}">{{ r.label }}</text><text class="val" x="{{ c.tip_w - 10 }}" y="{{ ty }}" text-anchor="end">{{ r.value }}</text>{% endfor -%}
+      </g></g>
+    {%- endfor %}
+  </svg>
+  {% if c.note %}<p class="muted note">{{ c.note }}</p>{% endif %}
+</figure>
+{%- endmacro %}
+
+{# The optional Charts section above a table: closed until opened (web.js keeps it so for
+   the tab, data-key) and empty until then: web.js fetches the drawings from ``src`` when
+   it is first opened (data-src), so a page that is never opened never carries them.
+   ``available``: there is something to chart. #}
+{% macro charts_box(available, key, src) -%}
+{% if available %}
+<details class="chart-box" data-key="{{ key }}" data-src="{{ src }}">
+  <summary><b>Charts</b> <span class="muted">&middot; the table below has the same figures</span></summary>
+  <div class="chart-grid"><p class="muted">Drawing the charts&hellip;</p></div>
+</details>
+{% endif %}
+{%- endmacro %}
+
+{# What comes back when the section is opened: the charts, as the section's content. #}
+{% macro charts_fragment(charts, error=none) -%}
+{% if error %}<p class="muted">{{ error }}</p>
+{%- elif not charts %}<p class="muted">Nothing to chart.</p>
+{%- else %}{% for c in charts %}{{ chart(c) }}{% endfor %}{% endif %}
+{%- endmacro %}

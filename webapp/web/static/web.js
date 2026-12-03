@@ -281,6 +281,23 @@
     }
   }
 
+  // A section with data-src (the charts, ADR-0078) is empty until it is first opened: the
+  // server then draws its content from the stored scenario.
+  async function drawOnOpen(d) {
+    if (!d.dataset.src || d.dataset.loaded) return;
+    d.dataset.loaded = "1";
+    const body = new FormData();
+    body.set("scenario", stored());
+    const target = d.querySelector(".chart-grid"), done = busy();
+    try {
+      target.innerHTML = await (await fetch(d.dataset.src, { method: "POST", body })).text();
+    } catch (e) {
+      delete d.dataset.loaded;
+      target.textContent = "The charts could not be loaded: " + e;
+    }
+    done();
+  }
+
   // Which sections, categories and cards are open is kept for the tab.
   const OPEN = "wealthPlanner.open";
   function restoreOpen() {
@@ -291,6 +308,7 @@
         const now = JSON.parse(sessionStorage.getItem(OPEN) || "{}");
         now[d.dataset.key] = d.open;
         sessionStorage.setItem(OPEN, JSON.stringify(now));
+        if (d.open) drawOnOpen(d);
       });
     });
     // A link to an item opens the details around it.

@@ -47,6 +47,7 @@ found by `compiler.discover()`).
 | `pages.py` | Flask blueprint with the pages (builder, flat builder, run, holdings, ledger, break-even, vehicle cost, timeline, load, new, compare, docs); converts form text to JSON values. |
 | `client.py` | The only way to the engine: calls the API, converts numeric strings to `Decimal`. |
 | `timeline_view.py`, `icons.py`, `templates/_timeline.html` | The Timeline tab's layout and drawing on the server (ADR-0075): rows, columns, shapes, brackets, arrows; item-type icons (files in `static/icons/`) as an SVG sprite. The card and flat builders use the same icons and colours (`pages._visuals`, ADR-0076). |
+| `charts.py`, `templates/_charts.html` | Optional charts on the Run and break-even pages (ADR-0078): the spec of a line or stacked chart as plain geometry, drawn as SVG on the server (crosshair and readout are CSS) when the section is first opened: `web.js` fetches `/run/charts` or `/run/break-even/charts`. |
 | `static/tb_page.js` | The Timeline tab's small script: expand/collapse by hiding tagged rows and pieces, overlay, hover highlights and arrows, the instant tooltip. |
 | `templates/` | Jinja templates (`_items.html` shared by both builders). |
 | `static/web.js` | Keeps the scenario in sessionStorage, posts it, swaps in the returned page. |

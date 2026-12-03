@@ -89,6 +89,8 @@ The browser keeps the scenario in the tab's sessionStorage and posts it (form fi
 | `/run`, `/run/holdings` | `POST /run` |
 | `/run/ledger?month=` | `POST /view/ledger` |
 | `/run/break-even?property=` | `POST /view/break-even` |
+| `/run/charts` (the Run page's charts, fetched when its section is opened, ADR-0078) | `POST /run` |
+| `/run/break-even/charts?property=` (likewise) | `POST /view/break-even` |
 | `/run/vehicle-cost?vehicle=` | `POST /view/vehicle-cost` |
 | `/timeline` | `POST /timeline` |
 
