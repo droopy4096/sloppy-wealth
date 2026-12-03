@@ -23,7 +23,9 @@ looked different on each tab.
 3. **Card builder.** A card has its icon before its name and its border in the item's
    colour; its left edge is a tab in that colour that expands and collapses it (▸ / ▾,
    as on the Timeline tab; the browser's triangle is hidden), away from the on/off
-   tick. The Scenario and person cards keep their own look and get the icon. A linked item in a card's table has its icon and a left edge in its
+   tick. The Scenario and person cards keep their own look and get the icon. A category's
+   cards sit on a grid of equal columns (as many as fit, at least 19rem each), a row's
+   cards equally tall; an open card takes the whole row (owner's request 2026-12-02). A linked item in a card's table has its icon and a left edge in its
    colour.
 4. **Flat builder.** Kept as it was (it is a dense table): the type's icon beside the type
    and a left edge in the item's colour on the row; nothing else changes.

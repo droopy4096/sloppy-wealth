@@ -56,11 +56,14 @@
                        border: 1px solid #cfcfd6; border-radius: 8px; }
     details.category > summary h3 { font-size: 1.05rem; }
     details > summary { cursor: pointer; }
-    .cards { display: flex; flex-wrap: wrap; gap: .6rem; margin: .4rem 0; align-items: flex-start; }
+    /* Cards on a grid: as many equal columns as fit, a row's cards as tall as its tallest;
+       an open card takes the whole row. */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+             gap: .6rem; margin: .4rem 0; align-items: stretch; }
     details.card { border: 1px solid #c8c8d0; border-radius: 6px; padding: .4rem .6rem;
-                   min-width: 15rem; max-width: 100%; background: #fff;
+                   min-width: 0; max-width: 100%; background: #fff;
                    box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
-    details.card[open] { flex-basis: 100%; }
+    details.card[open] { grid-column: 1 / -1; }
     details.card.head { margin: .4rem 0; background: #f4f5fb; border-color: #c4c7d8; }
     /* An item's colour is its timeline's (ADR-0076): the card's border, thicker at the left;
        a row's left edge. */
