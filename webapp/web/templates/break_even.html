@@ -20,8 +20,7 @@ Loan balance − Penalty. <b>Invested</b> = everything paid for the property so 
 <b>Gain</b> = Net proceeds − Invested (positive: ahead). <b>Rent eq.</b> = what owning has
 cost per month so far, the rent that would have cost the same (negative: owning is
 ahead). <i>Owner</i> costs leave out expenses a renter pays too (marked "also when
-renting"); <i>all</i> costs keep them. Hover a heading for its formula. Nominal dollars
-(ADR-0073).</p>
+renting"); <i>all</i> costs keep them. Hover a heading for its formula. Nominal dollars.</p>
 {% for note in view.notes %}<p class="muted">{{ note }}</p>{% endfor %}
 {{ charts_box(view.rows|length > 1, "charts-break-even", url_for('web.break_even_charts_fragment', property=view.property)) }}
 {% set cur = view.summary.current %}

@@ -1,4 +1,4 @@
-"""Canada: RESP accounts with the CESG grant (ADR-0072).
+"""Canada: RESP accounts with the CESG grant.
 
     cd webapp && .venv/bin/python -m unittest state_machine.tests.test_resp
 """

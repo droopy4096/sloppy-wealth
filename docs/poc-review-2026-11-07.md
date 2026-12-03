@@ -1,5 +1,7 @@
 # PoC review: what the Python PoC changed in the planning (2026-11-07)
 
+> Historical record. ADR numbers cited here that are not in `docs/adr/` were pruned on 2026-12-03 (only ADRs describing current architecture were kept); see git history for their text.
+
 Scope: branch `poc/python-flask` (21 commits, 69734e3..049f16b), compared with the ADRs
 and the domain model on `main` (v0.16).
 

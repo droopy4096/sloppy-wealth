@@ -1,4 +1,4 @@
-"""Cash flow adjustments (ADR-0062) and market adjustments of vehicles (ADR-0033 amendment).
+"""Cash flow adjustments and market adjustments of vehicles.
 
     cd webapp && .venv/bin/python -m unittest state_machine.tests.test_adjustment
 """

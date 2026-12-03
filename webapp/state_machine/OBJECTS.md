@@ -363,7 +363,7 @@ WITHDRAW phase (L938–967), item order; skip if not active:
    Decimal(0)`; `monthly = money(bal * annualRate / 12)` (runs even if balance is 0/None).
 2. `if not acct.balance: continue` (None or 0).
 3. amount: `indexed(base, rate, m - first, divisor)`; percent: `f.get("monthly", Decimal(0))`;
-   annuity (ADR-0039 am. 2026-11-11): `final = min(last, end)`; in `final` request the
+   annuity: `final = min(last, end)`; in `final` request the
    whole balance; else if `monthly` unset or `(m - first) % 12 == 0`:
    `monthly = money(balance / annuity_factor(acct.rate, rate, final - m + 1))` (growing
    annuity, g = indexing rate; closed form in `flows/withdrawal.py`), use it.
@@ -412,7 +412,7 @@ Always paid from cash (also covered). Detail written every month.
 | Jurisdiction.on_contribute (ADR-0071) | treatment | `deductible` (CA rrsp) contribution or transfer, not covered: the contributor's `deductions += amount`; pension contributions: in `holdings/pension.py` | InvestmentAccount |
 | TaxRule | taxable, deductions, pool, extra_tax, retired — per person (ADR-0061) | §4.9, once per person: own accumulator, rate (`person.current_tax_rate`) and pool; one TAX movement each (source = person id with several persons); `household.tax_detail` = the person's detail (one person) or the sums + `persons` | Household, Person |
 | PensionValuationRule | base, rate, inflation, first, last, base month | `pension_value` L801 | Pension |
-| RoomLimits: Canada's `jurisdiction.limits` (ADR-0060, `jurisdictions/ca/room.py`) | account type, amount; earned income, TFSA withdrawals per year | `cap`: min(amount, room) and uses it up (before the as-of month or without a room item: unchanged); new room each January: RRSP min(money(rate × earned[y−1]), max(y)), TFSA max(y) + withdrawn[y−1]; max(y) = yearlyMax·(1+g)^(y−maxYear) rounded half-up to $10 / $500 | Contribution, Transfer, AccountOpening, Income, Withdrawal; keyed by (person, type) (ADR-0061): the account's contributor's room, the income owner's earned income, the account owner's TFSA withdrawals; rows show the total per type |
+| RoomLimits: Canada's `jurisdiction.limits` (`jurisdictions/ca/room.py`) | account type, amount; earned income, TFSA withdrawals per year | `cap`: min(amount, room) and uses it up (before the as-of month or without a room item: unchanged); new room each January: RRSP min(money(rate × earned[y−1]), max(y)), TFSA max(y) + withdrawn[y−1]; max(y) = yearlyMax·(1+g)^(y−maxYear) rounded half-up to $10 / $500 | Contribution, Transfer, AccountOpening, Income, Withdrawal; keyed by (person, type) (ADR-0061): the account's contributor's room, the income owner's earned income, the account owner's TFSA withdrawals; rows show the total per type |
 | CapitalGainsRule | — | **no-op** (C-M8) | RealEstate, Vehicle, InvestmentAccount |
 | RealValueRule | netWorth, inflation, offset | §7.1 | Results |
 

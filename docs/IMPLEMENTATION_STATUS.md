@@ -1,5 +1,7 @@
 # Implementation status: planning decisions vs the PoC
 
+> Historical record. ADR numbers cited here that are not in `docs/adr/` were pruned on 2026-12-03 (only ADRs describing current architecture were kept); see git history for their text.
+
 Audit date: 2026-11-10. PoC = **iteration 2** on `poc/python-flask` (developed on `poc/state-machine`, merged 2026-11-18; `webapp/state_machine/`,
 UI `webapp/web/` over the JSON API `webapp/api.py`, spec `webapp/SPEC.md`). Iteration 1 is frozen on tag `poc-iteration-1`; its
 results are the golden suite, so iteration 2 behaves the same.

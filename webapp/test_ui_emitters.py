@@ -174,7 +174,7 @@ class EventsViewWithRealLog(unittest.TestCase):
 
 
 class BuilderCards(unittest.TestCase):
-    """ADR-0070: the builder as cards by person and category; linked items under their
+    """the builder as cards by person and category; linked items under their
     card; adding in context."""
 
     def layout(self, scenario):
@@ -250,7 +250,7 @@ class BuilderCards(unittest.TestCase):
         self.assertTrue(set(parents) <= {"income", "pension"}, parents)
 
     def test_both_views_list_every_item_with_the_same_figure_and_controls(self):
-        """The flat view and the cards use the same data and building blocks (ADR-0070
+        """The flat view and the cards use the same data and building blocks (
         amendment): every item shows in both, with the same figure, switch and delete."""
         def per_item(page):
             found = {}
@@ -318,7 +318,7 @@ class BuilderCards(unittest.TestCase):
             self.assertIn(b"sold more than once", page.data)
 
     def test_editing_an_item_from_its_form(self):
-        """ADR-0070 amendment: the pencil fills the item's form with its values (rates as
+        """the pencil fills the item's form with its values (rates as
         percentages); saving replaces its fields and keeps its id and links."""
         s = copy.deepcopy(SAMPLE)
         house = next(i for i in s["items"] if i["type"] == "property")
@@ -439,7 +439,7 @@ class ChoosingTheJurisdiction(unittest.TestCase):
 
 
 class RespInTheApp(unittest.TestCase):
-    """ADR-0072: the RESP's fields are on Canada's account form, not the US one."""
+    """the RESP's fields are on Canada's account form, not the US one."""
 
     def test_add_an_resp_with_its_grant_history(self):
         client = client_with(ops.empty_scenario())
@@ -457,7 +457,7 @@ class RespInTheApp(unittest.TestCase):
 
 
 class BreakEvenInTheApp(unittest.TestCase):
-    """ADR-0073: the Break-even page, the link from a property card, the new form fields."""
+    """the Break-even page, the link from a property card, the new form fields."""
 
     def scenario(self):
         return {"schemaVersion": 1, "name": "be", "jurisdiction": "CA",
@@ -506,7 +506,7 @@ class BreakEvenInTheApp(unittest.TestCase):
 
 
 class VehicleCostInTheApp(unittest.TestCase):
-    """ADR-0074: the cost-of-ownership page, opened by the chart icon of a vehicle."""
+    """the cost-of-ownership page, opened by the chart icon of a vehicle."""
 
     def test_icon_page_and_api(self):
         s = {"schemaVersion": 1, "name": "car", "jurisdiction": "CA",
@@ -550,7 +550,7 @@ class ExpenseCardCosts(unittest.TestCase):
 
 class VehicleLoanInTheApp(unittest.TestCase):
     def test_a_loan_added_on_the_vehicle_card(self):
-        """ADR-0074 amendment: the vehicle card offers a loan (mortgage) tied to it; it is
+        """the vehicle card offers a loan (mortgage) tied to it; it is
         listed under the vehicle and its interest shows on the cost-of-ownership page."""
         s = {"schemaVersion": 1, "name": "car", "jurisdiction": "CA",
              "horizon": {"start": "2027-01-01", "end": "2031-12-01"}, "openingCash": "20000",

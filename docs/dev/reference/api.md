@@ -49,7 +49,7 @@ either way.
 | POST | `/api/view/break-even` | `{scenario, property}` | `view` (property, name, rows, summary, notes) for the property (default: the first), `properties` [{id, name}]. No properties: `view: null`. |
 | POST | `/api/view/vehicle-cost` | `{scenario, vehicle}` | `view` (vehicle, name, rows, summary, notes, financed) for the vehicle (default: the first), `vehicles` [{id, name}]. No vehicles: `view: null`. |
 | POST | `/api/timeline` | `{scenario}` | The timeline model: `start`, `end`, `lanes`, `links`, `dots`, `arrows`, `guides`, `set_by` (`timeline.layout`). |
-| POST | `/api/compare` | `{a, b}` | `a`, `b` (rows of each run), `summaries` {a, b}. Different horizons: `ok: false` (ADR-0028). |
+| POST | `/api/compare` | `{a, b}` | `a`, `b` (rows of each run), `summaries` {a, b}. Different horizons: `ok: false`. |
 
 Example:
 
@@ -89,7 +89,7 @@ The browser keeps the scenario in the tab's sessionStorage and posts it (form fi
 | `/run`, `/run/holdings` | `POST /run` |
 | `/run/ledger?month=` | `POST /view/ledger` |
 | `/run/break-even?property=` | `POST /view/break-even` |
-| `/run/charts` (the Run page's charts, fetched when its section is opened, ADR-0078) | `POST /run` |
+| `/run/charts` (the Run page's charts, fetched when its section is opened) | `POST /run` |
 | `/run/break-even/charts?property=` (likewise) | `POST /view/break-even` |
 | `/run/vehicle-cost?vehicle=` | `POST /view/vehicle-cost` |
 | `/timeline` | `POST /timeline` |

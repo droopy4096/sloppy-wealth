@@ -33,7 +33,7 @@ def flow_terms(item, env):
     first, last = flow_window(item, env, first)
     amount, per = flow_amount(item)
     rule = IndexingRule.for_item(item, hh.inflation, first, PER[per],
-                                 steps_for(item, env))      # adjustments (ADR-0062)
+                                 steps_for(item, env))      # adjustments
     if item.get("amountIn") == "base" and hh.inflation:
         # Stated in base-date dollars: inflated to the item's start (unrounded), then
         # indexed from there as usual.
@@ -56,7 +56,7 @@ class Income(FlowEvent):
         if self.taxable:
             household.tax_of(self.owner).add_taxable(gross)
         if self.earned:
-            household.jurisdiction.limits.note_earned(household, gross, self.owner)  # ADR-0060
+            household.jurisdiction.limits.note_earned(household, gross, self.owner)
 
     def describe(self):
         return f"income {self.amount}" + (" taxable" if self.taxable else "")
@@ -133,7 +133,7 @@ class ExpenseEmitter(_FlowEmitter):
 def compile_income(item, ctx):
     first, last, base, rule = flow_terms(item, ctx.env)
     taxable = item.get("taxable", False)
-    # Earned income for RRSP room (ADR-0060): default = taxable.
+    # Earned income for RRSP room: default = taxable.
     earned = item.get("earnedIncome", taxable)
     yield IncomeEmitter(first, last, base, rule, taxable, bool(earned), ctx.env.person_of(item))
 

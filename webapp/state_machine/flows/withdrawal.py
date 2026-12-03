@@ -9,7 +9,7 @@ emitter:
   opening balance of that month, falling back to its *current* balance when it was not
   in ``opened`` (its opening month) and to 0 when it does not exist; re-based every
   active anniversary, even when the account is empty or missing;
-- annuity (ADR-0039 amendment 2026-11-11): spends the account down by ``min(last, end)``.
+- annuity: spends the account down by ``min(last, end)``.
   Set at the first active month with a non-zero balance and re-set on every anniversary of
   ``first`` from the *current* balance (after same-month transfers) and the months left,
   using the account's own return; with ``indexing`` the payment grows by the indexing
@@ -35,7 +35,7 @@ class AmountStrategy:
     def __init__(self, base, divisor, steps=None):
         self.base = base
         self.divisor = divisor
-        self.steps = steps          # cash flow adjustments (ADR-0062)
+        self.steps = steps          # cash flow adjustments
 
     def anniversary(self, flow, household, month, acct):
         pass
@@ -48,7 +48,7 @@ class AmountStrategy:
 class PercentStrategy:
     def __init__(self, annual_rate, steps=None):
         self.annual_rate = annual_rate
-        self.steps = steps          # new rates [(month, rate)] (ADR-0062 amendment)
+        self.steps = steps          # new rates [(month, rate)]
         self.monthly = None         # reference f.get("monthly") absent
 
     def anniversary(self, flow, household, month, acct):
@@ -115,7 +115,7 @@ class Withdrawal(FlowEvent):
         amt = household.move("WITHDRAWAL", acct.id, "cash", min(self.requested, acct.balance),
                              self.source)
         household.jurisdiction.on_withdraw(household, acct, amt)       # ADR-0071
-        household.jurisdiction.limits.note_withdrawal(household, acct, amt)   # ADR-0060
+        household.jurisdiction.limits.note_withdrawal(household, acct, amt)
 
     def describe(self):
         return f"withdraw {self.requested} (capped at balance) {self.account} -> cash"

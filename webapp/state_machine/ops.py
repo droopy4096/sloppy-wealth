@@ -101,7 +101,7 @@ def load(data):
 
 def settings(scenario, values):
     """Scenario settings: name, horizon {start, end}, openingCash, incomeMode, dollarsOf,
-    annualInflation, effectiveTaxRate, retirementTaxRate (blank: no switch, ADR-0059).
+    annualInflation, effectiveTaxRate, retirementTaxRate (blank: no switch).
     Missing keys keep their defaults as the builder's form gives them."""
     candidate = _prepared(scenario)
     candidate["name"] = (values.get("name") or "").strip() or "Untitled"
@@ -189,7 +189,7 @@ def _switch_on_target(candidate, trigger):
 
 
 def update_item(scenario, item_id, values, clear=()):
-    """Edit an item (ADR-0070 amendment): ``values`` replace its fields; the fields named
+    """Edit an item: ``values`` replace its fields; the fields named
     in ``clear`` are removed (back to their defaults). Its id and type stay, so its links
     and triggers keep pointing at it; its on/off state stays unless ``values`` sets it."""
     if not isinstance(values, dict):
@@ -211,7 +211,7 @@ def update_item(scenario, item_id, values, clear=()):
 
 
 def toggle_item(scenario, item_id):
-    """Switch an item off or back on (ADR-0064); on is the default, so switching on
+    """Switch an item off or back on; on is the default, so switching on
     removes the field. Its dependents follow it in the run; the file keeps them."""
     candidate = _prepared(scenario)
     item = next((i for i in candidate["items"] if i.get("id") == item_id), None)

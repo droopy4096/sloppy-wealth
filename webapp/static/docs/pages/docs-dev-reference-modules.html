@@ -21,8 +21,8 @@ state_machine/jurisdictions/&lt;code&gt;/  (country rules, plug-ins)</code></pre
 <tr><td><code>app.py</code></td><td>Flask app: registers the <code>api</code> and <code>web</code> blueprints; 1 MB body limit. Run: <code>.venv/bin/python app.py</code>.</td></tr>
 <tr><td><code>api.py</code></td><td>The JSON API (<a href="/docs/docs-dev-reference-api">api.md</a>): commands, runs, views; error handling, limits, gzip.</td></tr>
 <tr><td><code>schema.py</code></td><td>Item-type form schema: <code>FIELDS</code>, <code>LEGENDS</code>, <code>HINTS</code>, <code>SELECTS</code>, <code>PERCENT_FIELDS</code>, groups; <code>merged(code)</code> and <code>describe(code)</code> add a jurisdiction's own types and wording.</td></tr>
-<tr><td><code>timeline.py</code></td><td>Timeline model (<code>layout</code>, ADR-0066) served by <code>/api/timeline</code>.</td></tr>
-<tr><td><code>timeline_builder.py</code></td><td>The Timeline tab's model (<code>model</code>, ADR-0075): timelines, nodes, cards with totals, triggers; served by <code>/api/view/timeline-builder</code>.</td></tr>
+<tr><td><code>timeline.py</code></td><td>Timeline model (<code>layout</code>) served by <code>/api/timeline</code>.</td></tr>
+<tr><td><code>timeline_builder.py</code></td><td>The Timeline tab's model (<code>model</code>): timelines, nodes, cards with totals, triggers; served by <code>/api/view/timeline-builder</code>.</td></tr>
 <tr><td><code>browser.py</code></td><td>Test stand-in for a browser tab: keeps the scenario and posts it with each request.</td></tr>
 <tr><td><code>build_docs.py</code></td><td>Pre-compiles <code>docs/</code> Markdown and Mermaid into <code>static/docs/</code> for the Help tab and <code>/docs/dev</code>.</td></tr>
 <tr><td><code>samples/</code></td><td>Sample scenario files.</td></tr>
@@ -33,8 +33,8 @@ state_machine/jurisdictions/&lt;code&gt;/  (country rules, plug-ins)</code></pre
 <tr><th>Module</th><th>Responsibility</th></tr>
 <tr><td><code>pages.py</code></td><td>Flask blueprint with the pages (builder, flat builder, run, holdings, ledger, break-even, vehicle cost, timeline, load, new, compare, docs); converts form text to JSON values.</td></tr>
 <tr><td><code>client.py</code></td><td>The only way to the engine: calls the API, converts numeric strings to <code>Decimal</code>.</td></tr>
-<tr><td><code>timeline_view.py</code>, <code>icons.py</code>, <code>templates/_timeline.html</code></td><td>The Timeline tab's layout and drawing on the server (ADR-0075): rows, columns, shapes, brackets, arrows; item-type icons (files in <code>static/icons/</code>) as an SVG sprite. The card and flat builders use the same icons and colours (<code>pages._visuals</code>, ADR-0076).</td></tr>
-<tr><td><code>charts.py</code>, <code>templates/_charts.html</code></td><td>Optional charts on the Run and break-even pages (ADR-0078): the spec of a line or stacked chart as plain geometry, drawn as SVG on the server (crosshair and readout are CSS) when the section is first opened: <code>web.js</code> fetches <code>/run/charts</code> or <code>/run/break-even/charts</code>.</td></tr>
+<tr><td><code>timeline_view.py</code>, <code>icons.py</code>, <code>templates/_timeline.html</code></td><td>The Timeline tab's layout and drawing on the server: rows, columns, shapes, brackets, arrows; item-type icons (files in <code>static/icons/</code>) as an SVG sprite. The card and flat builders use the same icons and colours (<code>pages._visuals</code>).</td></tr>
+<tr><td><code>charts.py</code>, <code>templates/_charts.html</code></td><td>Optional charts on the Run and break-even pages: the spec of a line or stacked chart as plain geometry, drawn as SVG on the server (crosshair and readout are CSS) when the section is first opened: <code>web.js</code> fetches <code>/run/charts</code> or <code>/run/break-even/charts</code>.</td></tr>
 <tr><td><code>static/tb_page.js</code></td><td>The Timeline tab's small script: expand/collapse by hiding tagged rows and pieces, overlay, hover highlights and arrows, the instant tooltip.</td></tr>
 <tr><td><code>templates/</code></td><td>Jinja templates (<code>_items.html</code> shared by both builders).</td></tr>
 <tr><td><code>static/web.js</code></td><td>Keeps the scenario in sessionStorage, posts it, swaps in the returned page.</td></tr>
@@ -46,8 +46,8 @@ state_machine/jurisdictions/&lt;code&gt;/  (country rules, plug-ins)</code></pre
 <tr><td><code>ops.py</code></td><td>Scenario commands for the API: load, settings, add, update, toggle, delete, limits.</td></tr>
 <tr><td><code>views.py</code></td><td>Derived views: builder view, summary, ledger month, events view.</td></tr>
 <tr><td><code>cards.py</code></td><td>Builder cards and per-item monthly estimates (no run).</td></tr>
-<tr><td><code>break_even.py</code></td><td>Property break-even from a run (ADR-0073).</td></tr>
-<tr><td><code>vehicle_cost.py</code></td><td>Vehicle cost of ownership from a run (ADR-0074).</td></tr>
+<tr><td><code>break_even.py</code></td><td>Property break-even from a run.</td></tr>
+<tr><td><code>vehicle_cost.py</code></td><td>Vehicle cost of ownership from a run.</td></tr>
 <tr><td><code>upgrade.py</code></td><td>Converts older scenario forms to current ones.</td></tr>
 <tr><td><code>enabled.py</code></td><td><code>enabled: false</code> and its cascade (<code>active</code>, <code>off_reasons</code>).</td></tr>
 <tr><td><code>triggers.py</code></td><td>Resolves triggers into target dates; <code>prepared()</code> = upgrade + active + resolve.</td></tr>

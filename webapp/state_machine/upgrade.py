@@ -8,9 +8,9 @@ else a converted copy (the caller's dict is never changed). Converting twice is 
 Converted forms:
 - ``monthlyAmount`` on a flow (income, expense, contribution, withdrawal, pension) without
   ``amount``: ``amount`` per month (SPEC: older files).
-- withdrawal method ``even``: ``annuity`` (the unindexed annuity, ADR-0039 amendment
+- withdrawal method ``even``: ``annuity`` (the unindexed annuity, 
   2026-11-11). ``even`` with indexing was never valid: the same error is raised here.
-- the scenario's ``retirementDate`` setting: a retirement event (ADR-0059), owned by the
+- the scenario's ``retirementDate`` setting: a retirement event, owned by the
   first person. Older files may date it before the horizon start (every month counts as
   retired) or after its end (never happens), which an event may not: such an event gets
   ``"outsideHorizon": true``. A bad date, or the setting next to an event, raises the
@@ -18,23 +18,23 @@ Converted forms:
 - a property's own ``saleDate`` (with ``salePrice``, ``sellingCostRate``, ``salePenalty``): a sale
   item right after the property, without an id, so its movements keep the property id as
   their source.
-- ``startsAtRetirement``, ``endsAtRetirement`` and ``atRetirement`` (ADR-0059): a trigger
+- ``startsAtRetirement``, ``endsAtRetirement`` and ``atRetirement``: a trigger
   item (ADR-0065) on the retirement event of the item's person (``retirementOf``, its
   owner, else the first person), appended after the items. Without such an event
   starts/ends at retirement are dropped (they never applied); at retirement is an error.
   The event and the target get an id if they have none (the target's ``item{n}``, the
   same as its compile-time id).
 - an expense's ``attachedTo`` (ADR-0040 amendments): without dates of its own, the
-  expense becomes an associated expense of the item it names (ADR-0067); with a startDate
+  expense becomes an associated expense of the item it names; with a startDate
   or endDate, triggers (ADR-0065 amendment): start at the purchase (property, vehicle) or
   start (income) of the item it names, end on that item's end (``on: end``). The start
   trigger is left out when the expense's own startDate is not earlier than the event's.
   An unknown ``attachedTo``, or one on another item type, raises the error validation
   gave before; a blank one is dropped.
 - a vehicle's ``annualMaintenance`` (+ ``maintenanceIncrease``): an associated expense
-  of the vehicle, per year, custom-indexed by the increase (ADR-0067); none when 0.
+  of the vehicle, per year, custom-indexed by the increase; none when 0.
 - a sale's ``sellingCostRate``: an associated cost at the end of the asset it sells,
-  ``rate`` x its value (the sale price) (ADR-0067); none when 0.
+  ``rate`` x its value (the sale price); none when 0.
   Both are appended after the items, with ids (the parent gets its compile-time id).
 - no ``jurisdiction``: ``"CA"``, the only jurisdiction before ADR-0071 (inserted after
   ``name``, or first).
@@ -79,7 +79,7 @@ def upgrade(scenario):
 
 
 def _built_in_costs(s):
-    """Vehicle maintenance and sale selling costs -> associated items (ADR-0067)."""
+    """Vehicle maintenance and sale selling costs -> associated items."""
     added = []
     for n, item in enumerate(s["items"]):
         if not isinstance(item, dict):
@@ -139,7 +139,7 @@ def _attached(s):
             raise ValueError(f"{where}: attachedTo refers to unknown property, vehicle or "
                              f"income {host_id!r}")
         if not item.get("startDate") and not item.get("endDate"):
-            item["type"] = "associatedExpense"          # lives with it (ADR-0067)
+            item["type"] = "associatedExpense"          # lives with it
             item["parent"] = host_id
             item.pop("startDate", None)
             item.pop("endDate", None)

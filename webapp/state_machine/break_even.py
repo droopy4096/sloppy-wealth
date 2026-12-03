@@ -1,10 +1,10 @@
-"""Property break-even and rent equivalent (ADR-0073), read from a run.
+"""Property break-even and rent equivalent, read from a run.
 
 For one property, every month it is owned at the month's end (from its purchase, or
 from the horizon start for a property bought before it, decision 3):
 
 - **net proceeds** of a hypothetical sale after that month: market value − selling
-  costs (the property's, and its mortgages', associated costs at their end, ADR-0067: a
+  costs (the property's, and its mortgages', associated costs at their end: a
   rate x the value, or the amount) − the mortgages' balances − their early-closure
   penalties (holdings points' ``closingPenalty``, decision 4);
 - **net investment**, two variants (decision 2): cash put in so far — the equity at the

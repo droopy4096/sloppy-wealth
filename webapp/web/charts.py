@@ -1,4 +1,4 @@
-"""Charts drawn on the server as SVG (ADR-0078).
+"""Charts drawn on the server as SVG.
 
 A chart is a spec (``line_chart`` / ``stacked_chart``): the drawing's geometry (ticks,
 paths, end labels, a hover column per month) for ``templates/_charts.html`` to print. No
@@ -143,7 +143,7 @@ def _float(value):
 
 
 def run_charts(rows, dollars_of):
-    """The Run page's charts (ADR-0078 decision 2), or [] when there are fewer than two months."""
+    """The Run page's charts, or [] when there are fewer than two months."""
     if len(rows) < 2:
         return []
     months = [r["month"] for r in rows]
@@ -164,7 +164,7 @@ def run_charts(rows, dollars_of):
 
 
 def break_even_charts(view, from_month=12):
-    """A property's charts (ADR-0078 decision 3): [] when there is nothing to draw. The
+    """A property's charts: [] when there is nothing to draw. The
     rent equivalent starts at ``from_month`` months owned."""
     rows = view.get("rows") or []
     if len(rows) < 2:

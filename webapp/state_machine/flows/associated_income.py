@@ -1,13 +1,13 @@
-"""Associated income and associated one-off income — ADR-0068 (proposed).
+"""Associated income and associated one-off income —  (proposed).
 
 An associated income names its ``parent``, an income or a pension, and lives exactly as
-long as it (ADR-0067 for associated expenses). Taxable, earned income (RRSP room) and
+long as it ( for associated expenses). Taxable, earned income (RRSP room) and
 owner are the parent's; like its parent it is not paid in income-less mode for an income
 parent, and is paid for a pension parent (pensions are paid in that mode).
 
 - ``associatedIncome`` (recurring, Order.INCOME): its monthly amount is either
   - ``amount`` (+ ``per``, ``indexing``, ``amountIn``), indexed from the parent's start as
-    an income (adjustments: a new amount, ADR-0062); or
+    an income (adjustments: a new amount); or
   - ``annualRate`` of the parent's yearly amount: on the parent's start and on each
     anniversary (an adjustment's month and its anniversaries for a new rate), yearly
     amount x rate / 12.
@@ -57,7 +57,7 @@ def yearly_amount(parent, env):
 
 
 def tax_terms(parent, env):
-    """(taxable, earned, owner) of the parent (ADR-0068 decision 5)."""
+    """(taxable, earned, owner) of the parent."""
     if parent["type"] == "pension":
         return bool(parent.get("taxable", True)), False, env.person_of(parent)
     taxable = parent.get("taxable", False)

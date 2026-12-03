@@ -26,7 +26,7 @@
 <tr><td>dollarsOf</td><td>no</td><td>date</td><td>Base date of real values and pension amounts. Default: horizon start.</td></tr>
 <tr><td>effectiveTaxRate</td><td>no</td><td>fraction in [0, 1)</td><td>Flat income tax rate. Default 0.</td></tr>
 <tr><td>retirementTaxRate</td><td>no</td><td>fraction in [0, 1)</td><td>Rate from a person's retirement. Blank: no switch.</td></tr>
-<tr><td>incomeMode</td><td>no</td><td>choice <code>modelled</code>, <code>expensesCovered</code></td><td>Default <code>modelled</code>. <code>expensesCovered</code> (ADR-0044): income items are ignored; expenses, associated expenses, loan payments, extra payments and contributions are paid from outside (no cash change); one-off events still move cash.</td></tr>
+<tr><td>incomeMode</td><td>no</td><td>choice <code>modelled</code>, <code>expensesCovered</code></td><td>Default <code>modelled</code>. <code>expensesCovered</code>: income items are ignored; expenses, associated expenses, loan payments, extra payments and contributions are paid from outside (no cash change); one-off events still move cash.</td></tr>
 <tr><td>retirementDate</td><td>no</td><td>date</td><td>Older form. Converted on load to a <a href="#retirement">retirement</a> item. Having both is an error.</td></tr>
 </table>
 <pre><code>{&quot;schemaVersion&quot;: 1, &quot;name&quot;: &quot;Example&quot;, &quot;jurisdiction&quot;: &quot;CA&quot;,
@@ -40,7 +40,7 @@
 <tr><td>type</td><td>yes</td><td>choice</td><td>The item type (sections below). Unknown types are refused; a type of another jurisdiction is refused with its name.</td></tr>
 <tr><td>id</td><td>no (yes for <code>person</code>)</td><td>string</td><td>Unique in the scenario. Other items refer to it. Without one the compiler uses <code>item&lt;index&gt;</code>; <code>/api/load</code> and <code>/api/items/add</code> assign 8 hex characters.</td></tr>
 <tr><td>name</td><td>no</td><td>string</td><td>Display name. <code>/api/items/add</code> fills in the type name.</td></tr>
-<tr><td>enabled</td><td>no</td><td>bool</td><td>Default <code>true</code>. <code>false</code> leaves the item out of the run, together with every item that refers to it through <code>property</code>, <code>mortgage</code>, <code>account</code>, <code>flow</code>, <code>event</code>, <code>target</code>, <code>parent</code>, <code>owner</code>, <code>contributor</code> or <code>retirementOf</code>, and every item a start trigger on it would start (<code>enabled.py</code>, ADR-0064).</td></tr>
+<tr><td>enabled</td><td>no</td><td>bool</td><td>Default <code>true</code>. <code>false</code> leaves the item out of the run, together with every item that refers to it through <code>property</code>, <code>mortgage</code>, <code>account</code>, <code>flow</code>, <code>event</code>, <code>target</code>, <code>parent</code>, <code>owner</code>, <code>contributor</code> or <code>retirementOf</code>, and every item a start trigger on it would start (<code>enabled.py</code>).</td></tr>
 <tr><td>owner</td><td>no</td><td>id of a <a href="#person">person</a></td><td>Only on <code>income</code>, <code>account</code>, <code>pension</code>, <code>retirement</code>, and the jurisdiction's own <code>contributionRoom</code> / <code>contributionLimit</code>. Blank: the first person. Contributions and withdrawals take their account's owner.</td></tr>
 <tr><td>retirementOf</td><td>no</td><td>id of a person</td><td>Whose retirement an item follows when its start is blank (pension, withdrawal) or in older at-retirement forms. Default: the owner, else the first person.</td></tr>
 </table>
@@ -61,7 +61,7 @@
 <pre><code>{&quot;type&quot;: &quot;person&quot;, &quot;id&quot;: &quot;alex&quot;, &quot;name&quot;: &quot;Alex&quot;, &quot;birthDate&quot;: &quot;1980-05-01&quot;,
  &quot;effectiveTaxRate&quot;: &quot;0.30&quot;, &quot;retirementTaxRate&quot;: &quot;0.20&quot;}</code></pre>
 <h2 id="retirement">retirement</h2>
-<p>The month a person retires (ADR-0059). At most one per person.</p>
+<p>The month a person retires. At most one per person.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>retirementDate</td><td>yes</td><td>date</td><td>Within the horizon (older files converted by <code>upgrade.py</code> may carry <code>&quot;outsideHorizon&quot;: true</code> instead).</td></tr>
@@ -71,7 +71,7 @@
 <pre><code>{&quot;type&quot;: &quot;retirement&quot;, &quot;id&quot;: &quot;ret&quot;, &quot;name&quot;: &quot;Alex retires&quot;, &quot;owner&quot;: &quot;alex&quot;,
  &quot;retirementDate&quot;: &quot;2045-01-01&quot;}</code></pre>
 <h2 id="cashbalance">cashBalance</h2>
-<p>Sets cash to an actual statement balance at the end of a month (ADR-0063).</p>
+<p>Sets cash to an actual statement balance at the end of a month.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>balanceDate</td><td>yes</td><td>date</td><td>Within the horizon.</td></tr>
@@ -102,7 +102,7 @@
  &quot;startDate&quot;: &quot;2027-01-01&quot;, &quot;endDate&quot;: &quot;2044-12-01&quot;, &quot;amount&quot;: &quot;90000&quot;, &quot;per&quot;: &quot;year&quot;,
  &quot;taxable&quot;: true, &quot;indexing&quot;: &quot;inflation&quot;}</code></pre>
 <h2 id="pension">pension</h2>
-<p>A guaranteed (defined-benefit or government) pension (ADR-0052). Its value counts in investments.</p>
+<p>A guaranteed (defined-benefit or government) pension. Its value counts in investments.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>amount</td><td>yes</td><td>decimal</td><td>Per <code>per</code>, in dollars of the base date (<code>dollarsOf</code>).</td></tr>
@@ -117,7 +117,7 @@
 <pre><code>{&quot;type&quot;: &quot;pension&quot;, &quot;id&quot;: &quot;db&quot;, &quot;name&quot;: &quot;Work pension&quot;, &quot;owner&quot;: &quot;alex&quot;,
  &quot;amount&quot;: &quot;2000&quot;, &quot;per&quot;: &quot;month&quot;, &quot;taxable&quot;: true, &quot;indexing&quot;: &quot;inflation&quot;}</code></pre>
 <h2 id="associatedincome">associatedIncome</h2>
-<p>Income that lives with an income or a pension: a bonus, a 13th payment (ADR-0068).</p>
+<p>Income that lives with an income or a pension: a bonus, a 13th payment.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>parent</td><td>yes</td><td>id of an <code>income</code> or <code>pension</code></td><td>Runs from the parent's first to its last month.</td></tr>
@@ -132,7 +132,7 @@
 <pre><code>{&quot;type&quot;: &quot;associatedIncome&quot;, &quot;id&quot;: &quot;bonus&quot;, &quot;name&quot;: &quot;Bonus&quot;, &quot;parent&quot;: &quot;salary&quot;,
  &quot;annualRate&quot;: &quot;0.10&quot;, &quot;per&quot;: &quot;year&quot;, &quot;paid&quot;: &quot;lump&quot;}</code></pre>
 <h2 id="associatedoneoff">associatedOneOff</h2>
-<p>A one-off income tied to an income or pension: signing bonus, severance (ADR-0068).</p>
+<p>A one-off income tied to an income or pension: signing bonus, severance.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>parent</td><td>yes</td><td>id of an <code>income</code> or <code>pension</code></td><td></td></tr>
@@ -152,12 +152,12 @@
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>accountType</td><td>yes</td><td>choice</td><td>A code of the scenario's jurisdiction (CA: <code>tfsa</code>, <code>rrsp</code>, <code>nonRegistered</code>, <code>resp</code>; US: <code>traditional401k</code>, <code>roth401k</code>, <code>traditionalIra</code>, <code>rothIra</code>, <code>hsa</code>, <code>brokerage</code>).</td></tr>
 <tr><td>annualReturn</td><td>yes</td><td>fraction in (-1, 1)</td><td>Monthly rate = (1 + annualReturn)^(1/12) − 1.</td></tr>
-<tr><td>openingBalance</td><td>no</td><td>decimal ≥ 0</td><td>Default 0. Opened on or before the horizon start: the balance at the horizon start (ADR-0057).</td></tr>
+<tr><td>openingBalance</td><td>no</td><td>decimal ≥ 0</td><td>Default 0. Opened on or before the horizon start: the balance at the horizon start.</td></tr>
 <tr><td>openedDate</td><td>no</td><td>date</td><td>Default: horizon start. Not after the horizon end.</td></tr>
 <tr><td>openingFrom</td><td>if opened inside the horizon with a balance</td><td>choice <code>cash</code>, <code>outside</code></td><td><code>cash</code>: moved from cash. <code>outside</code>: an existing balance not modelled before.</td></tr>
 <tr><td>withdrawalTaxRate</td><td>no</td><td>fraction in [0, 1)</td><td>Own tax rate on withdrawals. Used only for types whose withdrawals are taxed (RRSP, traditional 401(k)/IRA).</td></tr>
 <tr><td>contributor</td><td>no</td><td>id of a person</td><td>CA <code>rrsp</code> only (spousal RRSP): whose room and deduction; not the owner.</td></tr>
-<tr><td>unusedGrantRoom, grantReceived, contributedSoFar</td><td>no</td><td>decimal ≥ 0</td><td>CA <code>resp</code> only (ADR-0072): history before the horizon, default 0.</td></tr>
+<tr><td>unusedGrantRoom, grantReceived, contributedSoFar</td><td>no</td><td>decimal ≥ 0</td><td>CA <code>resp</code> only: history before the horizon, default 0.</td></tr>
 <tr><td>owner</td><td>no</td><td>id</td><td>Person.</td></tr>
 </table>
 <ul><li>Links: <code>account</code> of contributions, withdrawals and transfers; <code>parent</code> of associated expenses (basis <code>balance</code>) and costs.</li><li>Run: opened on or before the horizon start: exists before the first month with <code>openingBalance</code>, no ledger line. Opened later: in that month (<code>ACQUIRE</code>) <a href="/docs/docs-dev-reference-ledger#opening_transfer">OPENING_TRANSFER</a> from cash (in full; not a contribution) or <a href="/docs/docs-dev-reference-ledger#opening_balance">OPENING_BALANCE</a> from outside. Every month it existed at the start of (<code>GROW</code>): <a href="/docs/docs-dev-reference-ledger#return">RETURN</a> = opening balance × monthly rate, then the jurisdiction's <code>on_return</code>.</li><li>Code: <code>state_machine/holdings/account.py</code> (<code>compile_account</code>, <code>AccountSpec</code>, <code>InvestmentAccount</code>, <code>AccountAtStartEmitter</code>, <code>AccountOpeningEmitter</code>, <code>AccountReturnEmitter</code>).</li></ul>
@@ -193,12 +193,12 @@
 <tr><td>indexing, indexRate</td><td>no</td><td>as income</td><td>Not allowed with <code>percent</code>.</td></tr>
 </table>
 <p>Methods (<code>flows/withdrawal.py</code>):</p>
-<ul><li><code>amount</code>: the indexed amount.</li><li><code>percent</code>: on the start and each anniversary, annualRate / 12 × the balance at the start of that month; paid monthly for a year (ADR-0049). An empty account at an anniversary pays 0 that year.</li><li><code>annuity</code>: spends the account down by min(endDate, horizon end); set from the balance in the first month with a balance and re-set each anniversary, at the account's own return; with indexing the payment grows yearly by the indexing rate; the final month takes the whole balance (ADR-0039 amendment).</li></ul>
+<ul><li><code>amount</code>: the indexed amount.</li><li><code>percent</code>: on the start and each anniversary, annualRate / 12 × the balance at the start of that month; paid monthly for a year. An empty account at an anniversary pays 0 that year.</li><li><code>annuity</code>: spends the account down by min(endDate, horizon end); set from the balance in the first month with a balance and re-set each anniversary, at the account's own return; with indexing the payment grows yearly by the indexing rate; the final month takes the whole balance.</li></ul>
 <ul><li>Run: <code>WITHDRAW</code> step: <a href="/docs/docs-dev-reference-ledger#withdrawal">WITHDRAWAL</a> account → cash, capped at the balance; nothing while the balance is 0. Then <code>on_withdraw</code> (taxable income of the owner, or tax at <code>withdrawalTaxRate</code>) and <code>note_withdrawal</code> (CA TFSA room).</li><li>Code: <code>state_machine/flows/withdrawal.py</code> (<code>compile_withdrawal</code>, <code>WithdrawalEmitter</code>, <code>AmountStrategy</code>, <code>PercentStrategy</code>, <code>AnnuityStrategy</code>, <code>Withdrawal</code>).</li></ul>
 <pre><code>{&quot;type&quot;: &quot;withdrawal&quot;, &quot;id&quot;: &quot;draw&quot;, &quot;name&quot;: &quot;RRSP draw&quot;, &quot;account&quot;: &quot;rrsp&quot;,
  &quot;method&quot;: &quot;annuity&quot;, &quot;indexing&quot;: &quot;inflation&quot;}</code></pre>
 <h2 id="transfer">transfer</h2>
-<p>A one-off move from cash into an account (ADR-0025).</p>
+<p>A one-off move from cash into an account.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>account</td><td>yes</td><td>id of an <code>account</code></td><td></td></tr>
@@ -223,16 +223,16 @@
 <pre><code>{&quot;type&quot;: &quot;property&quot;, &quot;id&quot;: &quot;house&quot;, &quot;name&quot;: &quot;House&quot;, &quot;purchaseDate&quot;: &quot;2027-06-01&quot;,
  &quot;price&quot;: &quot;600000&quot;, &quot;annualAppreciation&quot;: &quot;0.03&quot;}</code></pre>
 <h2 id="mortgage">mortgage</h2>
-<p>A loan, optionally secured by a property or financing a vehicle (ADR-0024, ADR-0029).</p>
+<p>A loan, optionally secured by a property or financing a vehicle.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>property</td><td>no</td><td>id of a <code>property</code> or <code>vehicle</code></td><td>Secured by / financed asset. Paid off when the asset is sold.</td></tr>
 <tr><td>startDate</td><td>if no <code>property</code></td><td>date</td><td>Blank: the asset's purchase month. Must be within the horizon, not before the purchase, before the asset's sale.</td></tr>
 <tr><td>principal</td><td>yes</td><td>decimal</td><td></td></tr>
-<tr><td>annualRate</td><td>yes</td><td>fraction in [0, 1)</td><td>Monthly rate = (1 + annualRate/2)^(1/6) − 1 (semi-annual compounding, ADR-0019).</td></tr>
+<tr><td>annualRate</td><td>yes</td><td>fraction in [0, 1)</td><td>Monthly rate = (1 + annualRate/2)^(1/6) − 1 (semi-annual compounding).</td></tr>
 <tr><td>amortizationYears</td><td>yes</td><td>decimal</td><td>× 12 must be a whole number ≥ 1.</td></tr>
 <tr><td>firstPaymentDate</td><td>no</td><td>date</td><td>After the start. Default: the month after the start.</td></tr>
-<tr><td>termMonths</td><td>with penaltyMethod</td><td>whole number &gt; 0</td><td>Term from the start (ADR-0073).</td></tr>
+<tr><td>termMonths</td><td>with penaltyMethod</td><td>whole number &gt; 0</td><td>Term from the start.</td></tr>
 <tr><td>penaltyMethod</td><td>with termMonths</td><td>choice <code>flat</code>, <code>interestLeft</code>, <code>monthsInterest</code></td><td>Early-closure penalty formula during the term.</td></tr>
 <tr><td>penaltyAmount</td><td>with <code>flat</code></td><td>decimal ≥ 0</td><td></td></tr>
 <tr><td>penaltyRate</td><td>with <code>interestLeft</code></td><td>fraction in [0, 1]</td><td>Share of the schedule's interest left in the term.</td></tr>
@@ -243,7 +243,7 @@
  &quot;principal&quot;: &quot;480000&quot;, &quot;annualRate&quot;: &quot;0.045&quot;, &quot;amortizationYears&quot;: &quot;25&quot;,
  &quot;termMonths&quot;: &quot;60&quot;, &quot;penaltyMethod&quot;: &quot;monthsInterest&quot;, &quot;penaltyMonths&quot;: &quot;3&quot;}</code></pre>
 <h2 id="renewal">renewal</h2>
-<p>A mortgage renewal or switch to another lender: a new rate from a month (ADR-0043).</p>
+<p>A mortgage renewal or switch to another lender: a new rate from a month.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>mortgage</td><td>yes</td><td>id of a <code>mortgage</code></td><td></td></tr>
@@ -284,7 +284,7 @@
 <pre><code>{&quot;type&quot;: &quot;lumpSum&quot;, &quot;id&quot;: &quot;lump&quot;, &quot;name&quot;: &quot;Bonus prepayment&quot;, &quot;mortgage&quot;: &quot;mtg&quot;,
  &quot;paymentDate&quot;: &quot;2029-03-01&quot;, &quot;amount&quot;: &quot;10000&quot;, &quot;paidFrom&quot;: &quot;cash&quot;}</code></pre>
 <h2 id="improvement">improvement</h2>
-<p>Construction or renovation of a property (ADR-0046).</p>
+<p>Construction or renovation of a property.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>property</td><td>yes</td><td>id of a <code>property</code></td><td>Not a vehicle.</td></tr>
@@ -296,7 +296,7 @@
 <pre><code>{&quot;type&quot;: &quot;improvement&quot;, &quot;id&quot;: &quot;reno&quot;, &quot;name&quot;: &quot;Kitchen&quot;, &quot;property&quot;: &quot;house&quot;,
  &quot;improvementDate&quot;: &quot;2031-05-01&quot;, &quot;cost&quot;: &quot;40000&quot;, &quot;valueAdded&quot;: &quot;30000&quot;}</code></pre>
 <h2 id="marketadjustment">marketAdjustment</h2>
-<p>A one-off change in a property's or vehicle's value (ADR-0033).</p>
+<p>A one-off change in a property's or vehicle's value.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>property</td><td>yes</td><td>id of a <code>property</code> or <code>vehicle</code></td><td></td></tr>
@@ -308,7 +308,7 @@
 <pre><code>{&quot;type&quot;: &quot;marketAdjustment&quot;, &quot;id&quot;: &quot;dip&quot;, &quot;name&quot;: &quot;Market dip&quot;, &quot;property&quot;: &quot;house&quot;,
  &quot;adjustmentDate&quot;: &quot;2029-01-01&quot;, &quot;percent&quot;: &quot;-0.10&quot;}</code></pre>
 <h2 id="sale">sale</h2>
-<p>The sale of a property or vehicle (ADR-0031, ADR-0034). One per asset.</p>
+<p>The sale of a property or vehicle. One per asset.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>property</td><td>yes</td><td>id of a <code>property</code> or <code>vehicle</code></td><td></td></tr>
@@ -323,7 +323,7 @@
 <hr>
 <h1 id="vehicles">Vehicles</h1>
 <h2 id="vehicle">vehicle</h2>
-<p>A depreciating asset. Running costs are associated expenses; a loan is a mortgage with <code>property</code> = the vehicle id (ADR-0074 amendment).</p>
+<p>A depreciating asset. Running costs are associated expenses; a loan is a mortgage with <code>property</code> = the vehicle id.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>purchaseDate</td><td>yes</td><td>date</td><td>Not after the horizon end. May be before the start.</td></tr>
@@ -351,7 +351,7 @@
 <pre><code>{&quot;type&quot;: &quot;expense&quot;, &quot;id&quot;: &quot;living&quot;, &quot;name&quot;: &quot;Living&quot;, &quot;startDate&quot;: &quot;2027-01-01&quot;,
  &quot;amount&quot;: &quot;3000&quot;, &quot;indexing&quot;: &quot;inflation&quot;}</code></pre>
 <h2 id="associatedexpense">associatedExpense</h2>
-<p>A recurring cost paid while its parent exists: property tax, insurance, account fees (ADR-0067).</p>
+<p>A recurring cost paid while its parent exists: property tax, insurance, account fees.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>parent</td><td>yes</td><td>id</td><td>A <code>property</code>, <code>vehicle</code>, <code>account</code>, <code>mortgage</code>, <code>income</code>, <code>expense</code>, <code>contribution</code>, <code>withdrawal</code>, <code>pension</code>, <code>extraPayment</code> or another <code>associatedExpense</code>.</td></tr>
@@ -366,7 +366,7 @@
 <pre><code>{&quot;type&quot;: &quot;associatedExpense&quot;, &quot;id&quot;: &quot;ptax&quot;, &quot;name&quot;: &quot;Property tax&quot;, &quot;parent&quot;: &quot;house&quot;,
  &quot;annualRate&quot;: &quot;0.01&quot;, &quot;basis&quot;: &quot;value&quot;}</code></pre>
 <h2 id="associatedcost">associatedCost</h2>
-<p>A one-off cost at its parent's start, end, or a date: closing costs, selling costs (ADR-0067).</p>
+<p>A one-off cost at its parent's start, end, or a date: closing costs, selling costs.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>parent</td><td>yes</td><td>id</td><td>As associatedExpense.</td></tr>
@@ -395,7 +395,7 @@
 <pre><code>{&quot;type&quot;: &quot;trigger&quot;, &quot;id&quot;: &quot;t-living&quot;, &quot;name&quot;: &quot;Living ends at retirement&quot;,
  &quot;event&quot;: &quot;ret&quot;, &quot;target&quot;: &quot;living&quot;, &quot;action&quot;: &quot;end&quot;}</code></pre>
 <h2 id="adjustment">adjustment</h2>
-<p>A new amount for a cash flow from a date (ADR-0062).</p>
+<p>A new amount for a cash flow from a date.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>flow</td><td>yes</td><td>id</td><td>An <code>income</code>, <code>expense</code>, <code>contribution</code>, <code>withdrawal</code> (method <code>amount</code> or <code>percent</code>, not <code>annuity</code>), <code>associatedExpense</code> or <code>associatedIncome</code>.</td></tr>
@@ -411,7 +411,7 @@
 <h1 id="jurisdiction-specific">Jurisdiction-specific</h1>
 <p>These types exist only in one jurisdiction. In another jurisdiction validation refuses them ("… is not available in …"). See <a href="/docs/docs-dev-reference-jurisdictions">jurisdictions.md</a>.</p>
 <h2 id="contributionroom">contributionRoom</h2>
-<p>Canada (<code>CA</code>) only. Contribution room of one account type for one person, shared by all their accounts of that type (ADR-0060).</p>
+<p>Canada (<code>CA</code>) only. Contribution room of one account type for one person, shared by all their accounts of that type.</p>
 <table>
 <tr><th>Field</th><th>Required</th><th>Format</th><th>Meaning, default</th></tr>
 <tr><td>accountType</td><td>yes</td><td>choice <code>rrsp</code>, <code>tfsa</code></td><td></td></tr>

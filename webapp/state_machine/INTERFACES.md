@@ -161,11 +161,11 @@ the event log §10.7. Aggregates are created by events (D1), never by factories.
   an `emitters.Emitter` raises TypeError. `runner.schedule()` lists the keys,
   `runner.steps()` groups emitters by order number.
 
-Contribution room (ADR-0060) runs at order OPEN+50 (after the retirement event, before
+Contribution room runs at order OPEN+50 (after the retirement event, before
 income) at its item's ordinal: sub 0 RoomStartEmitter, sub 1 RoomYearEmitter.
 
-Cash balance (ADR-0063) runs at order TAX+50 (after the tax step, before CLOSE) at its
-item's ordinal; cash flow adjustments (ADR-0062) log at OPEN+60.
+Cash balance runs at order TAX+50 (after the tax step, before CLOSE) at its
+item's ordinal; cash flow adjustments log at OPEN+60.
 
 Scenario-level subs: OPEN/-1/n RetirementEmitter of the n-th person (ADR-0061; 0 with
 one person); TAX/-1/0 TaxEmitter (one step for every person); CLOSE/-1/0 results

@@ -21,12 +21,12 @@ classDiagram
         +effectiveTaxRate : RateGenerator
         +taxPaidFrom : Account = operating
         +operatingAccount : Account (implicit "cash")
-        +incomeMode : MODELLED | EXPENSES_COVERED = MODELLED (ADR-0044)
+        +incomeMode : MODELLED | EXPENSES_COVERED = MODELLED
         +baseDate : Period [0..1] = horizon start (input dollars; ADR-0013)
-        +retirementTaxRate : RateGenerator = effectiveTaxRate (from retirement; ADR-0059)
-        +pensionDiscountRate : RateGenerator = 2% real (ADR-0052)
-        +liquidationTaxRate : RateGenerator = effectiveTaxRate (ADR-0031)
-        +items : every item has enabled : bool = true; off items and their dependents are skipped (ADR-0064)
+        +retirementTaxRate : RateGenerator = effectiveTaxRate (from retirement;)
+        +pensionDiscountRate : RateGenerator = 2% real
+        +liquidationTaxRate : RateGenerator = effectiveTaxRate
+        +items : every item has enabled : bool = true; off items and their dependents are skipped
     }
     class EconomicUnit {
         +name
@@ -53,7 +53,7 @@ classDiagram
         +maxYear
         +incomeRate : Decimal = 18% (RRSP)
         +indexing : Indexing
-        at most one per (person, type) (ADR-0060, ADR-0061)
+        at most one per (person, type) (ADR-0061)
     }
     Scenario "1" *-- "1" EconomicUnit
     EconomicUnit "1" *-- "0..*" Person : none = one implicit person
@@ -107,10 +107,10 @@ classDiagram
         +taxTreatment : TaxTreatment
         +owner : Person [0..1] = first person (ADR-0061)
         +contributor : Person [0..1] = owner (spousal RRSP; ADR-0061)
-        +openingFrom : CASH | OUTSIDE (essential if opened in horizon; ADR-0057)
+        +openingFrom : CASH | OUTSIDE (essential if opened in horizon;)
         +returnRate : RateGenerator
         +withdrawalTaxRate : RateGenerator [0..1]
-        +incomeYield : RateGenerator [0..1] (TAXABLE, default returnRate; ADR-0054)
+        +incomeYield : RateGenerator [0..1] (TAXABLE, default returnRate;)
         +openingCostBasis : Money [0..1] (TAXABLE, default opening balance)
     }
     class Asset {
@@ -118,11 +118,11 @@ classDiagram
         +valueRate : RateGenerator (essential)
         +acquisitionPrice : Money
         +openingCostBasis : Money
-        selling cost = AssociatedCost at its end (was sellingCostRate; ADR-0067)
+        selling cost = AssociatedCost at its end (was sellingCostRate;)
     }
     class RealEstate {
-        +principalResidence : bool (initial designation; ADR-0056)
-        carrying costs = AssociatedExpense (ADR-0040, ADR-0067)
+        +principalResidence : bool (initial designation;)
+        carrying costs = AssociatedExpense (ADR-0040)
     }
     class Vehicle
     class PensionEntitlement {
@@ -131,8 +131,8 @@ classDiagram
         +indexing : Indexing
         +start : Period [0..1] = retirementDate
         +end : Period [0..1] = horizon end
-        bridge benefit = end set; CPP/OAS = start set (ADR-0052)
-        value = PV of remaining payments at pensionDiscountRate, base-date $ (ADR-0052)
+        bridge benefit = end set; CPP/OAS = start set
+        value = PV of remaining payments at pensionDiscountRate, base-date $
     }
     class Liability {
         <<abstract>>
@@ -145,13 +145,13 @@ classDiagram
         scheduledPayment(period) Money (derived)
         +securedBy : Asset [0..1]
         +prepaymentOptions : PrepaymentOptions
-        +balanceAtHorizonStart : Money [0..1] (pre-horizon loan; ADR-0058)
+        +balanceAtHorizonStart : Money [0..1] (pre-horizon loan;)
         compounding = MONTHLY (default)
     }
     class Mortgage {
         +interestRate : TermScheduleRate
         compounding = SEMI_ANNUAL (default)
-        +termMonths : int [0..1] (also per renewal; ADR-0073)
+        +termMonths : int [0..1] (also per renewal;)
         +penaltyMethod : FLAT | INTEREST_LEFT | MONTHS_INTEREST [0..1]
         +penaltyAmount | penaltyRate | penaltyMonths (per method)
     }
@@ -173,65 +173,65 @@ classDiagram
     Mortgage --> RealEstate : securedBy
     TimeShiftable <|.. Holding
 
-    %% ---------- Cash flows (ADR-0012, ADR-0013) ----------
+    %% ---------- Cash flows (ADR-0013) ----------
     class CashFlow {
         +id
         +name
         +start : Period
         +end : Period [0..1]
         +amount : Money
-        +per : MONTH | QUARTER | YEAR = MONTH (spread evenly, ADR-0021)
+        +per : MONTH | QUARTER | YEAR = MONTH (spread evenly)
         +amountIn : START | BASE = START (dollars of start or base date, ADR-0013)
         +indexing : Indexing
         +taxable : bool = false
-        +endsAtRetirement : bool = false (ADR-0052)
-        +startsAtRetirement : bool = false (ADR-0052)
+        +endsAtRetirement : bool = false
+        +startsAtRetirement : bool = false
         +owner : Person [0..1] (income; flows into/out of an account take its owner; ADR-0061)
         +retirementOf : Person [0..1] = first person (household items; ADR-0061)
-        +netOf : CashFlow|Loan [*] (ADR-0042, deferred)
+        +netOf : CashFlow|Loan [*] (deferred)
         +from : Holding [0..1]
         +to : Holding [0..1]
     }
     class DrawdownCashFlow {
         +from : Account
         +indexed : bool = false
-        amount = annuity to zero at horizon end at returnRate, recomputed yearly (ADR-0039)
+        amount = annuity to zero at horizon end at returnRate, recomputed yearly
     }
     class Contribution {
         +to : Account | PensionEntitlement
-        +employerMatch : Decimal [0..1] (ADR-0051)
+        +employerMatch : Decimal [0..1]
     }
     class PercentWithdrawal {
         +from : Account
         +annualRate : RateGenerator
-        yearly amount = opening balance x rate on start and each anniversary, paid 1/12 monthly (ADR-0049)
+        yearly amount = opening balance x rate on start and each anniversary, paid 1/12 monthly
     }
     class AssociatedExpense {
         +parent : item with a lifetime (asset, account, mortgage, recurring item)
         +amount : Money [0..1] (indexed as expenses) | +rate : Decimal [0..1] (yearly)
         +basis : value | price | balance | amount | principal (per parent type)
         runs from the parent's start to its end; % = basis on start and each
-        anniversary x rate, paid 1/12 monthly; replaces attachedTo (ADR-0067)
-        +alsoWhenRenting : bool = false (left out of ownership costs; ADR-0073)
+        anniversary x rate, paid 1/12 monthly; replaces attachedTo
+        +alsoWhenRenting : bool = false (left out of ownership costs;)
     }
     class AssociatedCost {
         +parent : item with a lifetime
         +at : START | END | date (while the parent exists)
         +amount : Money [0..1] | +rate : Decimal [0..1] of basis that month
-        one-off cash outflow, e.g. closing costs, selling costs (ADR-0067)
+        one-off cash outflow, e.g. closing costs, selling costs
     }
     class AssociatedIncome {
         +parent : Income | Pension
         +amount : Money [0..1] (indexed as incomes) | +rate : Decimal [0..1] (yearly)
         +paid : MONTHLY | LUMP (whole quarter / year, in arrears, full periods only)
         lives with the parent; % of its yearly amount on start and each anniversary;
-        taxable, earned income and owner from the parent (ADR-0068)
+        taxable, earned income and owner from the parent
     }
     class AssociatedOneOffIncome {
         +parent : Income | Pension
         +at : START | END | date (while the parent exists)
         +amount : Money [0..1] | +rate : Decimal [0..1] of the parent's yearly amount
-        one-off cash inflow, e.g. signing bonus, severance (ADR-0068)
+        one-off cash inflow, e.g. signing bonus, severance
     }
     class Indexing {
         <<abstract>>
@@ -252,7 +252,7 @@ classDiagram
     CashFlow --> Indexing
     TimeShiftable <|.. CashFlow
 
-    %% ---------- Events (ADR-0007, ADR-0012) ----------
+    %% ---------- Events (ADR-0007) ----------
     class Event {
         <<abstract>>
         +id
@@ -272,10 +272,10 @@ classDiagram
         +paidFrom : Account
         +financedBy : Loan [0..1]
         +valueAdded : Money [0..1] = cost
-        cost basis and acquisition price += cost (ADR-0046)
+        cost basis and acquisition price += cost
     }
     class Revaluation {
-        +target : Asset | Account (Account: percent only; ADR-0033)
+        +target : Asset | Account (Account: percent only;)
         +percent : Decimal [0..1]
         +newValue : Money [0..1]
         exactly one of percent / newValue
@@ -284,39 +284,39 @@ classDiagram
         +amount : Money
         +from : Account [0..1]
         +to : Holding [0..1]
-        +atRetirement : bool = false (instead of a date, ADR-0059)
+        +atRetirement : bool = false (instead of a date)
         +retirementOf : Person [0..1] = first person (ADR-0061)
     }
     class RetirementEvent {
         +owner : Person [0..1] = first person
-        at most one per person (ADR-0061); triggers retirement-tied items and retirementTaxRate (ADR-0059)
+        at most one per person (ADR-0061); triggers retirement-tied items and retirementTaxRate
     }
     class ResidenceSwitchEvent {
         +to : RealEstate
-        exempt share at sale = min(1, (1 + designated yrs) / owned yrs) (ADR-0056)
+        exempt share at sale = min(1, (1 + designated yrs) / owned yrs)
     }
     class SaleEvent {
         +holding : Holding
         +price : Money [0..1]
         +proceedsTo : Account
-        +penalty : Money [0..1] (per settled loan, ADR-0047)
-        +taxRate : Decimal [0..1] = effectiveTaxRate (ADR-0017)
-        +atRetirement : bool = false (instead of a date, ADR-0059)
+        +penalty : Money [0..1] (per settled loan)
+        +taxRate : Decimal [0..1] = effectiveTaxRate
+        +atRetirement : bool = false (instead of a date)
         +retirementOf : Person [0..1] = first person (ADR-0061)
     }
     class LumpSumPrepayment {
         +liability : Liability
         +amount : Money [0..1]
-        +payOff : bool = false (whole balance, ADR-0059)
-        +atRetirement : bool = false (instead of a date, ADR-0059)
+        +payOff : bool = false (whole balance)
+        +atRetirement : bool = false (instead of a date)
         +retirementOf : Person [0..1] = first person (ADR-0061)
-        +paidFrom : Account | OUTSIDE = operating (ADR-0044)
-        +penalty : Money [0..1] (ADR-0047)
+        +paidFrom : Account | OUTSIDE = operating
+        +penalty : Money [0..1]
     }
     class CashBalanceEvent {
         +balance : Money
         sets the operating account to the stated balance at month end;
-        difference = reconciliation from/to outside, not taxed (ADR-0063)
+        difference = reconciliation from/to outside, not taxed
     }
     class Trigger {
         +event : ScenarioItem (any item with a date)
@@ -329,7 +329,7 @@ classDiagram
     class CashFlowAdjustment {
         +cashFlow : CashFlow
         +newAmount / changeRate
-        new amount in dollars of its date; indexing restarts from it (ADR-0062)
+        new amount in dollars of its date; indexing restarts from it
     }
     class EventGenerator {
         <<abstract>>
@@ -357,7 +357,7 @@ classDiagram
     TimeShiftable <|.. Event
     TimeShiftable <|.. EventGenerator
 
-    %% ---------- Assumptions (ADR-0005) ----------
+    %% ---------- Assumptions ----------
     class RateGenerator {
         <<interface>>
         +id
@@ -379,9 +379,9 @@ classDiagram
         +start : Period
         +lengthMonths
         +rate : Decimal
-        +amortizationMonths [0..1] (resets at term start, ADR-0043)
-        +keepPayment : bool = false (excl. with amortizationMonths, ADR-0043)
-        +penalty : Money [0..1] (switch inside a term, ADR-0047)
+        +amortizationMonths [0..1] (resets at term start)
+        +keepPayment : bool = false (excl. with amortizationMonths)
+        +penalty : Money [0..1] (switch inside a term)
     }
     class Compounding {
         <<enumeration>>
@@ -401,7 +401,7 @@ classDiagram
     Taggable <|.. EventGenerator
     Taggable <|.. RateGenerator
 
-    %% ---------- Tallies and goals (ADR-0014, ADR-0027, ADR-0028) ----------
+    %% ---------- Tallies and goals ----------
     class Tally {
         <<abstract>>
         +id
@@ -493,7 +493,7 @@ classDiagram
     TallyComparison --> TallyRef
     TallyRef ..> Tally : resolves to
 
-    %% ---------- Engine-side seam referenced by the scenario (ADR-0004, ADR-0017) ----------
+    %% ---------- Engine-side seam referenced by the scenario ----------
     class TaxRules {
         <<interface>>
         +taxOn(movement, treatment, period) Money

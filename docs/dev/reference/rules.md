@@ -18,8 +18,7 @@ jurisdiction-specific rules (tax treatment of accounts, contribution limits) liv
 
 ## TaxRule
 
-One flat rate on taxable income less deductions, per person, every month (ADR-0017,
-ADR-0048, ADR-0061).
+One flat rate on taxable income less deductions, per person, every month (ADR-0061).
 
 - Inputs: each person's `TaxAccumulator` (`household.tax_of(person)`), reset at the start
   of each month (`Household.begin_month`):
@@ -45,7 +44,7 @@ ADR-0048, ADR-0061).
 
 ## IndexingRule
 
-A flow's yearly step-up (ADR-0013), with cash-flow adjustments (ADR-0062).
+A flow's yearly step-up (ADR-0013), with cash-flow adjustments.
 
 ```python
 IndexingRule(rate, anchor, divisor=1, steps=None)
@@ -69,8 +68,7 @@ items use their own yearly re-set (`PercentStrategy`, `YearlyPercent`, `percent_
 
 ## CapitalGainsRule
 
-A deliberate no-op: no tax on gains from selling a property or vehicle (known gap C-M8,
-ADR-0017).
+A deliberate no-op: no tax on gains from selling a property or vehicle (known gap C-M8).
 
 - `CapitalGainsRule.on_sale(household, asset, proceeds, source)` returns `None`, records
   nothing, adds no taxable income.
@@ -99,7 +97,7 @@ Details: [jurisdictions.md](jurisdictions.md#hooks).
 
 | Method | Called from |
 |---|---|
-| `cap(household, account, amount, match=False)` | `accept_contribution` (own share, then match with `match=True`), `Transfer.apply` (not an opening balance: current state, ADR-0060 amendment) |
+| `cap(household, account, amount, match=False)` | `accept_contribution` (own share, then match with `match=True`), `Transfer.apply` (not an opening balance: current state) |
 | `note_earned(household, amount, person)` | `Income.apply` when the income is earned |
 | `note_withdrawal(household, account, amount)` | `Withdrawal.apply` |
 | `remaining(household)` | `results.row`: the limit columns of each row |
@@ -110,7 +108,7 @@ Implementations: `NO_LIMITS` (base class, nothing capped), Canada `RoomLimits`
 
 ## Closure penalty
 
-The early-closure penalty of a mortgage term (ADR-0073), `Mortgage.penalty_at(month)`
+The early-closure penalty of a mortgage term, `Mortgage.penalty_at(month)`
 with the `ClosureTerm` of the term in effect (the mortgage's own, or the latest renewal's):
 
 | penaltyMethod | Penalty |

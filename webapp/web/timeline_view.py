@@ -1,4 +1,4 @@
-"""The Timeline tab's picture (ADR-0075 decision 11): the API's model
+"""The Timeline tab's picture: the API's model
 (``timeline_builder.py``) laid out fully expanded into rows, columns and shapes that
 ``templates/_timeline.html`` draws; ``picture`` tags each piece with the items it sits
 under, so the page hides what is collapsed without a request. No engine imports
@@ -276,7 +276,7 @@ END_PLUS_H = 20                 # added to it for the "(+)" at a branch's end (d
 
 
 def picture(model, view):
-    """Everything the template draws, as rows (ADR-0075 decision 11): the fully expanded
+    """Everything the template draws, as rows: the fully expanded
     layout, each row carrying its own pieces of every line, branch, merge, node,
     connector and bracket, each tagged with ``under``: the items it sits under. The page
     hides a piece while any of those is collapsed, so expanding and collapsing need no

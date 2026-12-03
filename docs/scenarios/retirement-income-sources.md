@@ -1,5 +1,7 @@
 # Scenario: retirement income sources (RRSP drawdown vs guaranteed pension)
 
+> Historical record. ADR numbers cited here that are not in `docs/adr/` were pruned on 2026-12-03 (only ADRs describing current architecture were kept); see git history for their text.
+
 Two shapes of retirement money:
 - **RRSP**: a finite pot. Withdrawals are taxed and the pot can run out.
 - **Pension** (defined-benefit-like, or CPP/OAS-like): a guaranteed monthly income from a

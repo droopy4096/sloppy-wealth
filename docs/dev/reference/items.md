@@ -52,7 +52,7 @@ Jurisdiction-specific ([contributionRoom](#contributionroom), [contributionLimit
 | dollarsOf | no | date | Base date of real values and pension amounts. Default: horizon start. |
 | effectiveTaxRate | no | fraction in [0, 1) | Flat income tax rate. Default 0. |
 | retirementTaxRate | no | fraction in [0, 1) | Rate from a person's retirement. Blank: no switch. |
-| incomeMode | no | choice `modelled`, `expensesCovered` | Default `modelled`. `expensesCovered` (ADR-0044): income items are ignored; expenses, associated expenses, loan payments, extra payments and contributions are paid from outside (no cash change); one-off events still move cash. |
+| incomeMode | no | choice `modelled`, `expensesCovered` | Default `modelled`. `expensesCovered`: income items are ignored; expenses, associated expenses, loan payments, extra payments and contributions are paid from outside (no cash change); one-off events still move cash. |
 | retirementDate | no | date | Older form. Converted on load to a [retirement](#retirement) item. Having both is an error. |
 
 ```json
@@ -70,7 +70,7 @@ Jurisdiction-specific ([contributionRoom](#contributionroom), [contributionLimit
 | type | yes | choice | The item type (sections below). Unknown types are refused; a type of another jurisdiction is refused with its name. |
 | id | no (yes for `person`) | string | Unique in the scenario. Other items refer to it. Without one the compiler uses `item<index>`; `/api/load` and `/api/items/add` assign 8 hex characters. |
 | name | no | string | Display name. `/api/items/add` fills in the type name. |
-| enabled | no | bool | Default `true`. `false` leaves the item out of the run, together with every item that refers to it through `property`, `mortgage`, `account`, `flow`, `event`, `target`, `parent`, `owner`, `contributor` or `retirementOf`, and every item a start trigger on it would start (`enabled.py`, ADR-0064). |
+| enabled | no | bool | Default `true`. `false` leaves the item out of the run, together with every item that refers to it through `property`, `mortgage`, `account`, `flow`, `event`, `target`, `parent`, `owner`, `contributor` or `retirementOf`, and every item a start trigger on it would start (`enabled.py`). |
 | owner | no | id of a [person](#person) | Only on `income`, `account`, `pension`, `retirement`, and the jurisdiction's own `contributionRoom` / `contributionLimit`. Blank: the first person. Contributions and withdrawals take their account's owner. |
 | retirementOf | no | id of a person | Whose retirement an item follows when its start is blank (pension, withdrawal) or in older at-retirement forms. Default: the owner, else the first person. |
 
@@ -112,7 +112,7 @@ A member of the household with own tax rates, retirement, accounts and limits (A
 
 ## retirement
 
-The month a person retires (ADR-0059). At most one per person.
+The month a person retires. At most one per person.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
@@ -134,7 +134,7 @@ The month a person retires (ADR-0059). At most one per person.
 
 ## cashBalance
 
-Sets cash to an actual statement balance at the end of a month (ADR-0063).
+Sets cash to an actual statement balance at the end of a month.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
@@ -191,7 +191,7 @@ A recurring income (salary, rent received, ...).
 
 ## pension
 
-A guaranteed (defined-benefit or government) pension (ADR-0052). Its value counts in
+A guaranteed (defined-benefit or government) pension. Its value counts in
 investments.
 
 | Field | Required | Format | Meaning, default |
@@ -221,7 +221,7 @@ investments.
 
 ## associatedIncome
 
-Income that lives with an income or a pension: a bonus, a 13th payment (ADR-0068).
+Income that lives with an income or a pension: a bonus, a 13th payment.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
@@ -247,7 +247,7 @@ Income that lives with an income or a pension: a bonus, a 13th payment (ADR-0068
 
 ## associatedOneOff
 
-A one-off income tied to an income or pension: signing bonus, severance (ADR-0068).
+A one-off income tied to an income or pension: signing bonus, severance.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
@@ -281,12 +281,12 @@ How it is taxed comes from the type's treatment: see [jurisdictions.md](jurisdic
 |---|---|---|---|
 | accountType | yes | choice | A code of the scenario's jurisdiction (CA: `tfsa`, `rrsp`, `nonRegistered`, `resp`; US: `traditional401k`, `roth401k`, `traditionalIra`, `rothIra`, `hsa`, `brokerage`). |
 | annualReturn | yes | fraction in (-1, 1) | Monthly rate = (1 + annualReturn)^(1/12) − 1. |
-| openingBalance | no | decimal ≥ 0 | Default 0. Opened on or before the horizon start: the balance at the horizon start (ADR-0057). |
+| openingBalance | no | decimal ≥ 0 | Default 0. Opened on or before the horizon start: the balance at the horizon start. |
 | openedDate | no | date | Default: horizon start. Not after the horizon end. |
 | openingFrom | if opened inside the horizon with a balance | choice `cash`, `outside` | `cash`: moved from cash. `outside`: an existing balance not modelled before. |
 | withdrawalTaxRate | no | fraction in [0, 1) | Own tax rate on withdrawals. Used only for types whose withdrawals are taxed (RRSP, traditional 401(k)/IRA). |
 | contributor | no | id of a person | CA `rrsp` only (spousal RRSP): whose room and deduction; not the owner. |
-| unusedGrantRoom, grantReceived, contributedSoFar | no | decimal ≥ 0 | CA `resp` only (ADR-0072): history before the horizon, default 0. |
+| unusedGrantRoom, grantReceived, contributedSoFar | no | decimal ≥ 0 | CA `resp` only: history before the horizon, default 0. |
 | owner | no | id | Person. |
 
 - Links: `account` of contributions, withdrawals and transfers; `parent` of associated
@@ -355,12 +355,12 @@ Regular draws from an account into cash.
 Methods (`flows/withdrawal.py`):
 - `amount`: the indexed amount.
 - `percent`: on the start and each anniversary, annualRate / 12 × the balance at the start
-  of that month; paid monthly for a year (ADR-0049). An empty account at an anniversary
+  of that month; paid monthly for a year. An empty account at an anniversary
   pays 0 that year.
 - `annuity`: spends the account down by min(endDate, horizon end); set from the balance in
   the first month with a balance and re-set each anniversary, at the account's own return;
   with indexing the payment grows yearly by the indexing rate; the final month takes the
-  whole balance (ADR-0039 amendment).
+  whole balance.
 
 - Run: `WITHDRAW` step: [WITHDRAWAL](ledger.md#withdrawal) account → cash, capped at the
   balance; nothing while the balance is 0. Then `on_withdraw` (taxable income of the
@@ -375,7 +375,7 @@ Methods (`flows/withdrawal.py`):
 
 ## transfer
 
-A one-off move from cash into an account (ADR-0025).
+A one-off move from cash into an account.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
@@ -429,17 +429,17 @@ Real estate.
 
 ## mortgage
 
-A loan, optionally secured by a property or financing a vehicle (ADR-0024, ADR-0029).
+A loan, optionally secured by a property or financing a vehicle.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
 | property | no | id of a `property` or `vehicle` | Secured by / financed asset. Paid off when the asset is sold. |
 | startDate | if no `property` | date | Blank: the asset's purchase month. Must be within the horizon, not before the purchase, before the asset's sale. |
 | principal | yes | decimal | |
-| annualRate | yes | fraction in [0, 1) | Monthly rate = (1 + annualRate/2)^(1/6) − 1 (semi-annual compounding, ADR-0019). |
+| annualRate | yes | fraction in [0, 1) | Monthly rate = (1 + annualRate/2)^(1/6) − 1 (semi-annual compounding). |
 | amortizationYears | yes | decimal | × 12 must be a whole number ≥ 1. |
 | firstPaymentDate | no | date | After the start. Default: the month after the start. |
-| termMonths | with penaltyMethod | whole number > 0 | Term from the start (ADR-0073). |
+| termMonths | with penaltyMethod | whole number > 0 | Term from the start. |
 | penaltyMethod | with termMonths | choice `flat`, `interestLeft`, `monthsInterest` | Early-closure penalty formula during the term. |
 | penaltyAmount | with `flat` | decimal ≥ 0 | |
 | penaltyRate | with `interestLeft` | fraction in [0, 1] | Share of the schedule's interest left in the term. |
@@ -470,7 +470,7 @@ A loan, optionally secured by a property or financing a vehicle (ADR-0024, ADR-0
 
 ## renewal
 
-A mortgage renewal or switch to another lender: a new rate from a month (ADR-0043).
+A mortgage renewal or switch to another lender: a new rate from a month.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
@@ -544,7 +544,7 @@ A one-off prepayment, or the payoff of a mortgage.
 
 ## improvement
 
-Construction or renovation of a property (ADR-0046).
+Construction or renovation of a property.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
@@ -566,7 +566,7 @@ Construction or renovation of a property (ADR-0046).
 
 ## marketAdjustment
 
-A one-off change in a property's or vehicle's value (ADR-0033).
+A one-off change in a property's or vehicle's value.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
@@ -587,7 +587,7 @@ A one-off change in a property's or vehicle's value (ADR-0033).
 
 ## sale
 
-The sale of a property or vehicle (ADR-0031, ADR-0034). One per asset.
+The sale of a property or vehicle. One per asset.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
@@ -619,7 +619,7 @@ Selling costs are an [associatedCost](#associatedcost) with `at: end` on the ass
 ## vehicle
 
 A depreciating asset. Running costs are associated expenses; a loan is a mortgage with
-`property` = the vehicle id (ADR-0074 amendment).
+`property` = the vehicle id.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
@@ -669,8 +669,7 @@ A recurring household expense.
 
 ## associatedExpense
 
-A recurring cost paid while its parent exists: property tax, insurance, account fees
-(ADR-0067).
+A recurring cost paid while its parent exists: property tax, insurance, account fees.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
@@ -696,8 +695,7 @@ A recurring cost paid while its parent exists: property tax, insurance, account 
 
 ## associatedCost
 
-A one-off cost at its parent's start, end, or a date: closing costs, selling costs
-(ADR-0067).
+A one-off cost at its parent's start, end, or a date: closing costs, selling costs.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
@@ -756,7 +754,7 @@ associatedCost `costDate`; associatedOneOff `paymentDate`.
 
 ## adjustment
 
-A new amount for a cash flow from a date (ADR-0062).
+A new amount for a cash flow from a date.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|
@@ -788,7 +786,7 @@ them ("… is not available in …"). See [jurisdictions.md](jurisdictions.md).
 ## contributionRoom
 
 Canada (`CA`) only. Contribution room of one account type for one person, shared by all
-their accounts of that type (ADR-0060).
+their accounts of that type.
 
 | Field | Required | Format | Meaning, default |
 |---|---|---|---|

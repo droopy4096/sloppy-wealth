@@ -2,8 +2,7 @@
 
 - **Status:** Accepted, provisional: to be reviewed once real results are inspected
 - **Date:** 2026-11-08
-- **Relates to:** ADR-0028 (scenario sets), ADR-0027 (tallies), ADR-0050 (columns),
-  ADR-0040 (applied defaults); diagram `05-output-model.mmd`
+- **Relates to:** ADR-0040 (applied defaults); diagram `05-output-model.mmd`
 
 ## Context
 The PoC showed only totals, so a user could not check whether a mortgage principal was
@@ -15,7 +14,7 @@ falling. Tag-based tallies and goals also need the individual money movements.
 - Each ScenarioResult states the settings that shape its numbers (base date, inflation,
   income mode) and the **defaults applied** to omitted fields.
 - It has three levels of detail:
-  1. **PeriodRow**: the main table (ADR-0050) plus liquidation net worth; any metric can be
+  1. **PeriodRow**: the main table plus liquidation net worth; any metric can be
      shown in base-date dollars.
   2. **HoldingSeries**: per holding and month: opening, closing, cost basis; for loans,
      interest, principal paid and the current rate.

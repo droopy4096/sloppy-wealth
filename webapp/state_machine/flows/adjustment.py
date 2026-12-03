@@ -1,4 +1,4 @@
-"""Adjustment of a cash flow's amount (``type: "adjustment"``) — ADR-0062.
+"""Adjustment of a cash flow's amount (``type: "adjustment"``).
 
 An adjustment names a flow (income, expense, contribution, or a withdrawal with method
 amount), an ``adjustmentDate`` and a new ``amount`` (``per``: default the flow's). From
@@ -7,7 +7,7 @@ with the flow's own rate in yearly steps counted from the adjustment date. Sever
 adjustments follow each other; in one month the last in item order wins.
 
 An adjustment of a percent withdrawal, or of an associated expense stated as a
-percentage (ADR-0067), gives a new ``annualRate`` instead (amendment 2026-11-11): the withdrawal re-sets its monthly amount from the balance in the
+percentage, gives a new ``annualRate`` instead (amendment 2026-11-11): the withdrawal re-sets its monthly amount from the balance in the
 adjustment month and on each anniversary of it (``rate_steps_for``, PercentStrategy).
 
 The steps are known at compile time: the flow's factory asks ``steps_for`` and passes
@@ -52,7 +52,7 @@ def steps_for(item, env):
 
 def is_percent(flow):
     """A flow whose adjustments give a new annualRate: a percent withdrawal, or an
-    associated expense or income stated as a percentage (ADR-0067, ADR-0068)."""
+    associated expense or income stated as a percentage."""
     return bool(flow) and (
         (flow.get("type") == "withdrawal" and flow.get("method") == "percent")
         or (flow.get("type") in ("associatedExpense", "associatedIncome")

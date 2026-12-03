@@ -87,8 +87,7 @@ def row(household, m):
     out = {"month": month_label(m), "cash": cash, "investments": investments,
            "assets": assets, "debts": debts, "assetsNetWorth": anw,
            "netWorth": cash + anw}
-    # Remaining contribution room or limits, columns named by the jurisdiction (ADR-0060,
-    # ADR-0071); none without a limits item.
+    # Remaining contribution room or limits, columns named by the jurisdiction (# ADR-0071); none without a limits item.
     out.update(household.jurisdiction.limits.remaining(household))
     return out
 

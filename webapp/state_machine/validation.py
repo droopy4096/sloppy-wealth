@@ -15,53 +15,53 @@ from . import jurisdictions
 
 REQUIRED = {
     "property": ["purchaseDate", "price", "annualAppreciation"],
-    # A mortgage may name the property it is secured by (ADR-0024); its startDate then
-    # defaults to that property's purchaseDate (a financed purchase, ADR-0025).
+    # A mortgage may name the property it is secured by; its startDate then
+    # defaults to that property's purchaseDate (a financed purchase).
     "mortgage": ["principal", "annualRate", "amortizationYears"],
-    # Running costs are associated expenses (ADR-0067; annualMaintenance converted on load).
+    # Running costs are associated expenses (annualMaintenance converted on load).
     "vehicle": ["purchaseDate", "price", "annualDepreciation"],
     # Plus an amount (see flow_amount); a startDate, own or set by a trigger (ADR-0065).
     "income": [],
     "expense": [],
     "extraPayment": ["mortgage", "startDate", "monthlyAmount"],
-    # A paymentDate (own or set by a trigger, ADR-0065); an amount or payOff (ADR-0059).
+    # A paymentDate (own or set by a trigger, ADR-0065); an amount or payOff.
     "lumpSum": ["mortgage"],
     "renewal": ["mortgage", "startDate", "annualRate"],   # optional amortizationYears, keepPayment
-    # Construction or renovation on a property already owned (ADR-0046).
+    # Construction or renovation on a property already owned.
     "improvement": ["property", "improvementDate", "cost"],   # optional valueAdded
     # Investment accounts (ADR-0011): an account type of the jurisdiction (ADR-0071).
     "account": ["accountType", "annualReturn"],   # optional openingBalance, openedDate
     "contribution": ["account", "startDate"],      # plus amount/per, see flow_amount()
-    # startDate may be blank: the withdrawal then starts at retirement (ADR-0059).
+    # startDate may be blank: the withdrawal then starts at retirement.
     "withdrawal": ["account", "method"],
-    # Guaranteed (defined-benefit) pension (ADR-0052): amount in base-date dollars.
+    # Guaranteed (defined-benefit) pension: amount in base-date dollars.
     "pension": [],               # amount/per; optional startDate, endDate, indexing
-    # Sale of a property (SaleEvent, ADR-0031, ADR-0034, ADR-0047).
+    # Sale of a property (SaleEvent).
     # A saleDate (own or set by a trigger, ADR-0065); optional sellingCostRate, salePenalty.
     "sale": ["property"],
-    # Market adjustment of a property's value (Revaluation, ADR-0033): percent or newValue.
+    # Market adjustment of a property's value (Revaluation): percent or newValue.
     "marketAdjustment": ["property", "adjustmentDate"],
-    # One-off transfer from cash into an account (OneOffTransfer, ADR-0025): a
+    # One-off transfer from cash into an account (OneOffTransfer): a
     # transferDate (own or set by a trigger, ADR-0065).
     "transfer": ["account", "amount"],
-    # Retirement (RetirementEvent, ADR-0059): at most one; its month is the retirement month.
+    # Retirement (RetirementEvent): at most one; its month is the retirement month.
     "retirement": ["retirementDate"],
     # A person of the household (ADR-0061): id (checked in check_persons); optional
     # name, effectiveTaxRate, retirementTaxRate (blank = the scenario's).
     "person": [],
-    # Adjustment of a cash flow's amount (ADR-0062): flow (checked below), the date and
+    # Adjustment of a cash flow's amount: flow (checked below), the date and
     # the new amount; optional per (default the flow's).
     # A percent withdrawal takes a new annualRate instead of an amount (amendment).
     "adjustment": ["adjustmentDate"],
-    # The actual cash balance at the end of a month (ADR-0063).
+    # The actual cash balance at the end of a month.
     "cashBalance": ["balanceDate", "balance"],
     # Trigger (ADR-0065): checked and resolved by triggers.resolve before validation.
     "trigger": ["event", "target", "action"],
-    # Associated expense / cost (ADR-0067): a parent with a lifetime; amount or a rate of
+    # Associated expense / cost: a parent with a lifetime; amount or a rate of
     # a basis looked up from the parent (checked below).
     "associatedExpense": ["parent"],
     "associatedCost": ["parent"],
-    # Associated income / one-off (ADR-0068): parent an income or a pension (below).
+    # Associated income / one-off: parent an income or a pension (below).
     "associatedIncome": ["parent"],
     "associatedOneOff": ["parent"],
 }
@@ -81,7 +81,7 @@ class ItemCheck:
 def required_fields(rules):
     """The required fields of every item type the jurisdiction ``rules`` offers."""
     return dict(REQUIRED, **rules.required)
-# Older files' "even" is converted to "annuity" by upgrade.py (ADR-0039 amendment 2026-11-11).
+# Older files' "even" is converted to "annuity" by upgrade.py.
 WITHDRAWAL_METHODS = ("amount", "percent", "annuity")
 
 
@@ -173,7 +173,7 @@ def validate(scenario):
             else:
                 dec(item, field, where)
         if kind == "mortgage":
-            # A loan secures a property, or (ADR-0074 amendment) finances a vehicle.
+            # A loan secures a property, or finances a vehicle.
             if item.get("property") and item["property"] not in assets:
                 raise ValueError(f"{where}: refers to unknown property {item['property']!r}")
             at = mortgage_start(item, assets, where)
@@ -235,7 +235,7 @@ def validate(scenario):
                     span = "between 0 and 1" if low == 0 else "between -1 and 1"
                     raise ValueError(f"{where}: {field} must be a fraction {span}, "
                                      f"e.g. 0.0379 for 3.79%; got {item[field]!r}")
-        # Penalties (ADR-0047): optional amounts in dollars of the event date.
+        # Penalties: optional amounts in dollars of the event date.
         for field in ("salePenalty", "penalty"):
             if item.get(field) and dec(item, field, where) < 0:
                 raise ValueError(f"{where}: {field} must not be negative")
@@ -243,7 +243,7 @@ def validate(scenario):
             mtg = mortgages[item["mortgage"]]
             if month_index(item["startDate"], where) <= mortgage_start(mtg, assets, where):
                 raise ValueError(f"{where}: startDate must be after the mortgage start")
-            # Keep the payment and derive the amortisation (ADR-0043 amendment, C-M7).
+            # Keep the payment and derive the amortisation.
             if not isinstance(item.get("keepPayment", False), bool):
                 raise ValueError(f"{where}: keepPayment must be true or false")
             if item.get("keepPayment") and item.get("amortizationYears"):
@@ -299,7 +299,7 @@ def validate(scenario):
             source = item.get("openingFrom") or ""
             if source not in ("", "cash", "outside"):
                 raise ValueError(f"{where}: openingFrom must be cash or outside; got {source!r}")
-            # Opened inside the horizon with a balance: its source must be stated (ADR-0057).
+            # Opened inside the horizon with a balance: its source must be stated.
             if (item.get("openedDate") and month_index(item["openedDate"], where) > start
                     and item.get("openingBalance") and dec(item, "openingBalance", where) > 0
                     and not source):
@@ -333,7 +333,7 @@ def validate(scenario):
             check_indexing(item, where)
         if kind == "withdrawal":
             acct = accounts[item["account"]]
-            # Blank start: from the retirement month (ADR-0059).
+            # Blank start: from the retirement month.
             begin = item.get("startDate") or retirement
             if not begin:
                 raise ValueError(f"{where}: needs a startDate or a retirement event")
@@ -347,7 +347,7 @@ def validate(scenario):
             if item["method"] not in WITHDRAWAL_METHODS:
                 raise ValueError(f"{where}: method must be one of {', '.join(WITHDRAWAL_METHODS)}")
             # A percent withdrawal follows its balance: indexing cannot apply (C-M16).
-            # A fixed amount or an annuity can be indexed (ADR-0039 amendment 2026-11-11).
+            # A fixed amount or an annuity can be indexed.
             if item["method"] == "percent" and (item.get("indexing") or "none") != "none":
                 raise ValueError(f"{where}: indexing applies only to methods 'amount' and "
                                  f"'annuity'; set indexing to none for method {item['method']!r}")
@@ -378,7 +378,7 @@ def validate(scenario):
                                  f"{acct.get('name') or acct.get('id')} opens")
         rules.validate_item(item, where, check)        # its own item types (ADR-0071)
         if kind in ("mortgage", "renewal"):
-            check_closure(item, where)                  # ADR-0073
+            check_closure(item, where)
         if kind == "associatedExpense" and item.get("alsoWhenRenting", False) not in (True, False):
             raise ValueError(f"{where}: alsoWhenRenting must be true or false")
         if kind == "income" and item.get("earnedIncome", True) not in (True, False):
@@ -415,7 +415,7 @@ def validate(scenario):
             if not start <= month_index(item["adjustmentDate"], where) <= end:
                 raise ValueError(f"{where}: adjustmentDate must be within the horizon")
         if kind == "marketAdjustment":
-            # A property or (ADR-0033 amendment) a vehicle.
+            # A property or a vehicle.
             prop = properties.get(item["property"]) or vehicles.get(item["property"])
             if prop is None:
                 raise ValueError(f"{where}: refers to unknown property {item['property']!r}")
@@ -466,7 +466,7 @@ def validate(scenario):
 
 
 def check_associated(item, kind, where, items, start, end):
-    """An associated expense or cost (ADR-0067)."""
+    """An associated expense or cost."""
     from .flows.associated import AT, BASES, PARENTS, host_loop, parent_of
     parent = parent_of(item, items)
     if parent is None or parent.get("type") not in PARENTS:
@@ -506,7 +506,7 @@ def check_associated(item, kind, where, items, start, end):
 
 
 def check_associated_income(item, kind, where, items, start, end):
-    """An associated income or one-off income (ADR-0068)."""
+    """An associated income or one-off income."""
     from .flows.associated import AT, parent_of
     from .flows.associated_income import PAID, PARENTS
     parent = parent_of(item, items)
@@ -606,7 +606,7 @@ CLOSURE_FIELDS = {"flat": "penaltyAmount", "interestLeft": "penaltyRate",
 
 
 def check_closure(item, where):
-    """A mortgage's or renewal's term and early-closure penalty (ADR-0073): termMonths a
+    """A mortgage's or renewal's term and early-closure penalty: termMonths a
     whole number > 0; penaltyMethod flat (penaltyAmount), interestLeft (penaltyRate, a
     fraction) or monthsInterest (penaltyMonths); both or neither."""
     months, method = item.get("termMonths"), item.get("penaltyMethod")

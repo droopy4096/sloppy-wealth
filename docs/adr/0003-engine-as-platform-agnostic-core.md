@@ -33,5 +33,5 @@ built. The system has an MVC-style split, and the View is the least defined part
   serverless included: **each invocation is self-contained**. Its input is the complete
   scenario (or set of scenarios) and its output is the result. Nothing is kept between
   calls.
-- This matches ADR-0008 (ephemeral state, JSON payloads) and ADR-0006 (a goal optimiser
+- This matches ADR-0008 (ephemeral state, JSON payloads); an optimiser
   may call the engine many times).

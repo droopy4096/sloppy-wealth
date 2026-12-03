@@ -118,7 +118,7 @@ def resolve(scenario):
             _apply(t, by_id[t["event"]], by_id[t["target"]], never, sales)
         pending = [t for t in pending if t not in ready]
     # Ended by its trigger before its own start: never runs, so it is left out of the run
-    # like an off item, with its dependents (as at-retirement items did, ADR-0059).
+    # like an off item, with its dependents (as at-retirement items did).
     # (A target's own endDate before its startDate stays an error for validation.)
     never += [by_id[tid] for tid, own_end in ended.items() if by_id[tid].get("startDate")
               and by_id[tid].get("endDate") and _before_start(by_id[tid]["endDate"], by_id[tid])
@@ -180,7 +180,7 @@ def _apply(trigger, event, target, never, sales):
 
 def prepared(scenario):
     """The scenario as the engine sees it: older forms converted (``upgrade``), off items
-    left out (``enabled.active``, ADR-0064), triggers resolved."""
+    left out (``enabled.active``), triggers resolved."""
     from .enabled import active
     from .upgrade import upgrade
     return resolve(active(upgrade(scenario)))

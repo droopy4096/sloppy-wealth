@@ -244,7 +244,7 @@ class Parity(unittest.TestCase):
             type="sale", id="s", property="h", saleDate="2027-03-01", salePrice=575000,
             sellingCostRate=0.045, salePenalty="3210.555")]))
         mar = [e["kind"] for e in hh.ledger.entries if e["month"] == "2027-03"]
-        # The selling cost is an associated cost (ADR-0067), at Order.EXPENSE.
+        # The selling cost is an associated cost, at Order.EXPENSE.
         self.assertEqual(mar, ["SALE_PRICE_DIFFERENCE", "SALE", "PENALTY", "COST"])
         self.assertEqual([e["kind"] for e in hh.ledger.entries if e["month"] == "2027-04"], [])
 

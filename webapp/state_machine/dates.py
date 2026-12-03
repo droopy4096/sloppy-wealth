@@ -29,7 +29,7 @@ def base_month(scenario):
 
 
 def retirement_date(scenario):
-    """'YYYY-MM-DD' of the first person's retirement month, or '' (ADR-0059, ADR-0061)."""
+    """'YYYY-MM-DD' of the first person's retirement month, or '' (ADR-0061)."""
     return retirement_dates(scenario)[person_ids(scenario)[0]]
 
 
@@ -54,7 +54,7 @@ def retirement_dates(scenario):
 def flow_window(item, env, first=None):
     """(first, last) month of a recurring item (reference prepare() L656-662): ``first``
     is the given one, else its startDate, else the retirement it follows (a pension or
-    withdrawal with a blank start, ADR-0059, ADR-0061); ``last`` is its endDate, else the
+    withdrawal with a blank start, ADR-0061); ``last`` is its endDate, else the
     horizon end. Dates set by triggers are already in place (ADR-0065)."""
     if first is None:
         first = (month_index(item["startDate"], "startDate") if item.get("startDate")
@@ -80,7 +80,7 @@ def property_sales(items):
 
 def mortgage_start(item, properties, where=""):
     """Month index a mortgage starts: its startDate, or the purchase date of the property
-    (or vehicle, ADR-0074 amendment) it is tied to; ``properties`` maps ids to those."""
+    (or vehicle) it is tied to; ``properties`` maps ids to those."""
     if item.get("startDate"):
         return month_index(item["startDate"], f"{where}.startDate")
     if item.get("property"):

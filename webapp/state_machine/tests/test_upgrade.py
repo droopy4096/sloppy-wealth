@@ -84,7 +84,7 @@ class Upgrade(unittest.TestCase):
                  "salePrice": "150", "sellingCostRate": "0.05", "salePenalty": "7"}
         s = upgrade(scenario(house, {"type": "expense", "startDate": "2027-01-01",
                                      "amount": "1"}))
-        # The selling cost becomes an associated cost of the house (ADR-0067).
+        # The selling cost becomes an associated cost of the house.
         self.assertEqual([i["type"] for i in s["items"]],
                          ["property", "sale", "expense", "associatedCost"])
         self.assertEqual(s["items"][1], {"type": "sale", "name": "House", "property": "h",

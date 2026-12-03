@@ -1,5 +1,7 @@
 # Adversarial review: planning (main) and PoC (poc/python-flask)
 
+> Historical record. ADR numbers cited here that are not in `docs/adr/` were pruned on 2026-12-03 (only ADRs describing current architecture were kept); see git history for their text.
+
 Date: 2026-11-08. Scope: ADR-0001..0053, glossary, open questions, domain/output models; PoC up to commit c5aea66.
 
 | Role | Focus |

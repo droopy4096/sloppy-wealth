@@ -31,8 +31,7 @@ in nominal dollars.
   the dollars of the date it starts.
 - Indexing grows the amount **from its start date** onward. Amounts are never re-based to
   the scenario start.
-- Targets stated "in today's dollars" belong to goals, which carry a REAL basis
-  (ADR-0014), not to cash flows.
+- Targets stated "in today's dollars" belong to goals, which carry a REAL basis, not to cash flows.
 - The PoC already behaves this way: an indexed amount steps up on each anniversary of the
   item's start date.
 
@@ -41,7 +40,7 @@ in nominal dollars.
   real values in dollars of". It defaults to the scenario start and can be any date,
   typically today. Months before it are inflated to its dollars, months after deflated.
 - Views label real columns with the base month (e.g. "Net worth (2026-11 $)"), and a
-  comparison shows each scenario's base date with its inflation rate (ADR-0028 amendment).
+  comparison shows each scenario's base date with its inflation rate.
 
 ## Amendment (2026-11-07): indexed amounts step up once a year, on the item's anniversary
 - An indexed cash flow (inflation or custom rate) changes **once a year, on the
@@ -57,13 +56,12 @@ in nominal dollars.
 
 ## Amendment (2026-11-07): the base date is part of the scenario
 - `Scenario.baseDate [0..1]` (default: horizon start) is **input**, saved with the
-  scenario. Goals with a REAL basis (ADR-0014) and real-value outputs both use it, so a
+  scenario. Goals with a REAL basis and real-value outputs both use it, so a
   target such as "$3,000/month in today's dollars" means the same on every run.
 - Views may additionally show other base dates; that never changes goal results.
 
 ## Amendment (2026-11-09): base date is input only; display date is separate (C-P14)
-- `Scenario.baseDate` defines **"today's dollars" for inputs**: pension amounts
-  (ADR-0052), REAL goals (ADR-0014). Changing it restates those inputs; it is not a
+- `Scenario.baseDate` defines **"today's dollars" for inputs**: pension amounts, REAL goals. Changing it restates those inputs; it is not a
   display setting. Authoring screens label it "amounts entered in dollars of" and warn
   that changing it changes the pension cash flows.
 - Real-value **display** uses a separate **`displayDollarsOf`** (a view/result-request
@@ -80,4 +78,4 @@ in nominal dollars.
   before the base date). The item's own indexing then applies from its start as usual.
 - Typical use: retirement living expenses known in today's money that start years from
   now; moving the start (e.g. a RetirementEvent sweep) moves the inflation with it.
-- Same convention as pension amounts (ADR-0052), which are always in base-date dollars.
+- Same convention as pension amounts, which are always in base-date dollars.

@@ -1,5 +1,5 @@
 ---
-title: Engine pipeline (ADR-0010, ADR-0027, ADR-0028; planning design, the PoC implements it as diagram 06)
+title: Engine pipeline (planning design, the PoC implements it as diagram 06)
 ---
 flowchart LR
     IN[/"ScenarioSet input (JSON)\nscenarios + set-level goals"/] --> TL1
@@ -12,7 +12,7 @@ flowchart LR
 
     subgraph STEP["Monthly stepping stage: all scenarios in lockstep, for each month M"]
         direction TB
-        P1["per scenario: steps 1-8\n(ADR-0018)"] --> P2["per scenario:\nupdate tallies"]
+        P1["per scenario: steps 1-8\n"] --> P2["per scenario:\nupdate tallies"]
         P2 --> P3["scenario-level goals"]
         P3 --> P4["set-level goals\n(read tallies across scenarios)"]
         P4 -. "next month" .-> P1

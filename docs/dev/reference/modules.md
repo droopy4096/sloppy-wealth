@@ -33,8 +33,8 @@ found by `compiler.discover()`).
 | `app.py` | Flask app: registers the `api` and `web` blueprints; 1 MB body limit. Run: `.venv/bin/python app.py`. |
 | `api.py` | The JSON API ([api.md](api.md)): commands, runs, views; error handling, limits, gzip. |
 | `schema.py` | Item-type form schema: `FIELDS`, `LEGENDS`, `HINTS`, `SELECTS`, `PERCENT_FIELDS`, groups; `merged(code)` and `describe(code)` add a jurisdiction's own types and wording. |
-| `timeline.py` | Timeline model (`layout`, ADR-0066) served by `/api/timeline`. |
-| `timeline_builder.py` | The Timeline tab's model (`model`, ADR-0075): timelines, nodes, cards with totals, triggers; served by `/api/view/timeline-builder`. |
+| `timeline.py` | Timeline model (`layout`) served by `/api/timeline`. |
+| `timeline_builder.py` | The Timeline tab's model (`model`): timelines, nodes, cards with totals, triggers; served by `/api/view/timeline-builder`. |
 | `browser.py` | Test stand-in for a browser tab: keeps the scenario and posts it with each request. |
 | `build_docs.py` | Pre-compiles `docs/` Markdown and Mermaid into `static/docs/` for the Help tab and `/docs/dev`. |
 | `samples/` | Sample scenario files. |
@@ -46,8 +46,8 @@ found by `compiler.discover()`).
 |---|---|
 | `pages.py` | Flask blueprint with the pages (builder, flat builder, run, holdings, ledger, break-even, vehicle cost, timeline, load, new, compare, docs); converts form text to JSON values. |
 | `client.py` | The only way to the engine: calls the API, converts numeric strings to `Decimal`. |
-| `timeline_view.py`, `icons.py`, `templates/_timeline.html` | The Timeline tab's layout and drawing on the server (ADR-0075): rows, columns, shapes, brackets, arrows; item-type icons (files in `static/icons/`) as an SVG sprite. The card and flat builders use the same icons and colours (`pages._visuals`, ADR-0076). |
-| `charts.py`, `templates/_charts.html` | Optional charts on the Run and break-even pages (ADR-0078): the spec of a line or stacked chart as plain geometry, drawn as SVG on the server (crosshair and readout are CSS) when the section is first opened: `web.js` fetches `/run/charts` or `/run/break-even/charts`. |
+| `timeline_view.py`, `icons.py`, `templates/_timeline.html` | The Timeline tab's layout and drawing on the server: rows, columns, shapes, brackets, arrows; item-type icons (files in `static/icons/`) as an SVG sprite. The card and flat builders use the same icons and colours (`pages._visuals`). |
+| `charts.py`, `templates/_charts.html` | Optional charts on the Run and break-even pages: the spec of a line or stacked chart as plain geometry, drawn as SVG on the server (crosshair and readout are CSS) when the section is first opened: `web.js` fetches `/run/charts` or `/run/break-even/charts`. |
 | `static/tb_page.js` | The Timeline tab's small script: expand/collapse by hiding tagged rows and pieces, overlay, hover highlights and arrows, the instant tooltip. |
 | `templates/` | Jinja templates (`_items.html` shared by both builders). |
 | `static/web.js` | Keeps the scenario in sessionStorage, posts it, swaps in the returned page. |
@@ -60,8 +60,8 @@ found by `compiler.discover()`).
 | `ops.py` | Scenario commands for the API: load, settings, add, update, toggle, delete, limits. |
 | `views.py` | Derived views: builder view, summary, ledger month, events view. |
 | `cards.py` | Builder cards and per-item monthly estimates (no run). |
-| `break_even.py` | Property break-even from a run (ADR-0073). |
-| `vehicle_cost.py` | Vehicle cost of ownership from a run (ADR-0074). |
+| `break_even.py` | Property break-even from a run. |
+| `vehicle_cost.py` | Vehicle cost of ownership from a run. |
 | `upgrade.py` | Converts older scenario forms to current ones. |
 | `enabled.py` | `enabled: false` and its cascade (`active`, `off_reasons`). |
 | `triggers.py` | Resolves triggers into target dates; `prepared()` = upgrade + active + resolve. |

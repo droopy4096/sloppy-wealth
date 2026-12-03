@@ -1,7 +1,6 @@
 """United States (ADR-0071, first version): traditional and Roth 401(k) and IRA, HSA,
 brokerage; yearly contribution limits with catch-up (``limits.py``). Social Security is a
-pension item; federal tax, state tax and FICA are folded into the flat effective rate
-(ADR-0004). Not modelled yet: required minimum distributions, the 10% early-withdrawal
+pension item; federal tax, state tax and FICA are folded into the flat effective rate. Not modelled yet: required minimum distributions, the 10% early-withdrawal
 penalty, HSA medical rules, 529 plans, Roth conversions."""
 from .. import (DEFERRED, EXEMPT, TAXABLE, AccountType, Jurisdiction, Treatment,
                 jurisdiction)

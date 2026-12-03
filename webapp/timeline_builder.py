@@ -1,9 +1,9 @@
-"""The model of the Timeline tab (ADR-0075), served by ``POST /api/view/timeline-builder``
+"""The model of the Timeline tab, served by ``POST /api/view/timeline-builder``
 and laid out and drawn by the web module (``web/timeline_view.py``,
 ``templates/_timeline.html``).
 
-It joins the timeline model (ADR-0066, ``timeline.layout``: the dates the engine uses,
-triggers resolved) and the cards with their estimates (ADR-0070, ``cards.cards``):
+It joins the timeline model (``timeline.layout``: the dates the engine uses,
+triggers resolved) and the cards with their estimates (``cards.cards``):
 
     model(scenario) -> {
       "start", "end": month index of the horizon's first and last month,

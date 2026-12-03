@@ -54,7 +54,7 @@ class EventLog(unittest.TestCase):
         self.assertEqual(initial[0]["ledger"][0], initial[0]["ledger"][1])   # no movement
 
     def test_covered_vehicle_emits_no_maintenance(self):
-        # Maintenance is an associated expense of the vehicle (ADR-0067), appended after
+        # Maintenance is an associated expense of the vehicle, appended after
         # the items by upgrade.py: index 1, source "v-maintenance".
         hh = api.simulate(scenario([car()], incomeMode="expensesCovered"))
         self.assertNotIn("v-maintenance", [r["source"] for r in hh.events.records])
@@ -98,7 +98,7 @@ class EventLog(unittest.TestCase):
         self.assertEqual(sale[0]["key"], (int(Order.SELL), 1, sub_order(0, 3)))
         moves = [[(hh.ledger.entries[k]["kind"], hh.ledger.entries[k]["to"])
                   for k in range(*r["ledger"])] for r in chain]
-        # The selling cost is an associated cost (ADR-0067): paid later in the month.
+        # The selling cost is an associated cost: paid later in the month.
         self.assertEqual(moves, [[("SALE", "cash")],
                                  [("LOAN_PAYOFF", "m1")], [("LOAN_PAYOFF", "m2")],
                                  [("PENALTY", None)]])
@@ -121,7 +121,7 @@ class Compile(unittest.TestCase):
         self.assertEqual(got, {
             ("CarryInEmitter", "v", (int(Order.INITIAL), 0, 0)),
             ("AppreciationEmitter", "v", (int(Order.GROW), 0, 0)),
-            # Maintenance: an associated expense appended after the items (ADR-0067).
+            # Maintenance: an associated expense appended after the items.
             ("AssociatedExpenseEmitter", "v-maintenance", (int(Order.EXPENSE), 4, 0)),
             ("SaleEmitter", "sv", (int(Order.SELL), 0, sub_order(0, 3))),
             ("PurchaseEmitter", "h", (int(Order.ACQUIRE), 1, 0)),

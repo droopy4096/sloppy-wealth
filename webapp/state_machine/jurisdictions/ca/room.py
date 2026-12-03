@@ -1,4 +1,4 @@
-"""Canada: contribution room (``type: "contributionRoom"``) — ADR-0060; Canada's
+"""Canada: contribution room (``type: "contributionRoom"``) —; Canada's
 ``ContributionLimits`` (ADR-0071).
 
 One item per account type (rrsp | tfsa) holds the room available in the month of
@@ -96,12 +96,12 @@ def person_id(household, pid):
 
 
 class RoomLimits(ContributionLimits):
-    """Caps movements into RRSP/TFSA accounts at the available room (ADR-0060)."""
+    """Caps movements into RRSP/TFSA accounts at the available room."""
 
     columns = {"rrspRoom": "RRSP room left", "tfsaRoom": "TFSA room left"}
 
     def cap(self, household, account, amount, match=False):
-        if getattr(account, "account_type", None) == "resp":      # lifetime limit, ADR-0072
+        if getattr(account, "account_type", None) == "resp":      # lifetime limit, 
             from . import resp
             return resp.cap(household, account, amount)
         """The part of ``amount`` within the room of ``account``'s type; uses it up.

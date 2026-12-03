@@ -1,4 +1,4 @@
-"""Canada: RESP accounts and the Canada Education Savings Grant (ADR-0072).
+"""Canada: RESP accounts and the Canada Education Savings Grant.
 
 An ``resp`` account is one beneficiary's plan. Money put in (a contribution or a one-off
 transfer) is capped at the lifetime contribution limit ($50,000, less ``contributedSoFar``)

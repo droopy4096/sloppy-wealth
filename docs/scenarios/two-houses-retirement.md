@@ -1,5 +1,7 @@
 # Walkthrough scenario: two houses to retirement fund
 
+> Historical record. ADR numbers cited here that are not in `docs/adr/` were pruned on 2026-12-03 (only ADRs describing current architecture were kept); see git history for their text.
+
 Used to test the domain model and pipeline end to end. The numbers are illustrative;
 ⚠ marks assumptions to confirm.
 

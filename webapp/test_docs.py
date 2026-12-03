@@ -34,7 +34,7 @@ class DocumentationTab(unittest.TestCase):
         paths = {p["path"] for s in self.sections for p in s["pages"]}
         for expected in ("webapp/state_machine/OBJECTS.md", "webapp/state_machine/DECISIONS.md",
                          "CRITIQUE.md", "docs/glossary.md", "diagrams/02-scenario-domain-model.mmd",
-                         "docs/adr/0059-retirement-event-and-retirement-tax-rate.md"):
+                         "docs/adr/0065-triggers.md"):
             self.assertIn(expected, paths)
         on_disk = {p for _, ps in build_docs.collect() for p in ps}
         self.assertEqual(paths, on_disk, "static/docs is stale: run webapp/build_docs.py")
@@ -65,7 +65,7 @@ class DocumentationTab(unittest.TestCase):
         dev = self.client.get("/docs/dev").data.decode()
         self.assertIn("Architecture decisions", dev)
         self.assertIn("&larr; Help (user guide)", dev)
-        adr = self.client.get("/docs/docs-adr-0059-retirement-event-and-retirement-tax-rate")
+        adr = self.client.get("/docs/docs-adr-0065-triggers")
         self.assertIn("Architecture decisions", adr.data.decode())     # its own area
         tutorial = self.client.get("/docs/docs-user-vehicle-lease-or-own").data.decode()
         self.assertIn('src="/static/docs/files/docs/user/images/vehicle-lease-or-own/', tutorial)

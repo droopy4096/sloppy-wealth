@@ -1,4 +1,4 @@
-"""Item on/off switch (ADR-0064).
+"""Item on/off switch.
 
     cd webapp && .venv/bin/python -m unittest state_machine.tests.test_enabled
 """

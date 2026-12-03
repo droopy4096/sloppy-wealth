@@ -1,9 +1,9 @@
-"""Scenario timeline model (ADR-0066): every item on a time axis, git-graph style.
+"""Scenario timeline model: every item on a time axis, git-graph style.
 
 ``layout(scenario)`` returns the picture as data (lanes, dots, links, arrows, guides),
 from the scenario with its triggers resolved (ADR-0065), so the dates are the ones the
 engine uses. The API serves it (``POST /api/timeline``); the Timeline tab's model
-(``timeline_builder.py``, ADR-0075) is built on it.
+(``timeline_builder.py``) is built on it.
 
 - A **lane** is an item that lasts: a recurring flow, an asset, a mortgage, an account.
   It runs from its first to its last month (clipped to the horizon).
@@ -15,7 +15,7 @@ engine uses. The API serves it (``POST /api/timeline``); the Timeline tab's mode
   parent's lane, else on the trunk.
 - An **arrow** is a trigger not already shown by a branch or merge: from the event's
   month to the start or end it sets (e.g. Retirement -> end of a salary).
-- Items switched off (ADR-0064) are drawn greyed, at the dates they would have.
+- Items switched off are drawn greyed, at the dates they would have.
 """
 import copy
 
@@ -30,8 +30,8 @@ PARENT_FIELD = {"renewal": "mortgage", "extraPayment": "mortgage", "lumpSum": "m
                 "sale": "property", "improvement": "property", "marketAdjustment": "property",
                 "mortgage": "property", "contribution": "account", "withdrawal": "account",
                 "transfer": "account", "adjustment": "flow",
-                "associatedExpense": "parent", "associatedCost": "parent",      # ADR-0067
-                "associatedIncome": "parent", "associatedOneOff": "parent"}     # ADR-0068
+                "associatedExpense": "parent", "associatedCost": "parent",
+                "associatedIncome": "parent", "associatedOneOff": "parent"}
 ASSOCIATED_LANES = ("associatedExpense", "associatedIncome")
 LASTING = RECURRING + ("property", "vehicle", "mortgage", "account") + ASSOCIATED_LANES
 # Persons, triggers and every jurisdiction's own settings items (contribution room or
@@ -95,7 +95,7 @@ def layout(scenario):
         return first, last
 
     windows = {i["id"]: window(i) for i in items if i["type"] in LASTING}
-    # An associated expense lives with its parent (ADR-0067), also a nested one.
+    # An associated expense lives with its parent, also a nested one.
     for _ in range(3):
         for i in items:
             if i["type"] in ASSOCIATED_LANES and windows.get(i.get("parent")):
@@ -222,7 +222,7 @@ def layout(scenario):
 
 
 def _cost_month(item, windows, by_id, h1, month):
-    """The month of an associated cost (ADR-0067) or one-off income (ADR-0068): its
+    """The month of an associated cost or one-off income: its
     parent's start, end, or its date."""
     at = item.get("at") or "start"
     if at == "date":

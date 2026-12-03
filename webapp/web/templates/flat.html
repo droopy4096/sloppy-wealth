@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{# The flat builder (ADR-0070 amendment): every item in one table in order of its start,
+{# The flat builder: every item in one table in order of its start,
    modifiers and triggers indented under their host. Same data and building blocks as the
    card builder (_items.html); only the arrangement differs. Dense, so the card builder's
-   look (ADR-0076) is only the type's icon and a left edge in the item's colour. #}
+   look is only the type's icon and a left edge in the item's colour. #}
 {% from "_items.html" import details, add_form, adders, figure, switch, delete, off_note,
    own_figure, settings_form, form_templates, edit, actions, add_icon, builder_tabs with context %}
 {% from "_timeline.html" import sprite, icon with context %}

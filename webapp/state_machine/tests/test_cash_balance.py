@@ -1,4 +1,4 @@
-"""Cash balance reconciliation (ADR-0063).
+"""Cash balance reconciliation.
 
     cd webapp && .venv/bin/python -m unittest state_machine.tests.test_cash_balance
 """

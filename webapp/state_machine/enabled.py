@@ -1,4 +1,4 @@
-"""Item on/off switch (``"enabled": false``) — ADR-0064.
+"""Item on/off switch (``"enabled": false``).
 
 An item that is off is left out of the run, and so is every item that refers to an off
 item (cascade, transitively): through a link field (``LINK_FIELDS``, the links the

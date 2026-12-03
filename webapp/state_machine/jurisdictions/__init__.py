@@ -106,7 +106,7 @@ class Jurisdiction:
     def on_contribute(self, household, account, amount, source=None):
         """Money put in (contribution, one-off transfer; ``source`` its item id): a
         deduction of the contributor when the type is deductible, except in income-less
-        mode (ADR-0044, ADR-0048)."""
+        mode."""
         treatment = self.treatment(account)
         if treatment and treatment.deductible and not household.covered:
             household.tax_of(account.contributor).add_deduction(amount)
@@ -120,7 +120,7 @@ class Jurisdiction:
 
     def on_withdraw(self, household, account, amount):
         """Money taken out: taxable income of the owner (ADR-0061) when withdrawals are
-        taxed, or tax at the account's own rate if it has one (kept unrounded, ADR-0035)."""
+        taxed, or tax at the account's own rate if it has one (kept unrounded)."""
         treatment = self.treatment(account)
         if treatment and treatment.withdrawal_taxed:
             tax = household.tax_of(account.owner)

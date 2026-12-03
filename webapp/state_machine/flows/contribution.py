@@ -68,5 +68,5 @@ def compile_contribution(item, ctx):
     amount, per = flow_amount(item)
     emitter = ContributionEmitter(item["account"], first, last, rate, amount, PER[per],
                                   D(item.get("employerMatch") or "0"))
-    emitter.rule = IndexingRule(rate, first, PER[per], steps_for(item, env))   # ADR-0062
+    emitter.rule = IndexingRule(rate, first, PER[per], steps_for(item, env))
     yield emitter

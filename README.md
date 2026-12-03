@@ -62,8 +62,9 @@ backlog).
 | Path | What |
 |---|---|
 | `docs/dev/` | Developer guide: an introduction to how the system works, tutorials for common changes, and a reference of every item, movement, rule, output and API endpoint |
+| `docs/ARCHITECTURE.md` | Condensed implementation guide: the architecture decisions as rules, and step-by-step how to extend the system |
 | `docs/user/` | User tutorials: how to answer the questions above with the app, with screenshots and example scenario files |
-| `docs/adr/` | Architecture Decision Records 0001–0078, many with dated amendments. The source of truth for decisions. |
+| `docs/adr/` | Architecture Decision Records: the few decisions that shape the current architecture (process, core, time, money, holdings, indexing, defaults, rates, results, persons, triggers, statelessness, jurisdictions). Numbers are not reused; gaps are pruned ADRs (see git history). |
 | `docs/open-questions.md` | Decisions still open, deferred or on watch |
 | `docs/glossary.md` | Domain terms |
 | `docs/scenarios/` | The use cases the model must serve (rent vs buy, two houses, retirement readiness, ...) |

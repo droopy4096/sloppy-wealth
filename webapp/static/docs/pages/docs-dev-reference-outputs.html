@@ -12,7 +12,7 @@
 <tr><td>investments</td><td>Sum of account balances and pension values.</td></tr>
 <tr><td>assets</td><td>Sum of property and vehicle values.</td></tr>
 <tr><td>debts</td><td>Sum of mortgage balances (positive = owed).</td></tr>
-<tr><td>assetsNetWorth</td><td>investments + assets − debts (wealth held outside cash, ADR-0050).</td></tr>
+<tr><td>assetsNetWorth</td><td>investments + assets − debts (wealth held outside cash).</td></tr>
 <tr><td>netWorth</td><td>cash + assetsNetWorth.</td></tr>
 <tr><td><em>limit columns</em></td><td>Only when the scenario has a limits item: CA <code>rrspRoom</code>, <code>tfsaRoom</code> (room left at month end; <code>None</code> before the room's as-of month); US <code>k401Limit</code>, <code>iraLimit</code>, <code>hsaLimit</code> (left this calendar year; <code>None</code> before <code>limitYear</code>). Household totals over persons. From <code>jurisdiction.limits.remaining</code>.</td></tr>
 <tr><td>realNetWorth</td><td>netWorth in dollars of the base date (<code>dollarsOf</code>, default horizon start): netWorth / (1 + annualInflation)^((m − base)/12), rounded. Equal to netWorth without inflation.</td></tr>
@@ -38,7 +38,7 @@
 <tr><td>interest</td><td>mortgage</td><td>LOAN_INTEREST of the month.</td></tr>
 <tr><td>paid</td><td>mortgage</td><td>LOAN_PAYMENT + PREPAYMENT + LOAN_PAYOFF + INTEREST_ADJUSTMENT of the month.</td></tr>
 <tr><td>principalPaid</td><td>mortgage</td><td>paid − interest.</td></tr>
-<tr><td>closingPenalty</td><td>mortgage with a term</td><td>The penalty if the loan were closed after this month (ADR-0073).</td></tr>
+<tr><td>closingPenalty</td><td>mortgage with a term</td><td>The penalty if the loan were closed after this month.</td></tr>
 </table>
 <h2 id="ledger">ledger</h2>
 <p>Every movement, in order. Format and kinds: <a href="/docs/docs-dev-reference-ledger">ledger.md</a>.</p>
@@ -80,7 +80,7 @@
 <tr><td>Cards and estimates</td><td><code>state_machine/cards.py</code> <code>cards</code></td><td>inside the builder view</td><td>Items grouped by person and category; per item an estimated monthly figure for the base month (own indexing, percentages of their stated basis, mortgage payments from their terms; taxable inflows after tax). No engine run.</td></tr>
 <tr><td>Summary</td><td><code>views.summary</code></td><td>builder view, run, compare</td><td><code>dollarsOf</code> (base month), <code>retirement</code> (first person's), <code>retirements</code> per person when several.</td></tr>
 <tr><td>Ledger month</td><td><code>views.ledger_month</code></td><td><code>POST /api/view/ledger</code></td><td>One month: movements with signed <code>cash</code>, <code>net_cash</code>, balances, tax detail, events with follow-up depth.</td></tr>
-<tr><td>Break-even</td><td><code>state_machine/break_even.py</code> <code>break_even</code></td><td><code>POST /api/view/break-even</code></td><td>Per month a property is owned: hypothetical sale's net proceeds (value − selling costs − mortgage balance − closing penalty) vs net investment, in variants <code>ownership</code> (without <code>alsoWhenRenting</code> expenses) and <code>all</code>; break-even and rent equivalent (ADR-0073).</td></tr>
-<tr><td>Vehicle cost of ownership</td><td><code>state_machine/vehicle_cost.py</code> <code>cost_of_ownership</code></td><td><code>POST /api/view/vehicle-cost</code></td><td>Per month a vehicle is owned: paid so far (purchase or carried-in value, associated expenses and costs, loan interest and penalties), net value, cost per month = (paid − net value) / months owned (ADR-0074).</td></tr>
-<tr><td>Timeline</td><td><code>webapp/timeline.py</code> <code>layout</code></td><td><code>POST /api/timeline</code></td><td>Lanes, links, dots, arrows, guides of every item on a time axis (ADR-0066); the base of the Timeline tab's model (<code>timeline_builder.py</code>, <code>POST /api/view/timeline-builder</code>, ADR-0075), drawn in the browser.</td></tr>
+<tr><td>Break-even</td><td><code>state_machine/break_even.py</code> <code>break_even</code></td><td><code>POST /api/view/break-even</code></td><td>Per month a property is owned: hypothetical sale's net proceeds (value − selling costs − mortgage balance − closing penalty) vs net investment, in variants <code>ownership</code> (without <code>alsoWhenRenting</code> expenses) and <code>all</code>; break-even and rent equivalent.</td></tr>
+<tr><td>Vehicle cost of ownership</td><td><code>state_machine/vehicle_cost.py</code> <code>cost_of_ownership</code></td><td><code>POST /api/view/vehicle-cost</code></td><td>Per month a vehicle is owned: paid so far (purchase or carried-in value, associated expenses and costs, loan interest and penalties), net value, cost per month = (paid − net value) / months owned.</td></tr>
+<tr><td>Timeline</td><td><code>webapp/timeline.py</code> <code>layout</code></td><td><code>POST /api/timeline</code></td><td>Lanes, links, dots, arrows, guides of every item on a time axis; the base of the Timeline tab's model (<code>timeline_builder.py</code>, <code>POST /api/view/timeline-builder</code>), drawn in the browser.</td></tr>
 </table>

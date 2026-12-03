@@ -2,7 +2,7 @@
 
 A person owns income, accounts, pensions, contribution room and a retirement event, and
 has their own tax rates, tax accumulator and deduction pool. Everything else (cash,
-properties, mortgages, vehicles, expenses, net worth) stays household-level (ADR-0002).
+properties, mortgages, vehicles, expenses, net worth) stays household-level.
 
 - A scenario without ``person`` items has one implicit person, id ``IMPLICIT``, using
   the scenario's tax rates: results are identical to before.

@@ -21,7 +21,7 @@ PENALTY_METHODS = ("flat", "interestLeft", "monthsInterest")
 
 
 class ClosureTerm:
-    """A term of a mortgage or renewal with its early-closure penalty (ADR-0073): from
+    """A term of a mortgage or renewal with its early-closure penalty: from
     ``start`` for ``months``; ``method`` flat (``amount``), interestLeft (``rate`` x the
     schedule's interest left in the term) or monthsInterest (``months_interest`` months
     of interest on the balance)."""
@@ -74,7 +74,7 @@ class Mortgage(Aggregate):
         self.payment = terms.payment
         self.left = terms.left
         self.term = None             # id of the renewal in effect (h.get("term"))
-        self.closure = terms.closure     # ADR-0073: penalties per term
+        self.closure = terms.closure     #: penalties per term
         self.accrued = Decimal(0)    # interest accrued before first_pay (h.get("accrued", 0))
 
     @property
@@ -91,7 +91,7 @@ class Mortgage(Aggregate):
         """Source of interest and payments: the renewal in effect, else the loan itself."""
         return self.term or self.id
 
-    # ---------- early closure (ADR-0073) ----------
+    # ---------- early closure ----------
     def penalty_at(self, month):
         """The early-closure penalty if the loan were closed in ``month`` (unrounded):
         by the formula of the term in effect, 0 after that term's end or without one."""
@@ -118,7 +118,7 @@ class Mortgage(Aggregate):
 
     def report_extra(self, month):
         """Extra holdings-point fields: the penalty if closed after this month, only for
-        a loan with a term (ADR-0073), so other results are unchanged."""
+        a loan with a term, so other results are unchanged."""
         if not self.closure:
             return None
         return {"closingPenalty": money(self.penalty_at(month + 1))}
@@ -134,7 +134,7 @@ class Mortgage(Aggregate):
         that includes the accrued interest). The renewal's penalty is a separate event
         (events/loan.py RenewalPenalty), charged from cash right after.
 
-        ``keep`` (keepPayment, ADR-0043 amendment, C-M7): the current scheduled payment
+        ``keep`` (keepPayment, C-M7): the current scheduled payment
         (in an accruing month the loan's original one) is kept and the remaining
         amortization derived from the same balance; if it cannot repay the balance within
         the remaining amortization, the payment is recomputed as usual. Returns a note for

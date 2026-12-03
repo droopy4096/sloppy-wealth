@@ -67,7 +67,7 @@
   <tr><td><b>Total tax (the TAX movement)</b></td><td class="num"><b>{{ tax.total|money }}</b></td></tr>
 </table>
 {% endif %}
-<p>The deduction pool is not money: it is {{ jurisdiction.labels.pool or "deductible contributions" }} not yet deducted, carried forward to later months (ADR-0048).</p>
+<p>The deduction pool is not money: it is {{ jurisdiction.labels.pool or "deductible contributions" }} not yet deducted, carried forward to later months.</p>
 {% if events is not none %}
 <h2>Events this month</h2>
 <p class="muted">In the order the engine applied them (order key = order.item.sub, D-E2); a follow-up (&#8627;) is emitted by the event it names (D-E3).</p>

@@ -5,7 +5,7 @@
   <title>{% block title %}Wealth planner{% endblock %}</title>
   <style>
     body { font-family: system-ui, sans-serif; margin: 1.5rem; max-width: 70rem; }
-    /* The menu as tabs (ADR-0077): the page's tab is highlighted (web.js); the builder's
+    /* The menu as tabs: the page's tab is highlighted (web.js); the builder's
        three modes are a smaller row of tabs inside its pages. */
     nav { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .2rem;
           margin-bottom: 1rem; border-bottom: 1px solid #ccc; }
@@ -46,7 +46,7 @@
     tr.modifier td.trigger { padding-left: 3rem; }
     tr:target td { background: #ffc; }
     .muted { color: #777; }
-    /* Builder cards (ADR-0070): nested cards, a shade lighter at each level. */
+    /* Builder cards: nested cards, a shade lighter at each level. */
     details.section { margin: 1rem 0; padding: .5rem .8rem .6rem; background: #ececf0;
                       border: 1px solid #b8b8c0; border-radius: 10px;
                       box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
@@ -65,7 +65,7 @@
                    box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
     details.card[open] { grid-column: 1 / -1; }
     details.card.head { margin: .4rem 0; background: #f4f5fb; border-color: #c4c7d8; }
-    /* An item's colour is its timeline's (ADR-0076): the card's border, thicker at the left;
+    /* An item's colour is its timeline's: the card's border, thicker at the left;
        a row's left edge. */
     /* The card's left edge is a tab in its colour that expands and collapses it (the
        summary's own triangle is hidden), as on the Timeline tab. */
@@ -82,7 +82,7 @@
     table .tb-icon { vertical-align: -3px; }
     table.flat td.type { white-space: nowrap; }
     details.card.off, tr.off td { color: #999; }
-    /* Charts (ADR-0078): the dataviz palette's slots 1-4, light surface; a crosshair and a
+    /* Charts: the dataviz palette's slots 1-4, light surface; a crosshair and a
        readout per month on :hover. */
     details.chart-box { margin: .6rem 0 1rem; }
     .chart-grid { display: grid; gap: 1rem; margin-top: .6rem; max-width: 56rem; }
@@ -141,7 +141,7 @@
     fieldset.add-groups .adders { margin: .25rem 0; }
     fieldset.add-groups .adders > span { display: inline-block; min-width: 13rem; }
     .own { font-size: .9em; }
-    /* Icons (ADR-0070 amendment): add blue, edit green, delete red. */
+    /* Icons: add blue, edit green, delete red. */
     .card-icons { float: right; margin-left: .5rem; }
     button.icon, a.icon { display: inline-flex; box-sizing: border-box; align-items: center; justify-content: center;
                   width: 1.275rem; height: 1.275rem; padding: 0; margin-left: .15rem;
@@ -159,7 +159,7 @@
     form.edit-form button[type=submit] { background: #e6f4ea; color: #1e7e34;
       border: 1px solid #8ccf9f; border-radius: 4px; padding: .1rem .6rem; cursor: pointer; }
     form.edit-form { border-left: 3px solid #8ccf9f; padding-left: .5rem; }
-    /* On/off checkmark (ADR-0070 amendment): green tick when on, empty grey box when off. */
+    /* On/off checkmark: green tick when on, empty grey box when off. */
     input.check { appearance: none; -webkit-appearance: none; width: 1.05rem; height: 1.05rem;
                   margin: 0 .35rem 0 .1rem; vertical-align: -.18rem; cursor: pointer;
                   border: 2px solid #a8a8b0; border-radius: 4px; background: #fff; }
@@ -177,12 +177,12 @@
     .play { display: inline-block; font-size: 1.2rem; font-weight: bold; padding: .5rem 1rem;
             background: #2a6; color: #fff; text-decoration: none; border-radius: 4px; }
     footer { text-align: right; margin-top: 1rem; }
-    /* The builder on the timeline (ADR-0075). It needs the window's width: timelines,
+    /* The builder on the timeline. It needs the window's width: timelines,
        cards and their brackets side by side. */
     body:has(#tb-root) { max-width: none; }
     .tb-scroll { overflow-x: auto; }
     .tb-options { margin: .3rem 0 .6rem; font-size: 14px; }
-    /* One row per card, year mark or merge (ADR-0075 decision 11): year label, the row's
+    /* One row per card, year mark or merge: year label, the row's
        pieces of the timelines, the card, the bracket pieces. A hidden row takes no room. */
     #tb-root { position: relative; }
     #tb-root [hidden] { display: none; }

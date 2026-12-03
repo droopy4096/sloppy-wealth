@@ -395,7 +395,7 @@ MUTATIONS = [
     ("retirement missing date", setv("ret", retirementDate=None), "ValueError"),
     # 20. marketAdjustment
     ("adjustment unknown property", setv("adj", property="nope"), "ValueError"),
-    # A vehicle may be adjusted too (ADR-0033 amendment 2026-11-11).
+    # A vehicle may be adjusted too.
     ("adjustment on vehicle ok", setv("adj", property="car"), None),
     ("adjustment missing property (KeyError)", setv("adj", property=None), "KeyError"),
     ("adjustment before horizon", setv("adj", adjustmentDate="2025-01-01"), "ValueError"),
@@ -420,7 +420,7 @@ MUTATIONS = [
     ("improvement cost missing", setv("reno", cost=None), "ValueError"),
     # 22. vehicle
     ("maintenanceIncrease 1", setv("car", maintenanceIncrease=1), "ValueError"),
-    # Maintenance is an associated expense (ADR-0067): none without annualMaintenance.
+    # Maintenance is an associated expense: none without annualMaintenance.
     ("annualMaintenance missing ok", setv("car", annualMaintenance=None), None),
     # 23. mortgage firstPaymentDate, amortization
     ("firstPaymentDate at start", setv("mtg", firstPaymentDate="2026-01-01"), "ValueError"),
